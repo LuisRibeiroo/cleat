@@ -9,6 +9,7 @@ final class DeviceToolsViewModel {
         case wireless
         case install(BuildArtifact)
         case launch(Device)
+        case appLogs(Device)
         case deepLink(Device?, Project?)
 
         var id: String {
@@ -16,6 +17,7 @@ final class DeviceToolsViewModel {
             case .wireless: "wireless"
             case let .install(artifact): "install \(artifact.path)"
             case let .launch(device): "launch \(device.id)"
+            case let .appLogs(device): "logs \(device.id)"
             case let .deepLink(device, project): "link \(device?.id ?? "") \(project?.name ?? "")"
             }
         }
@@ -40,6 +42,9 @@ final class DeviceToolsViewModel {
         let settings: SettingsRepository
         let devices: DeviceRepository
         let links: DeepLinkRepository
+        let projects: ProjectRepository
+        let deviceLogs: DeviceLogRepository
+        let navigation: WindowNavigation
     }
 
     init(services: Services, recordings: RecordingRepository) {
@@ -72,6 +77,16 @@ final class DeviceToolsViewModel {
         } else if case let .failure(error) = await recordings.start(device, into: folder) {
             notice = Notice(text: error.localizedDescription)
         }
+    }
+
+    func showDeviceLogs(_ device: Device) {
+        services.deviceLogs.open(.wholeDevice, on: device)
+        showLogsSection()
+    }
+
+    func showLogsSection() {
+        sheet = nil
+        services.navigation.section = .logs
     }
 
     func reveal(_ file: URL) {

@@ -61,6 +61,53 @@ struct DeviceToolIntegrationTests {
         try await exercise(temporaryDevice(.android, environment), build: build, environment: environment)
     }
 
+    /// Needs the builds already installed, as the tests above leave them.
+    private func readLogs(_ device: Device, appID: String, environment: IntegrationTools) async throws {
+        let logs = LogRepository(settings: environment.settings)
+        let repository = DeviceLogRepository(
+            logs: logs, runner: environment.runner, driver: DeviceLogDriver(tools: environment.tools))
+        let apps = AppService(tools: environment.tools, runner: environment.runner, settings: environment.settings)
+        let app = repository.open(.app(id: appID, name: appID), on: device)
+        let whole = repository.open(.wholeDevice, on: device)
+        try await Task.sleep(for: .seconds(3))
+        try await apps.launch(appID, on: device).get()
+        try await Task.sleep(for: .seconds(8))
+        for stream in [app, whole] {
+            let text = stream.buffer.lines.map(\.text)
+            print("LOGS \(stream.title): \(text.count) lines, first \(text.prefix(3))")
+            #expect(text.count > 1)
+            #expect(!stream.isStopped)
+        }
+        await repository.stopAll()
+        #expect(app.isStopped && whole.isStopped)
+    }
+
+    @Test(.timeLimit(.minutes(2))) func simulatorLogs() async throws {
+        let environment = await IntegrationTools()
+        let device = try await temporaryDevice(.ios, environment)
+        try await readLogs(device, appID: "com.example.sampleApp", environment: environment)
+    }
+
+    @Test(.timeLimit(.minutes(2))) func emulatorLogs() async throws {
+        let environment = await IntegrationTools()
+        let device = try await temporaryDevice(.android, environment)
+        try await readLogs(device, appID: "com.example.nativeapp", environment: environment)
+    }
+
+    @Test(.timeLimit(.minutes(2))) func flutterLogs() async throws {
+        let environment = await IntegrationTools()
+        let device = try await temporaryDevice(.ios, environment)
+        let path = try #require(ProcessInfo.processInfo.environment["CLEAT_FLUTTER_PROJECT"])
+        let logs = LogRepository(settings: environment.settings)
+        let repository = DeviceLogRepository(
+            logs: logs, runner: environment.runner, driver: DeviceLogDriver(tools: environment.tools))
+        let stream = repository.open(.flutter(Project(path: path)), on: device)
+        try await Task.sleep(for: .seconds(25))
+        print("LOGS flutter: \(stream.buffer.lines.map(\.text).prefix(5))")
+        #expect(!stream.isStopped)
+        await repository.stopAll()
+    }
+
     @Test func wirelessFailuresAreReported() async throws {
         let environment = await IntegrationTools()
         let service = WirelessService(tools: environment.tools)

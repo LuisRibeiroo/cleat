@@ -444,13 +444,13 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] From a Device row: "Show app logs…" asks for an app (installed app list or a Project's app).
-- [ ] Android: `adb logcat -v threadtime --pid=<pid>`; when the app restarts, the PID is resolved again (`pidof`) and the stream continues.
-- [ ] Simulator: `simctl spawn <udid> log stream --style ndjson --predicate 'process == "<executable>"'`.
-- [ ] Flutter app on any Device: `flutter logs -d <device id>`, run in the Project folder.
+- [x] From a Device row: "Show app logs…" asks for an app (installed app list or a Project's app).
+- [x] Android: `adb logcat -v threadtime --pid=<pid>`; when the app restarts, the PID is resolved again (`pidof`) and the stream continues.
+- [x] Simulator: `simctl spawn <udid> log stream --style ndjson --predicate 'process == "<executable>"'`.
+- [x] Flutter app on any Device: `flutter logs -d <device id>`, run in the Project folder.
 - [ ] Physical iPhone, native app: offered only as "Relaunch with console" (`devicectl device process launch --console --terminate-existing`), with an explanation that already-running native apps cannot be attached (ADR-0002).
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-032: Whole-Device logs
 
@@ -458,10 +458,10 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] "Show device logs" is a separate action from "Show app logs…".
-- [ ] Android: unfiltered `adb logcat -v threadtime`. Simulator: unfiltered `log stream --style ndjson`.
-- [ ] Not offered for Physical iPhones (ADR-0002); the menu item is absent, not disabled-without-reason.
-- [ ] Builds cleanly.
+- [x] "Show device logs" is a separate action from "Show app logs…".
+- [x] Android: unfiltered `adb logcat -v threadtime`. Simulator: unfiltered `log stream --style ndjson`.
+- [x] Not offered for Physical iPhones (ADR-0002); the menu item is absent, not disabled-without-reason.
+- [x] Builds cleanly.
 
 #### US-033: Log File and Export
 

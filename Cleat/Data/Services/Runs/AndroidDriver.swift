@@ -15,7 +15,8 @@ struct AndroidDriver: RunDriver {
         let package = try Self.applicationID(in: folder, variant: variant)
         try await launch(package, on: serial, run: run)
         run.markRunning()
-        try await followApp(package, on: serial, run: run)
+        let follower = LogcatFollower(tools: tools, session: run.session, pollInterval: pollInterval)
+        try await follower.follow(package, on: serial)
     }
 
     private func install(_ run: Run, serial: String, root: String) async throws(RunFailure) {
@@ -28,14 +29,21 @@ struct AndroidDriver: RunDriver {
 
     /// From the metadata the Android Gradle plugin writes beside each APK.
     static func applicationID(in outputs: String, variant: String) throws(RunFailure) -> String {
-        let files = FileManager.default.enumerator(atPath: outputs)?.compactMap { $0 as? String } ?? []
-        for file in files where file.hasSuffix("output-metadata.json") {
-            let metadata = JSONC.dictionary(atPath: "\(outputs)/\(file)")
-            if metadata?["variantName"] as? String == variant, let id = metadata?["applicationId"] as? String {
-                return id
-            }
+        for metadata in Self.metadata(in: outputs) where metadata["variantName"] as? String == variant {
+            if let id = metadata["applicationId"] as? String { return id }
         }
         throw RunFailure(message: "Could not find the application ID of \(variant) under \(outputs).")
+    }
+
+    /// Of every variant built so far.
+    static func applicationIDs(in outputs: String) -> [String] {
+        metadata(in: outputs).compactMap { $0["applicationId"] as? String }
+    }
+
+    private static func metadata(in outputs: String) -> [[String: Any]] {
+        let files = FileManager.default.enumerator(atPath: outputs)?.compactMap { $0 as? String } ?? []
+        return files.filter { $0.hasSuffix("output-metadata.json") }
+            .compactMap { JSONC.dictionary(atPath: "\(outputs)/\($0)") }
     }
 
     private func launch(_ package: String, on serial: String, run: Run) async throws(RunFailure) {
@@ -50,46 +58,5 @@ struct AndroidDriver: RunDriver {
         let started = try await tools.runOutput(.adb, ["-s", serial, "shell", "am", "start", "-n", activity])
         // `am start` exits 0 even when it fails.
         guard !started.contains("Error") else { throw RunFailure(message: started.trimmed) }
-    }
-
-    /// `logcat --pid` follows one process, so a restarted app needs a new one.
-    private func followApp(_ package: String, on serial: String, run: Run) async throws(RunFailure) {
-        var attached: Logcat?
-        while !run.session.isStopping {
-            let running = await tools.run(.adb, ["-s", serial, "shell", "pidof", package])
-            let pid = (try? running.get())?.text.split(whereSeparator: \.isWhitespace).first.map(String.init)
-            if let pid, pid != attached?.appPID {
-                await attached?.stop()
-                let arguments = ["-s", serial, "logcat", "-v", "threadtime", "--pid=\(pid)"]
-                let process = try run.session.spawn(await tools.runRequest(.adb, arguments, in: nil))
-                run.stream.note("Attached to \(package), process \(pid).")
-                attached = Logcat(appPID: pid, process: process, session: run.session)
-            }
-            if let code = attached?.exitCode, !run.session.isStopping {
-                throw RunFailure(message: "adb logcat ended. Is the Device still connected?", exitCode: code)
-            }
-            try? await Task.sleep(for: pollInterval)
-        }
-        await attached?.stop()
-    }
-}
-
-/// One `adb logcat` attached to one app process.
-@MainActor
-private final class Logcat {
-    let appPID: String
-    private(set) var exitCode: Int32?
-    private let process: any RunningProcess
-    private var task: Task<Void, Never>?
-
-    init(appPID: String, process: any RunningProcess, session: RunSession) {
-        self.appPID = appPID
-        self.process = process
-        task = Task { exitCode = await session.follow(process) }
-    }
-
-    func stop() async {
-        await process.stop(grace: .seconds(1))
-        await task?.value
     }
 }

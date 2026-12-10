@@ -421,3 +421,51 @@ struct RunsViewModelTests {
         await model.runs.first?.task?.value
     }
 }
+
+@MainActor
+struct DeviceLogTests {
+    private func device(_ platform: Device.Platform, _ kind: Device.Kind) -> Device {
+        Device(id: "d", toolID: "ID", name: "Phone", platform: platform, kind: kind, state: .booted)
+    }
+
+    private func repository(_ tools: FakeTools) -> (DeviceLogRepository, LogRepository) {
+        let logs = LogRepository(settings: SettingsRepository(directory: TemporaryFolder().url))
+        let driver = DeviceLogDriver(tools: tools, pollInterval: .milliseconds(50))
+        return (DeviceLogRepository(logs: logs, runner: ProcessRunner(), driver: driver), logs)
+    }
+
+    private func lines(_ stream: LogStream) -> [String] { stream.buffer.lines.map(\.text) }
+
+    @Test func wholeDeviceLogsAreNotOfferedForAPhysicalIPhone() {
+        #expect(!DeviceLogSource.wholeDevice.isAvailable(on: device(.ios, .physical)))
+        #expect(DeviceLogSource.app(id: "a", name: "A").isAvailable(on: device(.ios, .physical)))
+        #expect(DeviceLogSource.wholeDevice.isAvailable(on: device(.android, .physical)))
+        #expect(DeviceLogSource.wholeDevice.isAvailable(on: device(.ios, .simulator)))
+    }
+
+    @Test func androidAppLogsFollowARestartedApp() async throws {
+        let tools = FakeTools()
+        tools.answers = ["pidof": "11\n"]
+        tools.scripts = ["--pid=11": "echo first; sleep 30", "--pid=22": "echo second; sleep 30"]
+        let (logsRepository, logs) = repository(tools)
+        let stream = logsRepository.open(.app(id: "com.a", name: "A"), on: device(.android, .emulator))
+        #expect(await eventually { lines(stream).contains("first") })
+        tools.answers = ["pidof": "22\n"]
+        #expect(await eventually { lines(stream).contains("second") })
+        await logs.close(stream.id)
+        #expect(logs.streams.isEmpty)
+        #expect(!logsRepository.isStreaming)
+    }
+
+    @Test func theSameSourceIsNotOpenedTwice() async {
+        let tools = FakeTools()
+        tools.scripts = ["logcat": "sleep 30"]
+        let (logsRepository, logs) = repository(tools)
+        let first = logsRepository.open(.wholeDevice, on: device(.android, .emulator))
+        let second = logsRepository.open(.wholeDevice, on: device(.android, .emulator))
+        #expect(first.id == second.id)
+        #expect(logs.streams.count == 1)
+        await logsRepository.stopAll()
+        #expect(first.isStopped)
+    }
+}

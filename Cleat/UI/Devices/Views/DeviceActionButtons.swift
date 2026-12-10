@@ -34,6 +34,12 @@ struct DeviceActionButtons: View {
         }
         Button("Open Deep Link…") { tools.sheet = .deepLink(device, nil) }
         Button("Launch App…") { tools.sheet = .launch(device) }
+        Divider()
+        Button("Show App Logs…") { tools.sheet = .appLogs(device) }
+        // Absent, not disabled, where a Device cannot give them (ADR-0002).
+        if DeviceLogSource.wholeDevice.isAvailable(on: device) {
+            Button("Show Device Logs") { tools.showDeviceLogs(device) }
+        }
     }
 
     private func button(_ action: DeviceAction) -> some View {

@@ -24,6 +24,7 @@ final class AppEnvironment {
     let runs: RunRepository
     let runsModel: RunsViewModel
     let recordings: RecordingRepository
+    let deviceLogs: DeviceLogRepository
     let deviceTools: DeviceToolsViewModel
 
     init(dataDirectory: URL) {
@@ -60,10 +61,12 @@ final class AppEnvironment {
             logs: logs, navigation: navigation)
 
         recordings = RecordingRepository(tools: tools, runner: runner)
+        deviceLogs = DeviceLogRepository(logs: logs, runner: runner, driver: DeviceLogDriver(tools: tools))
         deviceTools = DeviceToolsViewModel(
             services: .init(
                 tools: tools, runner: runner, settings: settings, devices: devices,
-                links: DeepLinkRepository(directory: dataDirectory)),
+                links: DeepLinkRepository(directory: dataDirectory), projects: projects,
+                deviceLogs: deviceLogs, navigation: navigation),
             recordings: recordings)
 
         let detector = Self.detector(runner: runner, shell: shell)

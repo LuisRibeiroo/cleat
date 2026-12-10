@@ -142,3 +142,16 @@ struct LogInputTests {
         #expect(settings.logBufferMegabytes == 50)
     }
 }
+
+struct UnifiedLogFormatTests {
+    @Test func readsAnEntry() {
+        let line = #"{"timestamp":"2026-12-10 03:10:11.123456-0300","processImagePath":"\/a\/Runner","messageType":"Error","eventMessage":"boom\nagain"}"#
+        #expect(LogFormat.ndjson.parse(line)
+            == ParsedLine(text: "03:10:11.123 Runner: boom ⏎ again", level: .error))
+    }
+
+    @Test func keepsNoticesAndDropsEntriesWithoutAMessage() {
+        #expect(LogFormat.ndjson.parse("Filtering the log data")?.text == "Filtering the log data")
+        #expect(LogFormat.ndjson.parse(#"{"count":1,"finished":1}"#) == nil)
+    }
+}

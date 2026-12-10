@@ -11,6 +11,7 @@ struct CleatApp: App {
         app = AppEnvironment(dataDirectory: options.dataDirectory)
         AppDelegate.runs = app.runs
         AppDelegate.recordings = app.recordings
+        AppDelegate.deviceLogs = app.deviceLogs
         #if DEBUG
         if options.floodsLogs { app.startLogFlood() }
         if let path = options.projectToAdd { app.projectsModel.add(path: path) }

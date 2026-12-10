@@ -6,6 +6,8 @@ enum LogFormat: Sendable {
     case plain
     /// `adb logcat -v threadtime`.
     case logcat
+    /// `log stream --style ndjson`.
+    case ndjson
 
     /// Whether lines carry levels that are worth filtering by.
     var providesLevels: Bool { self != .plain }
@@ -16,7 +18,33 @@ enum LogFormat: Sendable {
         case .plain: ParsedLine(text: line, level: Self.plainLevel(line))
         // A Run's build output shares the stream with its logcat.
         case .logcat: ParsedLine(text: line, level: Self.logcatLevel(line) ?? Self.plainLevel(line))
+        case .ndjson: Self.unifiedLog(line)
         }
+    }
+
+    private struct Entry: Decodable {
+        var timestamp: String?
+        var processImagePath: String?
+        var messageType: String?
+        var eventMessage: String?
+    }
+
+    /// One row per entry, as `HH:MM:SS.mmm Process: message`. Text that is not an entry, such
+    /// as the tool's own notices, is kept as it is.
+    private static func unifiedLog(_ line: String) -> ParsedLine? {
+        guard line.hasPrefix("{"), let entry = try? JSONDecoder().decode(Entry.self, from: Data(line.utf8))
+        else { return ParsedLine(text: line, level: nil) }
+        guard let message = entry.eventMessage, !message.isEmpty else { return nil }
+        let time = entry.timestamp.map { String($0.dropFirst(11).prefix(12)) }
+        let process = entry.processImagePath.map { ($0 as NSString).lastPathComponent }
+        let prefix = [time, process.map { "\($0):" }].compactMap { $0 }.joined(separator: " ")
+        let text = "\(prefix) \(message.replacing("\n", with: " ⏎ "))".trimmed
+        let level: LogLevel = switch entry.messageType {
+        case "Error", "Fault": .error
+        case "Debug": .debug
+        default: .info
+        }
+        return ParsedLine(text: text, level: level)
     }
 
     private static func plainLevel(_ line: String) -> LogLevel? {

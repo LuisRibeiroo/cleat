@@ -17,6 +17,12 @@ struct DeviceToolSheet: View {
                 InstallView(model: InstallViewModel(artifact: artifact, services: services))
             case let .launch(device):
                 LaunchAppView(model: LaunchAppViewModel(device: device, service: apps))
+            case let .appLogs(device):
+                AppLogsView(
+                    model: AppLogsViewModel(
+                        device: device, projects: services.projects.projects, service: apps,
+                        logs: services.deviceLogs),
+                    opened: model.showLogsSection)
             case let .deepLink(device, project):
                 DeepLinkView(model: DeepLinkViewModel(device: device, project: project, services: services))
             }

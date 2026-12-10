@@ -5,6 +5,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The adaptor creates the delegate, so the composition root hands this over here.
     static var runs: RunRepository?
     static var recordings: RecordingRepository?
+    static var deviceLogs: DeviceLogRepository?
 
     private let activationPolicy = ActivationPolicyService()
 
@@ -22,9 +23,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         let runs = Self.runs?.active ?? []
         let isRecording = Self.recordings?.active.isEmpty == false
-        guard !runs.isEmpty || isRecording else { return .terminateNow }
+        // Log sources are always stopped, so no `log stream` is left on a Simulator.
         if !runs.isEmpty && !QuitConfirmation.confirms(stopping: runs) { return .terminateCancel }
+        guard !runs.isEmpty || isRecording || Self.deviceLogs?.isStreaming == true else { return .terminateNow }
         Task {
+            await Self.deviceLogs?.stopAll()
             await Self.runs?.stopAll()
             await Self.recordings?.stopAll()
             sender.reply(toApplicationShouldTerminate: true)

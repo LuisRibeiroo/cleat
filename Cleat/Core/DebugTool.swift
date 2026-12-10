@@ -1,7 +1,7 @@
 #if DEBUG
 /// Opens what only a row's menu reaches, to verify it on screen: `--tool=<action>:<argument>`
-/// with `wireless`, `install:<path>`, `launch:<device>`, `link:<device>`, `record:<device>` or
-/// `screenshot:<device>`.
+/// with `wireless`, `install:<path>`, `launch:<device>`, `link:<device>`, `record:<device>`,
+/// `screenshot:<device>`, `applogs:<device>` or `devicelogs:<device>`.
 extension AppEnvironment {
     func run(debugTool: String) async {
         let parts = debugTool.split(separator: ":", maxSplits: 1).map(String.init)
@@ -20,6 +20,8 @@ extension AppEnvironment {
             case "link": deviceTools.sheet = .deepLink(device, nil)
             case "record": await deviceTools.toggleRecording(device)
             case "screenshot": await deviceTools.screenshot(device)
+            case "applogs": deviceTools.sheet = .appLogs(device)
+            case "devicelogs": deviceTools.showDeviceLogs(device)
             default: break
             }
         case nil: break

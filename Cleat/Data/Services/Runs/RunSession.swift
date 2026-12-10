@@ -5,13 +5,14 @@ import Foundation
 final class RunSession {
     let stream: LogStream
     private let runner: any ProcessRunning
-    private let records: RunRecordStore
+    /// `nil` for processes that are not worth offering to stop after a crash.
+    private let records: RunRecordStore?
     private var processes: [pid_t: any RunningProcess] = [:]
     private var background: [Task<Void, Never>] = []
     private(set) var isStopping = false
     var grace: Duration = .seconds(5)
 
-    init(stream: LogStream, runner: any ProcessRunning, records: RunRecordStore) {
+    init(stream: LogStream, runner: any ProcessRunning, records: RunRecordStore?) {
         self.stream = stream
         self.runner = runner
         self.records = records
@@ -23,7 +24,7 @@ final class RunSession {
         do throws(ProcessError) {
             let process = try runner.spawn(request)
             processes[process.pid] = process
-            records.add(process.pid, name: stream.title)
+            records?.add(process.pid, name: stream.title)
             return process
         } catch {
             throw RunFailure(message: ToolError(error).localizedDescription)
@@ -35,7 +36,7 @@ final class RunSession {
         await stream.ingest(process.output, transform: transform)
         let code = await process.waitForExit()
         processes[process.pid] = nil
-        records.remove(process.pid)
+        records?.remove(process.pid)
         return code
     }
 
