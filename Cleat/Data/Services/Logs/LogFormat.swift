@@ -8,6 +8,8 @@ enum LogFormat: Sendable {
     case logcat
     /// `log stream --style ndjson`.
     case ndjson
+    /// A saved Log File, which may hold logcat lines among others.
+    case file
 
     /// Whether lines carry levels that are worth filtering by.
     var providesLevels: Bool { self != .plain }
@@ -19,6 +21,11 @@ enum LogFormat: Sendable {
         // A Run's build output shares the stream with its logcat.
         case .logcat: ParsedLine(text: line, level: Self.logcatLevel(line) ?? Self.plainLevel(line))
         case .ndjson: Self.unifiedLog(line)
+        case .file:
+            ParsedLine(
+                text: line,
+                level: line.prefixMatch(of: /\d\d-\d\d\s/) == nil
+                    ? Self.plainLevel(line) : Self.logcatLevel(line))
         }
     }
 

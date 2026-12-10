@@ -5,29 +5,40 @@ struct LogsView: View {
     @Bindable var runs: RunsViewModel
 
     var body: some View {
-        if model.streams.isEmpty {
-            ContentUnavailableView(
-                "No Log Streams",
-                systemImage: "text.alignleft",
-                description: Text("Start a Run or attach to a Device to read its logs.")
-            )
-        } else {
-            HSplitView {
-                List(model.streams, selection: $model.selectedID) { stream in
-                    LogStreamRowView(stream: stream) { Task { await model.close(stream) } }
-                        .tag(stream.id)
+        HSplitView {
+            VStack(spacing: 0) {
+                Picker("Show", selection: $model.tab) {
+                    ForEach(LogsViewModel.Tab.allCases, id: \.self) { Text($0.rawValue).tag($0) }
                 }
-                .frame(
-                    minWidth: LayoutSize.streamListMinWidth, idealWidth: LayoutSize.streamListWidth,
-                    maxWidth: LayoutSize.streamListMaxWidth)
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .padding(Spacing.small)
+                switch model.tab {
+                case .streams: LogStreamListView(model: model)
+                case .files: LogFileListView(model: model)
+                }
+            }
+            .frame(
+                minWidth: LayoutSize.streamListMinWidth, idealWidth: LayoutSize.streamListWidth,
+                maxWidth: LayoutSize.streamListMaxWidth)
+            VStack(spacing: 0) {
+                if let message = model.errorMessage {
+                    Label(message, systemImage: "exclamationmark.triangle.fill")
+                        .foregroundStyle(StateStyle.failed)
+                        .padding(Spacing.small)
+                }
                 viewer.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
+            // The list keeps its ideal width; the lines get the rest.
+            .layoutPriority(1)
         }
     }
 
     @ViewBuilder
     private var viewer: some View {
-        if let stream = model.selected {
+        if model.tab == .files {
+            LogFileView(model: model)
+        } else if let stream = model.selected {
             VStack(spacing: 0) {
                 if let run = runs.run(for: stream) {
                     RunRowView(run: run, model: runs).padding(Spacing.small)

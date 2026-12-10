@@ -19,6 +19,14 @@ enum FilePickerService {
         return panel.runModal() == .OK ? panel.url?.path : nil
     }
 
+    /// Where to save an export, or `nil` when cancelled.
+    static func destination(named name: String) -> URL? {
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = name
+        panel.allowedContentTypes = [.log]
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+
     /// An `.apk`, `.aab`, `.app` or `.ipa`. An `.app` is a folder that is picked whole.
     static func pickBuild() -> String? {
         let panel = NSOpenPanel()

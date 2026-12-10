@@ -1,7 +1,7 @@
 #if DEBUG
 /// Opens what only a row's menu reaches, to verify it on screen: `--tool=<action>:<argument>`
 /// with `wireless`, `install:<path>`, `launch:<device>`, `link:<device>`, `record:<device>`,
-/// `screenshot:<device>`, `applogs:<device>` or `devicelogs:<device>`.
+/// `screenshot:<device>`, `applogs:<device>`, `devicelogs:<device>`, `writelogs:<device>` or `files`.
 extension AppEnvironment {
     func run(debugTool: String) async {
         let parts = debugTool.split(separator: ":", maxSplits: 1).map(String.init)
@@ -9,6 +9,11 @@ extension AppEnvironment {
         switch parts.first {
         case "wireless": deviceTools.sheet = .wireless
         case "install": deviceTools.openBuild(argument)
+        case "files":
+            navigation.section = .logs
+            logsModel.tab = .files
+            logsModel.reloadFiles()
+            logsModel.open(logsModel.files.first)
         case let action?:
             await devices.refresh()
             let name = argument.replacingOccurrences(of: "_", with: " ")
@@ -22,6 +27,9 @@ extension AppEnvironment {
             case "screenshot": await deviceTools.screenshot(device)
             case "applogs": deviceTools.sheet = .appLogs(device)
             case "devicelogs": deviceTools.showDeviceLogs(device)
+            case "writelogs":
+                deviceTools.showDeviceLogs(device)
+                if let stream = logs.selected { logsModel.setWriting(true, for: stream) }
             default: break
             }
         case nil: break

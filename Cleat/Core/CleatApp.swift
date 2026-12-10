@@ -12,6 +12,8 @@ struct CleatApp: App {
         AppDelegate.runs = app.runs
         AppDelegate.recordings = app.recordings
         AppDelegate.deviceLogs = app.deviceLogs
+        // The test host must not delete the real Log Files of this Mac.
+        if !options.isRunningTests { app.startLogRetention() }
         #if DEBUG
         if options.floodsLogs { app.startLogFlood() }
         if let path = options.projectToAdd { app.projectsModel.add(path: path) }

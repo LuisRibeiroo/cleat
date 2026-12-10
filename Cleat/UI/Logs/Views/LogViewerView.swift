@@ -3,11 +3,19 @@ import SwiftUI
 struct LogViewerView: View {
     let stream: LogStream
     @Bindable var model: LogsViewModel
+    var isReadOnly = false
 
     var body: some View {
         VStack(spacing: 0) {
             controls
             Divider()
+            if let file = stream.fileURL {
+                Text("Writing to \(file.path)")
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                    .textSelection(.enabled)
+                    .padding(Spacing.tiny)
+                Divider()
+            }
             if stream.revision > 0 && stream.buffer.droppedCount > 0 {
                 Text("\(stream.buffer.droppedCount.formatted()) lines dropped")
                     .font(.caption).foregroundStyle(.secondary)
@@ -33,11 +41,12 @@ struct LogViewerView: View {
                         Text(level.title).tag(LogLevel?.some(level))
                     }
                 }
+                .labelsHidden()
                 .fixedSize()
             }
-            Button("Clear", systemImage: "trash") { stream.clear() }
-                .labelStyle(.iconOnly)
-                .help("Clear the view")
+            if !isReadOnly {
+                LogStreamActionsView(stream: stream, model: model)
+            }
         }
         .padding(Spacing.small)
     }

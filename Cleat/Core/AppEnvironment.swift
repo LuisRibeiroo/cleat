@@ -75,6 +75,16 @@ final class AppEnvironment {
         toolSettings = ToolPathsViewModel(mode: .settings, repository: settings, detector: detector, checker: checker)
     }
 
+    /// On launch and once a day while running (US-034).
+    func startLogRetention() {
+        Task { [logs] in
+            while !Task.isCancelled {
+                logs.deleteExpiredFiles()
+                try? await Task.sleep(for: .seconds(86_400))
+            }
+        }
+    }
+
     private static func detector(runner: any ProcessRunning, shell: ShellEnvironmentService) -> ToolDetectionService {
         ToolDetectionService(
             appEnvironment: ProcessInfo.processInfo.environment,

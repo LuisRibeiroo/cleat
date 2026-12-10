@@ -27,6 +27,19 @@ final class PreferencesViewModel {
         set { save { $0.captureFolder = newValue } }
     }
 
+    var logFolder: String {
+        get { settings.settings.logFolder }
+        set { save { $0.logFolder = newValue } }
+    }
+
+    var logRetentionDays: Int {
+        get { settings.settings.logRetentionDays }
+        set {
+            let range = AppSettings.logRetentionRange
+            save { $0.logRetentionDays = min(max(newValue, range.lowerBound), range.upperBound) }
+        }
+    }
+
     private func save(_ change: (inout AppSettings) -> Void) {
         var updated = settings.settings
         change(&updated)

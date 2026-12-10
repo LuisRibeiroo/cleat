@@ -469,11 +469,11 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Per Log Stream toggle "Write to file". When on, every new line is appended to its Log File; the Log Buffer keeps working as usual.
-- [ ] Log File location: `~/Library/Logs/Cleat/<project>/<run-id>.log` for Runs, `~/Library/Logs/Cleat/devices/<device>/<stream-id>.log` otherwise.
+- [x] Per Log Stream toggle "Write to file". When on, every new line is appended to its Log File; the Log Buffer keeps working as usual.
+- [x] Log File location: `~/Library/Logs/Cleat/<project>/<run-id>.log` for Runs, `~/Library/Logs/Cleat/devices/<device>/<stream-id>.log` otherwise.
 - [ ] "Export…" saves the current Log Buffer contents to a user-chosen file.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-034: Log Files list
 
@@ -481,12 +481,12 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Logs section has a "Files" list: grouped by Project / Device, newest first, with size and date.
-- [ ] Opening a Log File shows it in the log viewer (read-only, with filter).
+- [x] Logs section has a "Files" list: grouped by Project / Device, newest first, with size and date.
+- [x] Opening a Log File shows it in the log viewer (read-only, with filter).
 - [ ] "Reveal in Finder" for each file.
-- [ ] Log Files older than the retention (default 7 days, configurable) are deleted on app launch and once a day while running. Folder location configurable.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Log Files older than the retention (default 7 days, configurable) are deleted on app launch and once a day while running. Folder location configurable.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 ### Epic F — Menu
 

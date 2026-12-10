@@ -21,8 +21,9 @@ final class LogRepository {
         streams.first { $0.id == selectedID }
     }
 
-    func open(title: String, detail: String, format: LogFormat) -> LogStream {
-        let stream = LogStream(title: title, detail: detail, format: format, capacity: capacity)
+    func open(title: String, detail: String, format: LogFormat, fileFolder: String = "_other") -> LogStream {
+        let stream = LogStream(
+            title: title, detail: detail, format: format, capacity: capacity, fileFolder: fileFolder)
         streams.append(stream)
         selectedID = stream.id
         return stream
@@ -38,6 +39,20 @@ final class LogRepository {
         await stream.stop()
         streams.removeAll { $0.id == id }
         if selectedID == id { selectedID = streams.last?.id }
+    }
+
+    var fileRoot: String { settings.settings.logFolder }
+
+    func setWriting(_ isWriting: Bool, for stream: LogStream) throws {
+        guard isWriting else { return stream.stopWriting() }
+        try stream.startWriting(to: LogFileStore.url(root: fileRoot, folder: stream.fileFolder, id: stream.id))
+    }
+
+    /// Deletes Log Files past the retention (US-034).
+    func deleteExpiredFiles() {
+        LogFileStore.deleteExpired(
+            in: fileRoot, days: settings.settings.logRetentionDays,
+            keeping: Set(streams.compactMap(\.fileURL)))
     }
 
     func applyCapacity() {

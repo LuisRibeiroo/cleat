@@ -11,7 +11,7 @@ enum LayoutSize {
     static let sheetWidth: CGFloat = 460
     static let sheetHeight: CGFloat = 320
     static let tallSheetHeight: CGFloat = 460
-    static let streamListMinWidth: CGFloat = 160
+    static let streamListMinWidth: CGFloat = 200
     static let streamListWidth: CGFloat = 220
     static let streamListMaxWidth: CGFloat = 320
     static let numberFieldWidth: CGFloat = 70

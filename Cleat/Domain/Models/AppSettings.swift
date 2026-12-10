@@ -11,6 +11,16 @@ struct AppSettings: Codable, Equatable, Sendable {
     /// Where screenshots and recordings go.
     var captureFolder = defaultCaptureFolder
 
+    /// Where Log Files go, and how long they are kept.
+    var logFolder = defaultLogFolder
+    var logRetentionDays = defaultLogRetentionDays
+
+    static let defaultLogRetentionDays = 7
+    static let logRetentionRange = 1...365
+    static var defaultLogFolder: String {
+        FileManager.default.homeDirectoryForCurrentUser.appending(path: "Library/Logs/Cleat").path
+    }
+
     static var defaultCaptureFolder: String {
         FileManager.default.homeDirectoryForCurrentUser.appending(path: "Desktop").path
     }
@@ -26,6 +36,9 @@ struct AppSettings: Codable, Equatable, Sendable {
         logBufferMegabytes = try values.decodeIfPresent(Int.self, forKey: .logBufferMegabytes)
             ?? Self.defaultLogBufferMegabytes
         captureFolder = try values.decodeIfPresent(String.self, forKey: .captureFolder) ?? Self.defaultCaptureFolder
+        logFolder = try values.decodeIfPresent(String.self, forKey: .logFolder) ?? Self.defaultLogFolder
+        logRetentionDays = try values.decodeIfPresent(Int.self, forKey: .logRetentionDays)
+            ?? Self.defaultLogRetentionDays
     }
 
     func path(_ kind: ToolKind) -> String? {

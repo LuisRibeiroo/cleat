@@ -29,7 +29,8 @@ final class DeviceLogRepository {
             return session.stream
         }
         let stream = logs.open(
-            title: source.title, detail: device.name, format: DeviceLogDriver.format(for: source, on: device))
+            title: source.title, detail: device.name, format: DeviceLogDriver.format(for: source, on: device),
+            fileFolder: "\(LogFileStore.devicesFolder)/\(LogFileStore.folderName(device.name))")
         let session = RunSession(stream: stream, runner: runner, records: nil)
         sessions[key] = session
         let task = Task { [driver] in

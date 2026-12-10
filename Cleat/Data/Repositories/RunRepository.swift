@@ -29,7 +29,7 @@ final class RunRepository {
         let isAndroid = if case .android = configuration.kind { true } else { false }
         let stream = logs.open(
             title: "\(project.name) · \(configuration.name)", detail: device?.name ?? "No Device",
-            format: isAndroid ? .logcat : .plain)
+            format: isAndroid ? .logcat : .plain, fileFolder: LogFileStore.folderName(project.name))
         let session = RunSession(stream: stream, runner: runner, records: records)
         let run = Run(project: project, configuration: configuration, device: device, session: session)
         // Closing the Log Stream ends the Run and forgets it.

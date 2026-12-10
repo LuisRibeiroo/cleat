@@ -15,11 +15,17 @@ final class LogStream: Identifiable {
     /// Changes whenever `buffer` does. Observed instead of the buffer itself.
     private(set) var revision = 0
     private(set) var isStopped = false
+    /// Where its Log File goes, relative to the configured folder.
+    let fileFolder: String
+    /// Set while "Write to file" is on.
+    private(set) var fileURL: URL?
+    @ObservationIgnored private var writer: LogFileWriter?
     @ObservationIgnored private(set) var buffer: LogBuffer
     /// Ends the Log Source.
     @ObservationIgnored var stopSource: (@MainActor () async -> Void)?
 
-    init(title: String, detail: String, format: LogFormat, capacity: Int) {
+    init(title: String, detail: String, format: LogFormat, capacity: Int, fileFolder: String = "_other") {
+        self.fileFolder = fileFolder
         self.title = title
         self.detail = detail
         self.format = format
@@ -28,7 +34,29 @@ final class LogStream: Identifiable {
 
     func append(_ lines: [ParsedLine]) {
         buffer.append(lines)
+        write(lines)
         revision += 1
+    }
+
+    /// Every line from now on is also appended to the file.
+    func startWriting(to url: URL) throws {
+        writer = try LogFileWriter(url: url)
+        fileURL = url
+    }
+
+    func stopWriting() {
+        writer = nil
+        fileURL = nil
+    }
+
+    private func write(_ lines: [ParsedLine]) {
+        do {
+            try writer?.write(lines)
+        } catch {
+            stopWriting()
+            buffer.append([ParsedLine(
+                text: "Stopped writing the Log File: \(error.localizedDescription)", level: .error)])
+        }
     }
 
     /// A line from Cleat itself, e.g. the command being run.

@@ -155,3 +155,101 @@ struct UnifiedLogFormatTests {
         #expect(LogFormat.ndjson.parse(#"{"count":1,"finished":1}"#) == nil)
     }
 }
+
+@MainActor
+struct LogFileTests {
+    private let id = UUID()
+
+    private func age(_ url: URL, days: Double) throws {
+        try FileManager.default.setAttributes(
+            [.modificationDate: Date.now.addingTimeInterval(-days * 86_400)], ofItemAtPath: url.path)
+    }
+
+    @Test func writesOnlyTheLinesAfterTheToggle() throws {
+        let folder = TemporaryFolder()
+        let stream = LogStream(title: "t", detail: "d", format: .plain, capacity: 1_000)
+        stream.note("before")
+        let url = LogFileStore.url(root: folder.path, folder: "app", id: id)
+        try stream.startWriting(to: url)
+        stream.note("one")
+        stream.note("two")
+        stream.stopWriting()
+        stream.note("after")
+        #expect(try String(contentsOf: url, encoding: .utf8) == "one\ntwo\n")
+        // Turning it on again appends.
+        try stream.startWriting(to: url)
+        stream.note("three")
+        #expect(try String(contentsOf: url, encoding: .utf8) == "one\ntwo\nthree\n")
+        #expect(stream.buffer.lines.count == 5)
+    }
+
+    @Test func listsByProjectAndDeviceNewestFirst() throws {
+        let folder = TemporaryFolder()
+        let first = "app/\(UUID().uuidString).log"
+        let second = "devices/Pixel/\(UUID().uuidString).log"
+        folder.write("a", to: first)
+        folder.write("bb", to: second)
+        folder.write("x", to: "app/notes.log")
+        folder.write("x", to: "\(UUID().uuidString).log")
+        try age(folder.url.appending(path: first), days: 1)
+        let files = LogFileStore.files(in: folder.path)
+        #expect(files.map(\.group) == ["Pixel", "app"])
+        #expect(files.map(\.isDevice) == [true, false])
+        #expect(files.map(\.size) == [2, 1])
+    }
+
+    @Test func deletesOnlyItsOwnExpiredFiles() throws {
+        let folder = TemporaryFolder()
+        let old = "app/\(UUID().uuidString).log"
+        let kept = "app/\(UUID().uuidString).log"
+        let recent = "devices/Pixel/\(UUID().uuidString).log"
+        for path in [old, kept, recent, "app/someone-elses.log"] { folder.write("x", to: path) }
+        for path in [old, kept, "app/someone-elses.log"] { try age(folder.url.appending(path: path), days: 8) }
+        try age(folder.url.appending(path: recent), days: 6)
+        let deleted = LogFileStore.deleteExpired(
+            in: folder.path, days: 7, keeping: [folder.url.appending(path: kept)])
+        #expect(deleted == 1)
+        let exists = { (path: String) in FileManager.default.fileExists(atPath: folder.url.appending(path: path).path) }
+        #expect(!exists(old))
+        #expect(exists(kept) && exists(recent) && exists("app/someone-elses.log"))
+    }
+
+    @Test func readsTheTailFromTheStartOfALine() throws {
+        let folder = TemporaryFolder(["a.log": "first\nsecond\nthird\n"])
+        let url = folder.url.appending(path: "a.log")
+        #expect(try LogFileStore.tail(of: url, limit: 1_000) == ["first", "second", "third"])
+        #expect(try LogFileStore.tail(of: url, limit: 9) == ["third"])
+    }
+
+    @Test func folderNamesStayInsideTheRoot() {
+        #expect(LogFileStore.folderName("a/b:c") == "a-b-c")
+        #expect(LogFileStore.folderName("..") == "_..")
+        #expect(LogFileStore.folderName("devices") == "_devices")
+    }
+
+    @Test func savedLogcatLinesKeepTheirLevels() {
+        let line = "12-10 03:18:34.114  7724  7724 E Tag: boom"
+        #expect(LogFormat.file.parse(line)?.level == .error)
+        #expect(LogFormat.file.parse("a b c d E f")?.level == nil)
+    }
+
+    @Test func opensAFileAndExportsABuffer() throws {
+        let folder = TemporaryFolder()
+        let settings = SettingsRepository(directory: folder.url)
+        var updated = AppSettings()
+        updated.logFolder = folder.url.appending(path: "logs").path
+        _ = settings.save(updated)
+        let repository = LogRepository(settings: settings)
+        let model = LogsViewModel(repository: repository)
+        let stream = repository.open(title: "run", detail: "d", format: .plain, fileFolder: "app")
+        model.setWriting(true, for: stream)
+        stream.note("hello")
+        model.reloadFiles()
+        #expect(model.fileGroups.map(\.title) == ["Project · app"])
+        model.open(model.files.first)
+        #expect(model.fileStream?.buffer.lines.map(\.text) == ["hello"])
+        let target = folder.url.appending(path: "export.log")
+        model.write(stream, to: target)
+        #expect(try String(contentsOf: target, encoding: .utf8) == "hello\n")
+    }
+}
