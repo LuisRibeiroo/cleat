@@ -96,7 +96,7 @@ Conventions for every story:
 - [x] A handset reachable through two Connections appears as two rows, each labeled with its Connection (USB / Wi-Fi). No merging.
 - [x] Each row shows: name, OS version, kind, Connection (physical only), state.
 - [x] Unauthorized or offline Android devices show that state with a one-line hint (e.g. "Accept the debugging prompt on the phone").
-- [ ] The list refreshes when the Devices section or the menu opens, and on a manual "Refresh" button. No polling while neither is visible.
+- [x] The list refreshes when the Devices section or the menu opens, and on a manual "Refresh" button. No polling while neither is visible.
 - [x] The last list is cached and shown immediately on open, marked as refreshing until fresh data arrives.
 - [x] `adb` is used through its single server; the app never runs `adb kill-server`.
 - [x] Builds cleanly.
@@ -188,7 +188,7 @@ Conventions for every story:
 - [x] Simulator: `simctl io <udid> recordVideo <file>`, stopped with SIGINT so the file is finalized.
 - [x] Android: `adb shell screenrecord` to a device path, then `adb pull` and remove the device file on stop. The UI states the tool's 3-minute limit and stops cleanly when it is reached.
 - [ ] Physical iPhone: `devicectl device capture screen-record --device <id> --destination <file>` (no `--duration`, stopped by the user).
-- [ ] The row shows a recording indicator with elapsed time and a Stop button; the menu lists active recordings.
+- [x] The row shows a recording indicator with elapsed time and a Stop button; the menu lists active recordings.
 - [x] Recordings are stopped and finalized when the app quits.
 - [x] Output saved like screenshots (`.mp4`), revealed on completion.
 - [x] Builds cleanly.
@@ -496,14 +496,14 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Section "Runs": each active Run with state, Stop, and (Flutter) Reload / Restart.
-- [ ] "Run again" of the last started Run Configuration on its last Device.
-- [ ] Section "Devices": booted / connected Devices with Shut down; shut-down Virtual Devices with Boot.
-- [ ] Active screen recordings with Stop.
-- [ ] "Open Cleat", "Settings…", "Quit Cleat".
-- [ ] Menu opens with cached data instantly and updates in place.
-- [ ] The menu bar icon reflects state: idle, any Run starting, any Run running, any Run failed (shape differs, not only color).
-- [ ] Builds cleanly.
+- [x] Section "Runs": each active Run with state, Stop, and (Flutter) Reload / Restart.
+- [x] "Run again" of the last started Run Configuration on its last Device.
+- [x] Section "Devices": booted / connected Devices with Shut down; shut-down Virtual Devices with Boot.
+- [x] Active screen recordings with Stop.
+- [x] "Open Cleat", "Settings…", "Quit Cleat".
+- [x] Menu opens with cached data instantly and updates in place.
+- [x] The menu bar icon reflects state: idle, any Run starting, any Run running, any Run failed (shape differs, not only color).
+- [x] Builds cleanly.
 - [ ] Visually verified on macOS 26+ in Light and Dark appearance.
 
 ## 4. Functional requirements

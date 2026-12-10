@@ -26,6 +26,8 @@ final class AppEnvironment {
     let recordings: RecordingRepository
     let deviceLogs: DeviceLogRepository
     let deviceTools: DeviceToolsViewModel
+    let lastRun: LastRunRepository
+    let menu: MenuViewModel
 
     init(dataDirectory: URL) {
         settings = SettingsRepository(directory: dataDirectory)
@@ -56,9 +58,10 @@ final class AppEnvironment {
             logs: logs, runner: runner, records: RunRecordStore(directory: dataDirectory),
             drivers: RunDrivers(
                 tools: tools, commands: commands, buildDirectory: dataDirectory.appending(path: "build")))
+        lastRun = LastRunRepository(directory: dataDirectory)
         runsModel = RunsViewModel(
             repository: runs, devices: devices, memory: RunDeviceRepository(directory: dataDirectory),
-            logs: logs, navigation: navigation)
+            logs: logs, navigation: navigation, lastRun: lastRun)
 
         recordings = RecordingRepository(tools: tools, runner: runner)
         deviceLogs = DeviceLogRepository(logs: logs, runner: runner, driver: DeviceLogDriver(tools: tools))
@@ -68,6 +71,10 @@ final class AppEnvironment {
                 links: DeepLinkRepository(directory: dataDirectory), projects: projects,
                 deviceLogs: deviceLogs, navigation: navigation),
             recordings: recordings)
+
+        menu = MenuViewModel(sources: .init(
+            runs: runs, runsModel: runsModel, devices: devices, deviceActions: deviceActions,
+            recordings: recordings, lastRun: lastRun, projects: projectsModel, navigation: navigation))
 
         let detector = Self.detector(runner: runner, shell: shell)
         let checker = ToolCheckService(runner: runner, shellEnvironment: { [shell] in await shell.environment() })

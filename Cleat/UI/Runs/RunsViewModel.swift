@@ -20,9 +20,11 @@ final class RunsViewModel {
     private let memory: RunDeviceRepository
     private let logs: LogRepository
     private let navigation: WindowNavigation
+    private let lastRun: LastRunRepository
 
     init(repository: RunRepository, devices: DeviceRepository, memory: RunDeviceRepository,
-         logs: LogRepository, navigation: WindowNavigation) {
+         logs: LogRepository, navigation: WindowNavigation, lastRun: LastRunRepository) {
+        self.lastRun = lastRun
         self.repository = repository
         self.devices = devices
         self.memory = memory
@@ -109,6 +111,7 @@ final class RunsViewModel {
     }
 
     func showLog(of run: Run) {
+        run.markSeen()
         logs.selectedID = run.stream.id
         navigation.section = .logs
     }
@@ -121,7 +124,10 @@ final class RunsViewModel {
         repository.ignoreLeftovers()
     }
 
-    private func begin(_ configuration: RunConfiguration, of project: Project, on device: Device?) {
+    func begin(_ configuration: RunConfiguration, of project: Project, on device: Device?) {
+        lastRun.remember(.init(
+            projectID: project.id, configurationID: configuration.id,
+            title: "\(project.name) · \(configuration.name)", deviceID: device?.id, deviceName: device?.name))
         repository.start(configuration, of: project, on: device)
         navigation.section = .logs
     }

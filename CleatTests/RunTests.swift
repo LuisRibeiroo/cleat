@@ -385,7 +385,45 @@ struct RunsViewModelTests {
             repository: harness.runs,
             devices: DeviceRepository(sources: [FixedDevices(found: phones)], directory: harness.data.url),
             memory: RunDeviceRepository(directory: harness.data.url),
-            logs: harness.logs, navigation: WindowNavigation())
+            logs: harness.logs, navigation: WindowNavigation(),
+            lastRun: LastRunRepository(directory: harness.data.url))
+    }
+
+    private func menu(_ harness: Harness, _ runsModel: RunsViewModel) -> MenuViewModel {
+        let devices = DeviceRepository(sources: [FixedDevices(found: [])], directory: harness.data.url)
+        let service = VirtualDeviceService(tools: harness.tools, runner: ProcessRunner(), logDirectory: harness.data.url)
+        return MenuViewModel(sources: .init(
+            runs: harness.runs, runsModel: runsModel, devices: devices,
+            deviceActions: DeviceActionsViewModel(service: service, repository: devices),
+            recordings: RecordingRepository(tools: harness.tools, runner: ProcessRunner()),
+            lastRun: LastRunRepository(directory: harness.data.url),
+            projects: ProjectsViewModel(
+                repository: ProjectRepository(directory: harness.data.url),
+                flutter: FlutterSDKService(tools: harness.tools),
+                detection: OptionDetectionService(tools: harness.tools), environment: { [:] }),
+            navigation: WindowNavigation()))
+    }
+
+    @Test func theMenuIconFollowsTheRunsAndRemembersTheLastOne() async {
+        let harness = Harness()
+        let runsModel = model(harness)
+        let menu = menu(harness, runsModel)
+        #expect(menu.icon == .idle)
+        await runsModel.play(harness.command("exit 3"), of: harness.project)
+        #expect(menu.icon == .starting)
+        let failed = harness.runs.runs[0]
+        _ = await harness.finished(failed)
+        #expect(menu.icon == .failed)
+        #expect(menu.failedRuns.count == 1)
+        menu.showLog(of: failed)
+        #expect(menu.icon == .idle)
+        #expect(menu.failedRuns.isEmpty)
+        #expect(LastRunRepository(directory: harness.data.url).last?.title.hasSuffix("cmd") == true)
+
+        await runsModel.play(harness.command("sleep 30"), of: harness.project)
+        #expect(await eventually { menu.icon == .running })
+        await harness.runs.stopAll()
+        #expect(menu.icon == .idle)
     }
 
     @Test func playRestartsAndStartNewRunWarnsAboutTheSameDevice() async {
@@ -409,6 +447,24 @@ struct RunsViewModelTests {
         await model.play(launch, of: harness.project)
         #expect(model.runs.count == 2)
         #expect(model.runs.last?.id != newest)
+        await harness.runs.stopAll()
+    }
+
+    @Test func runAgainStartsTheLastConfiguration() async {
+        let tasks = #"{"tasks":[{"label":"hello","type":"shell","command":"sleep 30"}]}"#
+        let harness = Harness([".vscode/tasks.json": tasks])
+        let runsModel = model(harness)
+        let projects = ProjectRepository(directory: harness.data.url)
+        _ = projects.add(path: harness.project.path)
+        let project = projects.projects[0]
+        let configuration = RunConfigurationBuilder.configurations(for: project, environment: [:])[0]
+        runsModel.begin(configuration, of: project, on: nil)
+        await harness.runs.stopAll()
+
+        let reopened = self.menu(harness, runsModel)
+        #expect(await reopened.runAgain())
+        #expect(reopened.activeRuns.count == 1)
+        #expect(reopened.lastRun?.title.hasSuffix("hello") == true)
         await harness.runs.stopAll()
     }
 

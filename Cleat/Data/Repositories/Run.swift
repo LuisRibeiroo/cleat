@@ -17,6 +17,13 @@ final class Run: Identifiable {
     private(set) var isReloading = false
     /// Outcome of the last reload or restart.
     private(set) var reloadMessage: String?
+    /// The user looked at, or dismissed, its failure.
+    private(set) var isSeen = false
+
+    var isUnseenFailure: Bool {
+        guard case .failed = state else { return false }
+        return !isSeen
+    }
 
     @ObservationIgnored let session: RunSession
     @ObservationIgnored var task: Task<Void, Never>?
@@ -55,6 +62,10 @@ final class Run: Identifiable {
         let verb = fullRestart ? "Restarted" : "Reloaded"
         reloadMessage = error ?? "\(verb) in \(seconds.formatted(.number.precision(.fractionLength(1)))) s"
         isReloading = false
+    }
+
+    func markSeen() {
+        isSeen = true
     }
 
     func finish(_ final: RunState) {

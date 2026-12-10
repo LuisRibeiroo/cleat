@@ -9,6 +9,7 @@ extension AppEnvironment {
         switch parts.first {
         case "wireless": deviceTools.sheet = .wireless
         case "install": deviceTools.openBuild(argument)
+        case "menu": await dumpMenu(to: argument)
         case "files":
             navigation.section = .logs
             logsModel.tab = .files

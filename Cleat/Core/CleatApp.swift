@@ -13,7 +13,10 @@ struct CleatApp: App {
         AppDelegate.recordings = app.recordings
         AppDelegate.deviceLogs = app.deviceLogs
         // The test host must not delete the real Log Files of this Mac.
-        if !options.isRunningTests { app.startLogRetention() }
+        if !options.isRunningTests {
+            app.startLogRetention()
+            app.menu.start()
+        }
         #if DEBUG
         if options.floodsLogs { app.startLogFlood() }
         if let path = options.projectToAdd { app.projectsModel.add(path: path) }
@@ -24,8 +27,11 @@ struct CleatApp: App {
     }
 
     var body: some Scene {
-        MenuBarExtra("Cleat", systemImage: "square.stack.3d.up") {
-            MenuContentView()
+        MenuBarExtra {
+            MenuContentView(model: app.menu)
+        } label: {
+            Image(systemName: app.menu.icon.rawValue)
+                .accessibilityLabel(app.menu.icon.title)
         }
 
         Window("Cleat", id: SceneID.main) {
