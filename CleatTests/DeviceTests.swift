@@ -58,6 +58,7 @@ struct DeviceParserTests {
 @MainActor
 final class ScriptedTools: ToolInvoking {
     var outputs: [String: String]
+    var environment: [String: String] = [:]
     private(set) var calls: [String] = []
 
     init(_ outputs: [String: String]) {
@@ -65,7 +66,8 @@ final class ScriptedTools: ToolInvoking {
     }
 
     func request(_ tool: Tool, _ arguments: [String], in directory: String?) async -> Result<ProcessRequest, ToolError> {
-        .success(ProcessRequest(executable: "/\(tool)", arguments: arguments, workingDirectory: directory))
+        .success(ProcessRequest(
+            executable: "/\(tool)", arguments: arguments, environment: environment, workingDirectory: directory))
     }
 
     func run(_ tool: Tool, _ arguments: [String], in directory: String?, timeout: Duration?)

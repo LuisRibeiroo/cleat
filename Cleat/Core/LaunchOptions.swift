@@ -1,13 +1,14 @@
 import AppKit
 
 /// Debug-only launch arguments used to verify the UI without touching real settings:
-/// `--open-window`, `--appearance=light|dark`, `--data-dir=<folder>`.
+/// `--open-window`, `--appearance=light|dark`, `--data-dir=<folder>`, `--sheet=<name>`.
 /// Values are joined with `=` because AppKit treats a bare argument as a file to open,
 /// which stops the first window from being presented.
 struct LaunchOptions: Equatable {
     var opensWindow = false
     var appearance: String?
     var dataDirectoryOverride: String?
+    var sheet: String?
     var isRunningTests = false
 
     init(arguments: [String], environment: [String: String] = [:]) {
@@ -16,6 +17,7 @@ struct LaunchOptions: Equatable {
         opensWindow = arguments.contains("--open-window")
         appearance = Self.value(of: "--appearance=", in: arguments)
         dataDirectoryOverride = Self.value(of: "--data-dir=", in: arguments)
+        sheet = Self.value(of: "--sheet=", in: arguments)
         #endif
     }
 

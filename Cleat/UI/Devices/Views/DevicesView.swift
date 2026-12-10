@@ -2,19 +2,63 @@ import SwiftUI
 
 struct DevicesView: View {
     let model: DevicesViewModel
+    @Bindable var actions: DeviceActionsViewModel
+    let newSimulator: CreateSimulatorViewModel
+    let newEmulator: CreateEmulatorViewModel
+
     @State private var selection: Device.ID?
+    @State private var sheet: Sheet?
+
+    private enum Sheet: String, Identifiable {
+        case simulator, emulator
+        var id: String { rawValue }
+    }
 
     var body: some View {
         content
-            .toolbar {
-                if model.isRefreshing {
-                    ProgressView().controlSize(.small)
-                }
-                Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refresh() } }
-                    .disabled(model.isRefreshing)
-                    .help("Refresh Devices")
+            .toolbar { toolbar }
+            .task {
+                sheet = LaunchOptions.current.sheet.flatMap(Sheet.init)
+                await model.refresh()
             }
-            .task { await model.refresh() }
+            .sheet(item: $sheet) { sheet in
+                NavigationStack {
+                    switch sheet {
+                    case .simulator: NewSimulatorView(model: newSimulator)
+                    case .emulator: NewEmulatorView(model: newEmulator)
+                    }
+                }
+            }
+            .confirmationDialog(
+                "Are you sure?", isPresented: isConfirming, presenting: actions.confirmation
+            ) { confirmation in
+                Button("\(confirmation.action == .wipe ? "Wipe" : "Delete") \(confirmation.device.name)", role: .destructive) {
+                    Task { await actions.confirm(confirmation) }
+                }
+            } message: { confirmation in
+                Text(confirmation.action.warning(for: confirmation.device))
+            }
+    }
+
+    private var isConfirming: Binding<Bool> {
+        Binding(get: { actions.confirmation != nil }, set: { if !$0 { actions.confirmation = nil } })
+    }
+
+    @ToolbarContentBuilder
+    private var toolbar: some ToolbarContent {
+        ToolbarItemGroup {
+            if model.isRefreshing {
+                ProgressView().controlSize(.small)
+            }
+            Menu("New", systemImage: "plus") {
+                Button("New Simulator…") { sheet = .simulator }
+                Button("New Emulator…") { sheet = .emulator }
+            }
+            .help("New Simulator or Emulator")
+            Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refresh() } }
+                .disabled(model.isRefreshing)
+                .help("Refresh Devices")
+        }
     }
 
     @ViewBuilder
@@ -39,12 +83,7 @@ struct DevicesView: View {
             ForEach(model.groups) { group in
                 Section(group.title) {
                     ForEach(group.devices) { device in
-                        DeviceRowView(device: device)
-                            .tag(device.id)
-                            .contextMenu {
-                                Button("Copy ID") { ClipboardService.copy(device.copyableID) }
-                                Button("Copy Name") { ClipboardService.copy(device.name) }
-                            }
+                        row(device)
                     }
                 }
             }
@@ -58,5 +97,14 @@ struct DevicesView: View {
                 }
             }
         }
+    }
+
+    private func row(_ device: Device) -> some View {
+        DeviceRowView(device: device, actions: actions)
+            .tag(device.id)
+            .contextMenu {
+                Button("Copy ID") { ClipboardService.copy(device.copyableID) }
+                Button("Copy Name") { ClipboardService.copy(device.name) }
+            }
     }
 }

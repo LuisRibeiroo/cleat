@@ -8,6 +8,8 @@ enum LayoutSize {
     static let sidebarWidth: CGFloat = 180
     static let settingsWidth: CGFloat = 560
     static let settingsHeight: CGFloat = 560
+    static let sheetWidth: CGFloat = 460
+    static let sheetHeight: CGFloat = 320
 }
 
 enum Spacing {

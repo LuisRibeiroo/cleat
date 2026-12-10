@@ -2,22 +2,53 @@ import SwiftUI
 
 struct DeviceRowView: View {
     let device: Device
+    var actions: DeviceActionsViewModel?
 
     var body: some View {
         HStack(spacing: Spacing.small) {
             Image(systemName: device.state.symbol)
                 .foregroundStyle(tint)
                 .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(device.name)
-                Text(details).font(.caption).foregroundStyle(.secondary)
-                if let hint = device.state.hint {
-                    Text(hint).font(.caption).foregroundStyle(.secondary)
-                }
-            }
+            summary
             Spacer()
+            controls
+        }
+    }
+
+    private var summary: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(device.name)
+            Text(details).font(.caption).foregroundStyle(.secondary)
+            if let hint = device.state.hint {
+                Text(hint).font(.caption).foregroundStyle(.secondary)
+            }
+            if let error = actions?.error(for: device.id) {
+                errorLine(error)
+            }
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private func errorLine(_ error: String) -> some View {
+        HStack(alignment: .top, spacing: Spacing.tiny) {
+            Image(systemName: "xmark.octagon.fill").foregroundStyle(StateStyle.failed)
+            Text(error).textSelection(.enabled)
+            Button("Dismiss") { actions?.dismissError(for: device.id) }
+                .buttonStyle(.link)
+        }
+        .font(.caption)
+    }
+
+    @ViewBuilder
+    private var controls: some View {
+        if let actions {
+            if let progress = actions.progress(for: device.id) {
+                ProgressView().controlSize(.small)
+                Text(progress).font(.caption).foregroundStyle(.secondary)
+            } else {
+                DeviceActionButtons(device: device, actions: actions)
+            }
+        }
     }
 
     private var details: String {

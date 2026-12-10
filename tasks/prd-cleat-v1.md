@@ -108,13 +108,13 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Simulator: Boot (`simctl boot` then `open -a Simulator --args -CurrentDeviceUDID <udid>`), Shut down (`simctl shutdown`), Wipe (`simctl erase`, Simulator must be shut down first; the app shuts it down after confirmation).
-- [ ] Emulator: Boot (`emulator -avd <name>`), Cold boot (`-no-snapshot-load`), Wipe data (`-wipe-data`, confirmation required), Shut down (`adb -s <serial> emu kill`).
-- [ ] Emulators are launched detached from Cleat (own process group, output to a file) so they survive app quit (ADR-0006).
-- [ ] Each action shows progress on the row and an error message with the tool's stderr on failure.
-- [ ] Wipe and delete actions require a confirmation dialog naming the Device.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Simulator: Boot (`simctl boot` then Simulator.app, or DeviceHub.app on Xcode 27), Shut down (`simctl shutdown`), Wipe (`simctl erase`, Simulator must be shut down first; the app shuts it down after confirmation).
+- [x] Emulator: Boot (`emulator -avd <name>`), Cold boot (`-no-snapshot-load`), Wipe data (`-wipe-data`, confirmation required), Shut down (`adb -s <serial> emu kill`).
+- [x] Emulators are launched detached from Cleat (own process group, output to a file) so they survive app quit (ADR-0006).
+- [x] Each action shows progress on the row and an error message with the tool's stderr on failure.
+- [x] Wipe and delete actions require a confirmation dialog naming the Device.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-006: Create and delete Simulators
 
@@ -122,11 +122,11 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] "New Simulator" sheet: name, device type, runtime (both from `simctl list -j`).
-- [ ] Create runs `simctl create`; the new Simulator appears in the list.
-- [ ] Delete runs `simctl delete` after confirmation.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] "New Simulator" sheet: name, device type, runtime (both from `simctl list -j`).
+- [x] Create runs `simctl create`; the new Simulator appears in the list.
+- [x] Delete runs `simctl delete` after confirmation.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-007: Create and delete Emulators
 
@@ -134,12 +134,12 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] "New Emulator" sheet: name, device profile, installed system image (from `avdmanager list device` / `avdmanager list target` or the SDK's `system-images/` folder).
-- [ ] Only system images matching the Mac's architecture are offered (arm64 on Apple silicon).
-- [ ] Create runs `avdmanager create avd` with the configured JDK; delete runs `avdmanager delete avd` after confirmation.
-- [ ] If the JDK Tool Path is missing, the sheet explains that `avdmanager` needs a JDK and links to Settings.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] "New Emulator" sheet: name, device profile, installed system image (from `avdmanager list device` / `avdmanager list target` or the SDK's `system-images/` folder).
+- [x] Only system images matching the Mac's architecture are offered (arm64 on Apple silicon).
+- [x] Create runs `avdmanager create avd` with the configured JDK; delete runs `avdmanager delete avd` after confirmation.
+- [x] If the JDK Tool Path is missing, the sheet explains that `avdmanager` needs a JDK and links to Settings.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-008: Connect an Android phone over Wi-Fi
 

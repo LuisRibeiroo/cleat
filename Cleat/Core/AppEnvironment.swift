@@ -12,6 +12,9 @@ final class AppEnvironment {
     let toolSettings: ToolPathsViewModel
     let devices: DeviceRepository
     let devicesModel: DevicesViewModel
+    let deviceActions: DeviceActionsViewModel
+    let newSimulator: CreateSimulatorViewModel
+    let newEmulator: CreateEmulatorViewModel
 
     init(dataDirectory: URL) {
         settings = SettingsRepository(directory: dataDirectory)
@@ -22,6 +25,11 @@ final class AppEnvironment {
                       AndroidSource(tools: tools, catalog: AvdCatalog())],
             directory: dataDirectory)
         devicesModel = DevicesViewModel(repository: devices)
+        let virtualDevices = VirtualDeviceService(
+            tools: tools, runner: runner, logDirectory: dataDirectory.appending(path: "emulator-logs"))
+        deviceActions = DeviceActionsViewModel(service: virtualDevices, repository: devices)
+        newSimulator = CreateSimulatorViewModel(service: virtualDevices, repository: devices)
+        newEmulator = CreateEmulatorViewModel(service: virtualDevices, repository: devices, settings: settings)
 
         let detector = Self.detector(runner: runner, shell: shell)
         let checker = ToolCheckService(runner: runner, shellEnvironment: { [shell] in await shell.environment() })

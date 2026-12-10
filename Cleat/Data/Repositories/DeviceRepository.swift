@@ -13,6 +13,7 @@ final class DeviceRepository {
     private let sources: [any DeviceSource]
     private let cache: JSONStore<[Device]>
     private var refreshTask: Task<Void, Never>?
+    private var isStale = false
 
     init(sources: [any DeviceSource], directory: URL) {
         self.sources = sources
@@ -20,13 +21,22 @@ final class DeviceRepository {
         devices = (try? cache.load()) ?? []
     }
 
-    /// Queries every source. Callers during a refresh wait for the one in flight.
+    /// Queries every source. A call during a refresh waits for one more pass, because the
+    /// one in flight may have started before whatever the caller just changed.
     func refresh() async {
-        if let refreshTask { return await refreshTask.value }
-        let task = Task { await performRefresh() }
+        if let refreshTask {
+            isStale = true
+            return await refreshTask.value
+        }
+        let task = Task {
+            repeat {
+                isStale = false
+                await performRefresh()
+            } while isStale
+            refreshTask = nil
+        }
         refreshTask = task
         await task.value
-        refreshTask = nil
     }
 
     func device(id: Device.ID) -> Device? {
