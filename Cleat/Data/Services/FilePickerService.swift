@@ -1,4 +1,5 @@
 import AppKit
+import UniformTypeIdentifiers
 
 @MainActor
 enum FilePickerService {
@@ -15,6 +16,16 @@ enum FilePickerService {
         if !path.isEmpty {
             panel.directoryURL = URL(filePath: path).deletingLastPathComponent()
         }
+        return panel.runModal() == .OK ? panel.url?.path : nil
+    }
+
+    /// An `.apk`, `.aab`, `.app` or `.ipa`. An `.app` is a folder that is picked whole.
+    static func pickBuild() -> String? {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.treatsFilePackagesAsDirectories = false
+        panel.allowedContentTypes = ["apk", "aab", "ipa", "app"].compactMap { UTType(filenameExtension: $0) }
         return panel.runModal() == .OK ? panel.url?.path : nil
     }
 }

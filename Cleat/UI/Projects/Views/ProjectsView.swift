@@ -3,6 +3,7 @@ import SwiftUI
 struct ProjectsView: View {
     @Bindable var model: ProjectsViewModel
     @Bindable var runs: RunsViewModel
+    let tools: DeviceToolsViewModel
 
     var body: some View {
         content
@@ -57,7 +58,7 @@ struct ProjectsView: View {
     @ViewBuilder
     private var detail: some View {
         if let project = model.selected {
-            ProjectDetailView(project: project, model: model, runs: runs)
+            ProjectDetailView(project: project, model: model, runs: runs, tools: tools)
         } else {
             ContentUnavailableView("No Project selected", systemImage: "sidebar.left")
         }

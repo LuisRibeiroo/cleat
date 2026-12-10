@@ -4,19 +4,36 @@ import SwiftUI
 struct DeviceActionButtons: View {
     let device: Device
     let actions: DeviceActionsViewModel
+    let tools: DeviceToolsViewModel
 
     var body: some View {
-        let available = DeviceAction.available(for: device)
-        if let primary = available.first {
+        let lifecycle = DeviceAction.available(for: device)
+        if let primary = lifecycle.first {
             button(primary).controlSize(.small)
+        }
+        if !lifecycle.isEmpty || device.isReady {
             Menu("More actions", systemImage: "ellipsis.circle") {
-                ForEach(available.dropFirst(), id: \.self, content: button)
+                if device.isReady {
+                    readyActions
+                    if !lifecycle.isEmpty { Divider() }
+                }
+                ForEach(lifecycle.dropFirst(), id: \.self, content: button)
             }
             .labelStyle(.iconOnly)
             .menuStyle(.borderlessButton)
             .fixedSize()
             .help("More actions for \(device.name)")
         }
+    }
+
+    @ViewBuilder
+    private var readyActions: some View {
+        Button("Take Screenshot") { Task { await tools.screenshot(device) } }
+        Button(tools.recording(on: device.id) == nil ? "Record Screen" : "Stop Recording") {
+            Task { await tools.toggleRecording(device) }
+        }
+        Button("Open Deep Link…") { tools.sheet = .deepLink(device, nil) }
+        Button("Launch App…") { tools.sheet = .launch(device) }
     }
 
     private func button(_ action: DeviceAction) -> some View {

@@ -111,13 +111,9 @@ struct TaskTranslator {
         switch style {
         case "weak": "\"\(value)\""
         case "escape": value.replacingOccurrences(of: " ", with: "\\ ")
-        case "strong": singleQuoted(value)
-        default: value.contains(where: \.isWhitespace) ? singleQuoted(value) : value
+        case "strong": value.shellQuoted
+        default: value.contains(where: \.isWhitespace) ? value.shellQuoted : value
         }
-    }
-
-    static func singleQuoted(_ value: String) -> String {
-        "'" + value.replacingOccurrences(of: "'", with: "'\\''") + "'"
     }
 
     static func label(_ task: [String: Any]) -> String {

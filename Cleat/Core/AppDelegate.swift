@@ -4,6 +4,7 @@ import AppKit
 final class AppDelegate: NSObject, NSApplicationDelegate {
     /// The adaptor creates the delegate, so the composition root hands this over here.
     static var runs: RunRepository?
+    static var recordings: RecordingRepository?
 
     private let activationPolicy = ActivationPolicyService()
 
@@ -16,12 +17,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         false
     }
 
-    /// Runs stop with the app; Virtual Devices keep running (ADR-0006).
+    /// Runs stop and recordings are finalized with the app; Virtual Devices keep running
+    /// (ADR-0006).
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        guard let runs = Self.runs, !runs.active.isEmpty else { return .terminateNow }
-        guard QuitConfirmation.confirms(stopping: runs.active) else { return .terminateCancel }
+        let runs = Self.runs?.active ?? []
+        let isRecording = Self.recordings?.active.isEmpty == false
+        guard !runs.isEmpty || isRecording else { return .terminateNow }
+        if !runs.isEmpty && !QuitConfirmation.confirms(stopping: runs) { return .terminateCancel }
         Task {
-            await runs.stopAll()
+            await Self.runs?.stopAll()
+            await Self.recordings?.stopAll()
             sender.reply(toApplicationShouldTerminate: true)
         }
         return .terminateLater

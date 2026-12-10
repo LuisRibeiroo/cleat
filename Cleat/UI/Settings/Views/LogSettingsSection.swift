@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct LogSettingsSection: View {
-    @Bindable var model: LogSettingsViewModel
+    @Bindable var model: PreferencesViewModel
 
     var body: some View {
         Section("Logs") {

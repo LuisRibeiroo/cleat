@@ -16,6 +16,7 @@ struct MainWindowView: View {
 
     private var content: some View {
         @Bindable var navigation = app.navigation
+        @Bindable var tools = app.deviceTools
         return NavigationSplitView {
             List(SidebarSection.allCases, selection: $navigation.section) { section in
                 Label(section.title, systemImage: section.symbol)
@@ -26,9 +27,17 @@ struct MainWindowView: View {
             VStack(spacing: 0) {
                 ToolMissingBanner(alerts: app.alerts)
                 LeftoverRunsBanner(model: app.runsModel)
+                CaptureNoticeBanner(model: app.deviceTools)
                 detail.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .navigationTitle(app.navigation.section.title)
+        }
+        .dropDestination(for: URL.self) { urls, _ in
+            guard let url = urls.first else { return false }
+            return app.deviceTools.openBuild(url.path(percentEncoded: false))
+        }
+        .sheet(item: $tools.sheet) { sheet in
+            DeviceToolSheet(sheet: sheet, model: app.deviceTools)
         }
     }
 
@@ -38,8 +47,8 @@ struct MainWindowView: View {
         case .devices:
             DevicesView(
                 model: app.devicesModel, actions: app.deviceActions,
-                newSimulator: app.newSimulator, newEmulator: app.newEmulator)
-        case .projects: ProjectsView(model: app.projectsModel, runs: app.runsModel)
+                newSimulator: app.newSimulator, newEmulator: app.newEmulator, tools: app.deviceTools)
+        case .projects: ProjectsView(model: app.projectsModel, runs: app.runsModel, tools: app.deviceTools)
         case .logs: LogsView(model: app.logsModel, runs: app.runsModel)
         }
     }

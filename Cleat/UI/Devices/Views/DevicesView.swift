@@ -5,6 +5,7 @@ struct DevicesView: View {
     @Bindable var actions: DeviceActionsViewModel
     let newSimulator: CreateSimulatorViewModel
     let newEmulator: CreateEmulatorViewModel
+    let tools: DeviceToolsViewModel
 
     @State private var selection: Device.ID?
     @State private var sheet: Sheet?
@@ -50,6 +51,10 @@ struct DevicesView: View {
             if model.isRefreshing {
                 ProgressView().controlSize(.small)
             }
+            Button("Install App…", systemImage: "square.and.arrow.down") { tools.chooseBuild() }
+                .help("Install an .apk, .aab, .app or .ipa")
+            Button("Connect over Wi-Fi…", systemImage: "wifi") { tools.sheet = .wireless }
+                .help("Pair and connect an Android phone over Wi-Fi")
             Menu("New", systemImage: "plus") {
                 Button("New Simulator…") { sheet = .simulator }
                 Button("New Emulator…") { sheet = .emulator }
@@ -100,7 +105,7 @@ struct DevicesView: View {
     }
 
     private func row(_ device: Device) -> some View {
-        DeviceRowView(device: device, actions: actions)
+        DeviceRowView(device: device, actions: actions, tools: tools)
             .tag(device.id)
             .contextMenu {
                 Button("Copy ID") { ClipboardService.copy(device.copyableID) }

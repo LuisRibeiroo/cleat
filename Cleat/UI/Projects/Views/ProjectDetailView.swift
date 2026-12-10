@@ -4,6 +4,7 @@ struct ProjectDetailView: View {
     let project: Project
     let model: ProjectsViewModel
     let runs: RunsViewModel
+    let tools: DeviceToolsViewModel
 
     var body: some View {
         List {
@@ -35,6 +36,7 @@ struct ProjectDetailView: View {
                 }
             }
             Spacer()
+            Button("Deep Link…") { tools.sheet = .deepLink(nil, project) }
             Button("Re-detect") { Task { await model.redetect(project.id) } }
             Button("Remove", role: .destructive) { model.remove(project.id) }
                 .help("Remove from Cleat. Nothing on disk changes.")

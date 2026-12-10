@@ -9,29 +9,13 @@ import Testing
 @MainActor
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["CLEAT_INTEGRATION"] == "1"), .serialized)
 struct VirtualDeviceIntegrationTests {
-    private let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
-    private let runner = ProcessRunner()
     private let name = "cleat-tmp-\(UUID().uuidString.prefix(6))"
 
     private func environment() async -> (VirtualDeviceService, DeviceRepository, AppSettings) {
-        let shell = ShellEnvironmentService(runner: runner)
-        let detector = ToolDetectionService(
-            appEnvironment: ProcessInfo.processInfo.environment,
-            shellEnvironment: { await shell.environment() },
-            commandOutput: { [runner] path, arguments in
-                let output = try? await runner.run(
-                    ProcessRequest(executable: path, arguments: arguments), timeout: .seconds(15))
-                return output?.isSuccess == true ? output?.text.trimmed : nil
-            })
-        let settings = SettingsRepository(directory: directory)
-        let found = await detector.detect()
-        _ = settings.save(AppSettings(toolPaths: found.mapValues(\.path)))
-        let tools = ToolInvoker(settings: settings, runner: runner, shell: shell, alerts: ToolAlerts())
-        let service = VirtualDeviceService(tools: tools, runner: runner, logDirectory: directory)
-        let repository = DeviceRepository(
-            sources: [SimulatorSource(tools: tools), AndroidSource(tools: tools, catalog: AvdCatalog())],
-            directory: directory)
-        return (service, repository, settings.settings)
+        let environment = await IntegrationTools()
+        let service = VirtualDeviceService(
+            tools: environment.tools, runner: environment.runner, logDirectory: environment.directory)
+        return (service, environment.devices(), environment.settings.settings)
     }
 
     private func find(_ repository: DeviceRepository) async -> Device? {

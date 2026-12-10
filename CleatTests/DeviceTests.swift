@@ -129,3 +129,118 @@ struct DeviceRepositoryTests {
         #expect(groups.map(\.title) == ["Android · Physical Devices", "Android · Emulators"])
     }
 }
+
+@MainActor
+struct DeviceToolTests {
+    private func device(_ platform: Device.Platform, _ kind: Device.Kind) -> Device {
+        Device(id: "d", toolID: "ID", name: "Phone/1", platform: platform, kind: kind, state: .booted)
+    }
+
+    @Test func readsMdnsServices() {
+        let services = WirelessService.parse("""
+            List of discovered mdns services
+            adb-R5CT-abc\t_adb-tls-pairing._tcp\t192.168.1.5:37000
+            adb-R5CT-abc\t_adb-tls-connect._tcp.\t192.168.1.5:41000
+            """)
+        #expect(services.map(\.address) == ["192.168.1.5:37000", "192.168.1.5:41000"])
+        #expect(services.map(\.isPairing) == [true, false])
+    }
+
+    @Test func adbConnectFailureIsAnErrorEvenWithExitZero() async {
+        let tools = ScriptedTools([
+            "adb connect 1:2": "failed to connect to 1:2\n",
+            "adb connect 3:4": "already connected to 3:4\n",
+        ])
+        let service = WirelessService(tools: tools)
+        #expect(await service.connect(address: "1:2") == .failure(.failed(message: "failed to connect to 1:2\n".trimmed, exitCode: 0)))
+        #expect((try? await service.connect(address: "3:4").get()) != nil)
+    }
+
+    @Test(arguments: [
+        ("/a/app.apk", BuildArtifact.Kind.apk), ("/a/app.AAB", .aab), ("/a/app.ipa", .ipa),
+    ])
+    func knowsBuildFiles(path: String, kind: BuildArtifact.Kind) {
+        #expect(ArtifactReader.artifact(at: path)?.kind == kind)
+        #expect(ArtifactReader.artifact(at: "/a/readme.txt") == nil)
+    }
+
+    @Test func tellsSimulatorAndPhoneAppsApart() {
+        let folder = TemporaryFolder([
+            "Phone.app/Info.plist": "<plist version=\"1.0\"><dict><key>CFBundleSupportedPlatforms</key><array><string>iPhoneOS</string></array></dict></plist>",
+            "Sim.app/Info.plist": "<plist version=\"1.0\"><dict><key>CFBundleSupportedPlatforms</key><array><string>iPhoneSimulator</string></array></dict></plist>",
+        ])
+        let phone = ArtifactReader.artifact(at: "\(folder.path)/Phone.app/")
+        let simulator = ArtifactReader.artifact(at: "\(folder.path)/Sim.app")
+        #expect(phone?.kind == .deviceApp)
+        #expect(simulator?.kind == .simulatorApp)
+        #expect(phone?.supports(device(.ios, .physical)) == true)
+        #expect(phone?.supports(device(.ios, .simulator)) == false)
+        #expect(simulator?.supports(device(.ios, .simulator)) == true)
+        #expect(simulator?.supports(device(.android, .emulator)) == false)
+    }
+
+    @Test func parsesAppLists() throws {
+        #expect(AppService.parsePackages("package:com.a\nother\npackage:com.b\n").map(\.id) == ["com.a", "com.b"])
+        let plist = #"{ "com.x" = { ApplicationType = User; CFBundleDisplayName = "X App"; }; "com.apple.y" = { ApplicationType = System; }; }"#
+        #expect(try AppService.parseSimulatorApps(Data(plist.utf8)) == [InstalledApp(id: "com.x", name: "X App")])
+        let json = #"{"result": {"apps": [{"bundleIdentifier": "com.z", "name": "Z"}]}}"#
+        #expect(try AppService.parsePhoneApps(Data(json.utf8)) == [InstalledApp(id: "com.z", name: "Z")])
+    }
+
+    @Test func deepLinksGoThroughTheDeviceShellQuoted() async {
+        let tools = ScriptedTools([
+            "adb -s ID shell am start -a android.intent.action.VIEW -d 'x://a?b=1&c=2'": "Error: no activity\n",
+        ])
+        let service = AppService(
+            tools: tools, runner: ProcessRunner(),
+            settings: SettingsRepository(directory: TemporaryFolder().url))
+        let result = await service.open("x://a?b=1&c=2", on: device(.android, .emulator))
+        #expect(tools.calls.count == 1)
+        #expect(throws: ToolError.self) { try result.get() }
+    }
+
+    @Test func keepsTheLastTwentyLinksPerProject() {
+        let folder = TemporaryFolder()
+        let repository = DeepLinkRepository(directory: folder.url)
+        let project = UUID()
+        for index in 1...25 { repository.add("x://\(index)", for: nil) }
+        repository.add("x://10", for: nil)
+        repository.add("y://1", for: project)
+        #expect(repository.urls(for: nil).count == 20)
+        #expect(repository.urls(for: nil).first == "x://10")
+        #expect(DeepLinkRepository(directory: folder.url).urls(for: project) == ["y://1"])
+    }
+
+    @Test func capturesNeverOverwrite() {
+        let folder = TemporaryFolder()
+        let first = CaptureFile.url(in: folder.path, device: "Phone/1", extension: "png", date: .distantPast)
+        folder.write("", to: first.lastPathComponent)
+        let second = CaptureFile.url(in: folder.path, device: "Phone/1", extension: "png", date: .distantPast)
+        #expect(first.lastPathComponent.hasPrefix("Phone-1-"))
+        #expect(second != first)
+    }
+
+    @Test func recordingInterruptsAndSavesTheFile() async throws {
+        let folder = TemporaryFolder()
+        let tools = FakeTools()
+        // Like `simctl io recordVideo`: writes the file only when interrupted.
+        tools.scripts = ["recordVideo": #"for file; do :; done; trap 'echo video > "$file"; exit 0' INT; while :; do sleep 0.1; done"#]
+        let repository = RecordingRepository(tools: tools, runner: ProcessRunner())
+        let simulator = device(.ios, .simulator)
+        try await repository.start(simulator, into: folder.path).get()
+        let recording = try #require(repository.recording(on: simulator.id))
+        // Give the shell time to set its trap.
+        try await Task.sleep(for: .milliseconds(300))
+        await repository.stop(recording)
+        let file = try await #require(recording.task).value.get()
+        #expect(file.pathExtension == "mp4")
+        #expect(FileManager.default.fileExists(atPath: file.path))
+        #expect(repository.active.isEmpty)
+    }
+
+    @Test func recordsAndroidOnTheDeviceItself() {
+        let arguments = RecordingRepository.arguments(
+            for: device(.android, .emulator), id: "ID", file: URL(filePath: "/x.mp4"), remotePath: "/sdcard/x.mp4")
+        #expect(arguments == ["-s", "ID", "shell", "screenrecord", "/sdcard/x.mp4"])
+    }
+}

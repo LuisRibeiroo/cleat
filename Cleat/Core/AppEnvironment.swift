@@ -17,12 +17,14 @@ final class AppEnvironment {
     let newEmulator: CreateEmulatorViewModel
     let logs: LogRepository
     let logsModel: LogsViewModel
-    let logSettings: LogSettingsViewModel
+    let preferences: PreferencesViewModel
     let projects: ProjectRepository
     let projectsModel: ProjectsViewModel
     let navigation = WindowNavigation()
     let runs: RunRepository
     let runsModel: RunsViewModel
+    let recordings: RecordingRepository
+    let deviceTools: DeviceToolsViewModel
 
     init(dataDirectory: URL) {
         settings = SettingsRepository(directory: dataDirectory)
@@ -40,7 +42,7 @@ final class AppEnvironment {
         newEmulator = CreateEmulatorViewModel(service: virtualDevices, repository: devices, settings: settings)
         logs = LogRepository(settings: settings)
         logsModel = LogsViewModel(repository: logs)
-        logSettings = LogSettingsViewModel(settings: settings, logs: logs)
+        preferences = PreferencesViewModel(settings: settings, logs: logs)
         projects = ProjectRepository(directory: dataDirectory)
         projectsModel = ProjectsViewModel(
             repository: projects, flutter: FlutterSDKService(tools: tools),
@@ -56,6 +58,13 @@ final class AppEnvironment {
         runsModel = RunsViewModel(
             repository: runs, devices: devices, memory: RunDeviceRepository(directory: dataDirectory),
             logs: logs, navigation: navigation)
+
+        recordings = RecordingRepository(tools: tools, runner: runner)
+        deviceTools = DeviceToolsViewModel(
+            services: .init(
+                tools: tools, runner: runner, settings: settings, devices: devices,
+                links: DeepLinkRepository(directory: dataDirectory)),
+            recordings: recordings)
 
         let detector = Self.detector(runner: runner, shell: shell)
         let checker = ToolCheckService(runner: runner, shellEnvironment: { [shell] in await shell.environment() })

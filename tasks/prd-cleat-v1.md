@@ -149,14 +149,14 @@ Conventions for every story:
 
 - [ ] "Connect over Wi-Fi" view lists phones advertising Wireless debugging, from `adb mdns services`, refreshed while the view is open.
 - [ ] Not-yet-paired phone: the user enters the pairing `ip:port` (pre-filled when discovered) and the 6-digit code; the app runs `adb pair <ip:port> <code>`.
-- [ ] The view explains that the pairing port differs from the connect port, both shown on the phone.
+- [x] The view explains that the pairing port differs from the connect port, both shown on the phone.
 - [ ] Paired phone: one "Connect" button runs `adb connect <ip:port>`.
 - [ ] A manual `ip:port` field connects when discovery finds nothing.
 - [ ] After connecting, the phone appears in the Device list with Connection "Wi-Fi".
-- [ ] iOS: wireless iPhones appear automatically once paired in Xcode or Finder; the view says so and offers no iOS pairing.
-- [ ] Errors from `adb pair` / `adb connect` are shown verbatim.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] iOS: wireless iPhones appear automatically once paired in Xcode or Finder; the view says so and offers no iOS pairing.
+- [x] Errors from `adb pair` / `adb connect` are shown verbatim.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-009: Copy Device ID and name
 
@@ -174,10 +174,10 @@ Conventions for every story:
 **Acceptance Criteria:**
 
 - [ ] Simulator: `simctl io <udid> screenshot <file>`. Android: `adb -s <serial> exec-out screencap -p`. Physical iPhone: `devicectl device capture screenshot`.
-- [ ] File saved as PNG to the configured folder (default `~/Desktop`), named `<device>-<yyyyMMdd-HHmmss>.png`.
-- [ ] The file is copied to the clipboard as a file.
-- [ ] A confirmation shows the file name with "Reveal in Finder".
-- [ ] Builds cleanly.
+- [x] File saved as PNG to the configured folder (default `~/Desktop`), named `<device>-<yyyyMMdd-HHmmss>.png`.
+- [x] The file is copied to the clipboard as a file.
+- [x] A confirmation shows the file name with "Reveal in Finder".
+- [x] Builds cleanly.
 
 #### US-011: Screen recording
 
@@ -185,14 +185,14 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Simulator: `simctl io <udid> recordVideo <file>`, stopped with SIGINT so the file is finalized.
-- [ ] Android: `adb shell screenrecord` to a device path, then `adb pull` and remove the device file on stop. The UI states the tool's 3-minute limit and stops cleanly when it is reached.
+- [x] Simulator: `simctl io <udid> recordVideo <file>`, stopped with SIGINT so the file is finalized.
+- [x] Android: `adb shell screenrecord` to a device path, then `adb pull` and remove the device file on stop. The UI states the tool's 3-minute limit and stops cleanly when it is reached.
 - [ ] Physical iPhone: `devicectl device capture screen-record --device <id> --destination <file>` (no `--duration`, stopped by the user).
 - [ ] The row shows a recording indicator with elapsed time and a Stop button; the menu lists active recordings.
-- [ ] Recordings are stopped and finalized when the app quits.
-- [ ] Output saved like screenshots (`.mp4`), revealed on completion.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Recordings are stopped and finalized when the app quits.
+- [x] Output saved like screenshots (`.mp4`), revealed on completion.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-012: Open a deep link
 
@@ -201,9 +201,9 @@ Conventions for every story:
 **Acceptance Criteria:**
 
 - [ ] Simulator: `simctl openurl`. Android: `adb shell am start -a android.intent.action.VIEW -d <url>`; output is checked for `Error:` because the command exits 0 on failure. Physical iPhone: `devicectl device process openURL`.
-- [ ] History of the last 20 URLs, per Project when opened from a Project, otherwise global.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] History of the last 20 URLs, per Project when opened from a Project, otherwise global.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-013: Install a build
 
@@ -212,11 +212,11 @@ Conventions for every story:
 **Acceptance Criteria:**
 
 - [ ] A file can be chosen with a picker or dropped onto the window.
-- [ ] A Device chooser lists only Devices compatible with the file (`.apk` → Android; Simulator `.app` → Simulators; `.ipa` / device `.app` → Physical iPhones).
+- [x] A Device chooser lists only Devices compatible with the file (`.apk` → Android; Simulator `.app` → Simulators; `.ipa` / device `.app` → Physical iPhones).
 - [ ] Install uses `adb install -r`, `simctl install`, or `devicectl device install app`.
-- [ ] Progress and errors shown; on success, offers "Launch" (US-015).
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Progress and errors shown; on success, offers "Launch" (US-015).
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-014: Install an `.aab`
 
@@ -226,8 +226,8 @@ Conventions for every story:
 
 - [ ] `.aab` accepted by picker and drop.
 - [ ] Runs `bundletool build-apks --connected-device --device-id=<serial> --adb=<adb Tool Path>` then `bundletool install-apks`, with the configured JDK.
-- [ ] If bundletool or the JDK is missing, the action is disabled with the reason and a link to Settings.
-- [ ] Builds cleanly.
+- [x] If bundletool or the JDK is missing, the action is disabled with the reason and a link to Settings.
+- [x] Builds cleanly.
 
 #### US-015: Launch an installed app
 
@@ -235,9 +235,9 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Bundle ID / package name read from the installed artifact or chosen from the Device's app list.
+- [x] Bundle ID / package name read from the installed artifact or chosen from the Device's app list.
 - [ ] Simulator: `simctl launch`. Android: launcher activity via `adb shell monkey -p <package> -c android.intent.category.LAUNCHER 1` or `am start`. Physical iPhone: `devicectl device process launch`.
-- [ ] Builds cleanly.
+- [x] Builds cleanly.
 
 ### Epic C — Projects and Run Configurations
 

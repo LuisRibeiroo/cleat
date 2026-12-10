@@ -3,6 +3,7 @@ import SwiftUI
 struct DeviceRowView: View {
     let device: Device
     var actions: DeviceActionsViewModel?
+    var tools: DeviceToolsViewModel?
 
     var body: some View {
         HStack(spacing: Spacing.small) {
@@ -41,12 +42,16 @@ struct DeviceRowView: View {
 
     @ViewBuilder
     private var controls: some View {
-        if let actions {
+        if let actions, let tools {
+            if let recording = tools.recording(on: device.id) {
+                RecordingControlView(recording: recording, model: tools)
+            }
             if let progress = actions.progress(for: device.id) {
                 ProgressView().controlSize(.small)
                 Text(progress).font(.caption).foregroundStyle(.secondary)
             } else {
-                DeviceActionButtons(device: device, actions: actions)
+                if tools.isCapturing(device.id) { ProgressView().controlSize(.small) }
+                DeviceActionButtons(device: device, actions: actions, tools: tools)
             }
         }
     }

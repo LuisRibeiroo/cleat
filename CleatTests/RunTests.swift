@@ -15,7 +15,8 @@ final class FakeTools: ToolInvoking {
         let call = record(tool, arguments)
         let script = scripts.first { call.contains($0.key) }?.value ?? "true"
         let request = ProcessRequest(
-            executable: "/bin/sh", arguments: ["-c", script], environment: ["PATH": "/usr/bin:/bin"],
+            // The tool's arguments reach the script as "$@".
+            executable: "/bin/sh", arguments: ["-c", script, "sh"] + arguments, environment: ["PATH": "/usr/bin:/bin"],
             workingDirectory: directory)
         requests.append(request)
         return .success(request)
