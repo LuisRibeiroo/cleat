@@ -7,7 +7,7 @@ enum LayoutSize {
     static let windowMinHeight: CGFloat = 440
     static let sidebarWidth: CGFloat = 180
     static let settingsWidth: CGFloat = 560
-    static let settingsHeight: CGFloat = 420
+    static let settingsHeight: CGFloat = 560
 }
 
 enum Spacing {

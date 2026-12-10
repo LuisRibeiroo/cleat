@@ -3,6 +3,15 @@ import SwiftUI
 @main
 struct CleatApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    private let app: AppEnvironment
+    private let opensWindow: Bool
+
+    init() {
+        let options = LaunchOptions.current
+        app = AppEnvironment(dataDirectory: options.dataDirectory)
+        // Onboarding opens on first launch (US-002).
+        opensWindow = options.opensWindow || (!app.settings.hasSavedSettings && !options.isRunningTests)
+    }
 
     var body: some Scene {
         MenuBarExtra("Cleat", systemImage: "square.stack.3d.up") {
@@ -10,14 +19,14 @@ struct CleatApp: App {
         }
 
         Window("Cleat", id: SceneID.main) {
-            MainWindowView()
+            MainWindowView(app: app)
         }
         .defaultSize(width: LayoutSize.windowWidth, height: LayoutSize.windowHeight)
-        .defaultLaunchBehavior(LaunchOptions.current.opensWindow ? .presented : .suppressed)
+        .defaultLaunchBehavior(opensWindow ? .presented : .suppressed)
         .restorationBehavior(.disabled)
 
         Settings {
-            SettingsView()
+            SettingsView(model: app.toolSettings)
         }
     }
 }

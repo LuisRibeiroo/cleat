@@ -1,26 +1,34 @@
 import AppKit
 
-/// Debug-only launch arguments used to verify the UI without changing system settings:
-/// `--open-window`, `--appearance=light|dark`.
+/// Debug-only launch arguments used to verify the UI without touching real settings:
+/// `--open-window`, `--appearance=light|dark`, `--data-dir=<folder>`.
 /// Values are joined with `=` because AppKit treats a bare argument as a file to open,
 /// which stops the first window from being presented.
 struct LaunchOptions: Equatable {
     var opensWindow = false
     var appearance: String?
+    var dataDirectoryOverride: String?
+    var isRunningTests = false
 
-    private static let appearancePrefix = "--appearance="
-
-    init(arguments: [String]) {
+    init(arguments: [String], environment: [String: String] = [:]) {
+        isRunningTests = environment["XCTestConfigurationFilePath"] != nil
         #if DEBUG
         opensWindow = arguments.contains("--open-window")
-        appearance = arguments.lazy
-            .compactMap { $0.hasPrefix(Self.appearancePrefix) ? String($0.dropFirst(Self.appearancePrefix.count)) : nil }
-            .first
+        appearance = Self.value(of: "--appearance=", in: arguments)
+        dataDirectoryOverride = Self.value(of: "--data-dir=", in: arguments)
         #endif
     }
 
     static var current: LaunchOptions {
-        LaunchOptions(arguments: ProcessInfo.processInfo.arguments)
+        LaunchOptions(arguments: ProcessInfo.processInfo.arguments,
+                      environment: ProcessInfo.processInfo.environment)
+    }
+
+    /// Application Support, or a throwaway folder while testing.
+    var dataDirectory: URL {
+        if let dataDirectoryOverride { return URL(filePath: dataDirectoryOverride) }
+        if isRunningTests { return FileManager.default.temporaryDirectory.appending(path: "CleatTestHost") }
+        return URL.applicationSupportDirectory.appending(path: "Cleat")
     }
 
     @MainActor
@@ -30,5 +38,12 @@ struct LaunchOptions: Equatable {
         case "dark": NSApp.appearance = NSAppearance(named: .darkAqua)
         default: break
         }
+    }
+
+    private static func value(of prefix: String, in arguments: [String]) -> String? {
+        arguments.lazy
+            .filter { $0.hasPrefix(prefix) }
+            .map { String($0.dropFirst(prefix.count)) }
+            .first
     }
 }

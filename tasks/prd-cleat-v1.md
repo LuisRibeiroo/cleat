@@ -53,20 +53,20 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] On first launch (no saved settings), Onboarding opens in the window.
-- [ ] For each Tool Path it shows the detected value and where it came from. Tools and detection order:
+- [x] On first launch (no saved settings), Onboarding opens in the window.
+- [x] For each Tool Path it shows the detected value and where it came from. Tools and detection order:
   - Android SDK: `ANDROID_HOME`, `ANDROID_SDK_ROOT`, login-shell environment, `~/Library/Android/sdk`.
   - adb, emulator, avdmanager: inside the chosen Android SDK (`platform-tools/adb`, `emulator/emulator`, `cmdline-tools/latest/bin/avdmanager`).
   - Xcode developer directory: `xcode-select -p`.
   - Flutter: login-shell `PATH` lookup of `flutter` (may be a shim, kept as-is, not resolved to its target).
   - JDK: `JAVA_HOME`, `/usr/libexec/java_home`, Android Studio's bundled JBR.
   - bundletool: login-shell `PATH` lookup; if missing, shows "Not found" with the hint `brew install bundletool`.
-- [ ] Each value is editable via text field and a folder/file picker.
-- [ ] Each row shows a check result: ✓ found and runs (`--version` or equivalent succeeds), or the error text.
-- [ ] A missing tool can be skipped; the row then lists the features it disables (e.g. "bundletool missing: `.aab` install disabled").
-- [ ] "Continue" saves the values; the saved values are authoritative from then on.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Each value is editable via text field and a folder/file picker.
+- [x] Each row shows a check result: ✓ found and runs (`--version` or equivalent succeeds), or the error text.
+- [x] A missing tool can be skipped; the row then lists the features it disables (e.g. "bundletool missing: `.aab` install disabled").
+- [x] "Continue" saves the values; the saved values are authoritative from then on.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-003: Edit Tool Paths at any time
 
@@ -74,11 +74,11 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Settings shows the same rows as Onboarding, with current saved values.
-- [ ] "Detect again" fills suggestions next to each row but changes nothing until the user accepts a row.
-- [ ] When a command fails because its saved Tool Path no longer exists, the app shows a non-blocking banner naming the tool and offering "Open Settings". The saved value is never replaced automatically.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Settings shows the same rows as Onboarding, with current saved values.
+- [x] "Detect again" fills suggestions next to each row but changes nothing until the user accepts a row.
+- [x] When a command fails because its saved Tool Path no longer exists, the app shows a non-blocking banner naming the tool and offering "Open Settings". The saved value is never replaced automatically.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 ### Epic B — Devices
 

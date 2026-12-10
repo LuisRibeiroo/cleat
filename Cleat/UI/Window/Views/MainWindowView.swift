@@ -1,9 +1,21 @@
 import SwiftUI
 
 struct MainWindowView: View {
+    let app: AppEnvironment
     @State private var selection: SidebarSection = .devices
 
     var body: some View {
+        Group {
+            if app.settings.hasSavedSettings {
+                content
+            } else {
+                OnboardingView(model: app.onboarding)
+            }
+        }
+        .frame(minWidth: LayoutSize.windowMinWidth, minHeight: LayoutSize.windowMinHeight)
+    }
+
+    private var content: some View {
         NavigationSplitView {
             List(SidebarSection.allCases, selection: $selection) { section in
                 Label(section.title, systemImage: section.symbol)
@@ -11,10 +23,12 @@ struct MainWindowView: View {
             }
             .navigationSplitViewColumnWidth(LayoutSize.sidebarWidth)
         } detail: {
-            detail
-                .navigationTitle(selection.title)
+            VStack(spacing: 0) {
+                ToolMissingBanner(alerts: app.alerts)
+                detail.frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .navigationTitle(selection.title)
         }
-        .frame(minWidth: LayoutSize.windowMinWidth, minHeight: LayoutSize.windowMinHeight)
     }
 
     @ViewBuilder
