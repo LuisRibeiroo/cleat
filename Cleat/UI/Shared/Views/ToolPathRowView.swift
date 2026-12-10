@@ -52,9 +52,9 @@ struct ToolPathRowView: View {
             case .unchecked: EmptyView()
             case .checking: ProgressView().controlSize(.small)
             case let .ok(version):
-                statusLine(sourced(version), symbol: "checkmark.circle.fill", style: .green)
+                statusLine(sourced(version), symbol: "checkmark.circle.fill", style: StateStyle.active)
             case let .failed(message):
-                statusLine(message, symbol: "xmark.octagon.fill", style: .red)
+                statusLine(message, symbol: "xmark.octagon.fill", style: StateStyle.failed)
             }
         }
     }
@@ -69,6 +69,7 @@ struct ToolPathRowView: View {
             Text(text).foregroundStyle(.secondary).textSelection(.enabled).lineLimit(3)
         } icon: {
             Image(systemName: symbol).foregroundStyle(style)
+                .accessibilityLabel(style == StateStyle.failed ? "Invalid" : "Valid")
         }
         .font(.caption)
     }

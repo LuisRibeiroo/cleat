@@ -8,6 +8,7 @@ struct LeftoverRunsBanner: View {
         if !model.leftovers.isEmpty {
             HStack(spacing: Spacing.medium) {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(StateStyle.pending)
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Still running from a previous session")
                     Text(summary).font(.caption).foregroundStyle(.secondary).lineLimit(2)

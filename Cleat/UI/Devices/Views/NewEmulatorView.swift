@@ -37,7 +37,7 @@ struct NewEmulatorView: View {
     private var fields: some View {
         TextField("Name", text: $model.name)
         if !model.name.isEmpty && !model.isNameValid {
-            Text("Use only letters, digits, “.”, “_” and “-”.").font(.caption).foregroundStyle(.red)
+            Text("Use only letters, digits, “.”, “_” and “-”.").font(.caption).foregroundStyle(StateStyle.failed)
         }
         if model.isLoading {
             ProgressView().controlSize(.small)
@@ -50,7 +50,7 @@ struct NewEmulatorView: View {
         }
         if let error = model.createError ?? model.loadError {
             Label(error, systemImage: "exclamationmark.triangle.fill")
-                .foregroundStyle(.red)
+                .foregroundStyle(StateStyle.failed)
                 .textSelection(.enabled)
         }
     }

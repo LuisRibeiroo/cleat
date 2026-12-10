@@ -34,7 +34,7 @@ struct LogSettingsSection: View {
                 }
             }
             if let error = model.saveError {
-                Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
+                Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(StateStyle.failed)
             }
         }
     }

@@ -11,7 +11,7 @@ struct ToolPathsSection: View {
         }
         if let error = model.saveError {
             Section {
-                Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.red)
+                Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(StateStyle.failed)
             }
         }
     }

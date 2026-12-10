@@ -36,7 +36,8 @@ struct ProjectsView: View {
                     .frame(
                         minWidth: LayoutSize.streamListMinWidth, idealWidth: LayoutSize.streamListWidth,
                         maxWidth: LayoutSize.streamListMaxWidth)
-                detail.frame(maxWidth: .infinity, maxHeight: .infinity)
+                // The list keeps its ideal width; the detail gets the rest.
+                detail.frame(maxWidth: .infinity, maxHeight: .infinity).layoutPriority(1)
             }
         }
     }

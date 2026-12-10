@@ -9,6 +9,7 @@ struct CaptureNoticeBanner: View {
             HStack(spacing: Spacing.medium) {
                 Image(systemName: notice.file == nil ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
                     .foregroundStyle(notice.file == nil ? StateStyle.pending : StateStyle.active)
+                    .accessibilityLabel(notice.file == nil ? "Failed" : "Done")
                 Text(notice.text).lineLimit(3).textSelection(.enabled)
                 Spacer()
                 if let file = notice.file {

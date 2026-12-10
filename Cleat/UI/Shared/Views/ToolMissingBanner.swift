@@ -8,7 +8,8 @@ struct ToolMissingBanner: View {
     var body: some View {
         if !alerts.missing.isEmpty {
             HStack {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(StateStyle.pending)
+                    .accessibilityHidden(true)
                 Text("Not found at the saved Tool Path: \(alerts.missing.map(\.title).joined(separator: ", ")).")
                 Spacer()
                 Button("Open Settings") { openSettings() }

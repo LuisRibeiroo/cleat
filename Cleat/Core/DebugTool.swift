@@ -1,7 +1,8 @@
 #if DEBUG
 /// Opens what only a row's menu reaches, to verify it on screen: `--tool=<action>:<argument>`
 /// with `wireless`, `install:<path>`, `launch:<device>`, `link:<device>`, `record:<device>`,
-/// `screenshot:<device>`, `applogs:<device>`, `devicelogs:<device>`, `writelogs:<device>` or `files`.
+/// `screenshot:<device>`, `applogs:<device>`, `devicelogs:<device>`, `writelogs:<device>`, `files`,
+/// `menu:<file>`, `flutter:<device>`, `leftover:<pid>` or `ready:<file>`.
 extension AppEnvironment {
     func run(debugTool: String) async {
         let parts = debugTool.split(separator: ":", maxSplits: 1).map(String.init)
@@ -10,6 +11,8 @@ extension AppEnvironment {
         case "wireless": deviceTools.sheet = .wireless
         case "install": deviceTools.openBuild(argument)
         case "menu": await dumpMenu(to: argument)
+        case "leftover": recordLeftover(argument)
+        case "ready": writeStartupTime(to: argument)
         case "files":
             navigation.section = .logs
             logsModel.tab = .files
@@ -24,6 +27,7 @@ extension AppEnvironment {
             switch action {
             case "launch": deviceTools.sheet = .launch(device)
             case "link": deviceTools.sheet = .deepLink(device, nil)
+            case "flutter": await startFlutterRun(on: device)
             case "record": await deviceTools.toggleRecording(device)
             case "screenshot": await deviceTools.screenshot(device)
             case "applogs": deviceTools.sheet = .appLogs(device)

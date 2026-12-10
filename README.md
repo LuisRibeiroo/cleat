@@ -1,0 +1,69 @@
+# Cleat
+
+Personal macOS menu bar app for a mobile developer: boot Virtual Devices, run Projects
+(Flutter, native Android, native iOS), read logs and capture screens without keeping
+Android Studio or Xcode open.
+
+It drives the tools already installed (`xcrun simctl`, `xcrun devicectl`, `xcodebuild`,
+`adb`, `emulator`, `avdmanager`, `gradlew`, `flutter`, `bundletool`) and replaces none of them.
+
+Not distributed: unsandboxed, built and run locally ([ADR-0003](docs/adr/0003-personal-unsandboxed-no-distribution.md)).
+
+## Requirements
+
+- macOS 26 or later
+- Xcode 26 or later
+- For Android: the Android SDK and a JDK. For Flutter: a Flutter SDK. For `.aab`: `bundletool`.
+
+## Build and test
+
+```bash
+xcodebuild -scheme Cleat -destination 'platform=macOS' -derivedDataPath build build
+```
+
+```bash
+xcodebuild -scheme Cleat -destination 'platform=macOS' -derivedDataPath build test
+```
+
+The app is at `build/Build/Products/Debug/Cleat.app`. On first launch it suggests the
+Tool Paths it detects; nothing is used until saved.
+
+Integration tests are off by default. They need `TEST_RUNNER_CLEAT_INTEGRATION=1`, and the
+Device ones only touch Virtual Devices whose name starts with `cleat-tmp`.
+
+## Where things are
+
+- [`CONTEXT.md`](CONTEXT.md): glossary
+- [`docs/adr/`](docs/adr/): settled decisions
+- [`tasks/prd-master.md`](tasks/prd-master.md): requirements
+- App data: `~/Library/Application Support/Cleat`; Log Files: `~/Library/Logs/Cleat`
+
+## Credits
+
+Parsers for `simctl` and Android tool output
+(`SimctlParser.swift`, `AndroidParsers.swift`) are adapted from [launchdot](https://github.com/Samuelbrandani/launchdot), MIT License,
+Copyright (c) 2026 Samuel Brandani.
+
+```text
+MIT License
+
+Copyright (c) 2026 Samuel Brandani
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

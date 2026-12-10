@@ -33,6 +33,7 @@ struct DeviceRowView: View {
     private func errorLine(_ error: String) -> some View {
         HStack(alignment: .top, spacing: Spacing.tiny) {
             Image(systemName: "xmark.octagon.fill").foregroundStyle(StateStyle.failed)
+                .accessibilityLabel("Failed")
             Text(error).textSelection(.enabled)
             Button("Dismiss") { actions?.dismissError(for: device.id) }
                 .buttonStyle(.link)

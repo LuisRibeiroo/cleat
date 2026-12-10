@@ -30,6 +30,7 @@ struct ProjectDetailView: View {
             VStack(alignment: .leading, spacing: Spacing.tiny) {
                 Text(project.name).font(.headline)
                 Text(project.path).font(.caption).monospaced().foregroundStyle(.secondary).textSelection(.enabled)
+                    .lineLimit(1).truncationMode(.middle).help(project.path)
                 if !editorFiles.isEmpty {
                     Text("Editor files: \(editorFiles.joined(separator: ", "))")
                         .font(.caption).foregroundStyle(.secondary)

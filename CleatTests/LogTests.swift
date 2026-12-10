@@ -183,6 +183,20 @@ struct LogFileTests {
         #expect(stream.buffer.lines.count == 5)
     }
 
+    @Test func exportsWhatTheBufferHolds() throws {
+        let folder = TemporaryFolder()
+        let model = LogsViewModel(repository: LogRepository(settings: SettingsRepository(directory: folder.url)))
+        let stream = LogStream(title: "t", detail: "d", format: .plain, capacity: 1_000)
+        stream.note("one")
+        stream.note("two")
+        let url = folder.url.appending(path: "export.log")
+        model.write(stream, to: url)
+        #expect(try String(contentsOf: url, encoding: .utf8) == "one\ntwo\n")
+        #expect(model.errorMessage == nil)
+        model.write(stream, to: folder.url.appending(path: "missing/export.log"))
+        #expect(model.errorMessage?.hasPrefix("Could not export") == true)
+    }
+
     @Test func listsByProjectAndDeviceNewestFirst() throws {
         let folder = TemporaryFolder()
         let first = "app/\(UUID().uuidString).log"

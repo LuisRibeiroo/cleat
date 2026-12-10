@@ -17,7 +17,7 @@ struct NewSimulatorView: View {
             }
             if let error = model.createError ?? model.loadError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
-                    .foregroundStyle(.red)
+                    .foregroundStyle(StateStyle.failed)
                     .textSelection(.enabled)
             }
         }

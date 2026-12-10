@@ -182,6 +182,54 @@ Walk every PRD acceptance criterion and FR; measure idle CPU and launch time (§
 - Xcode project: hand-written, folder-synchronized, no new dependency.
 - Version control: `git init`, one local commit per wave, no push.
 
+## Measurements (2026-12-10, Debug build, this Mac)
+
+| Metric | Target (PRD §7) | Measured |
+|---|---|---|
+| Process start until the app can act | < 1 s | 0.16 to 0.21 s (3 launches) |
+| Idle CPU, menu only | ~0% | 0.0% |
+| Idle CPU, window open on Devices | ~0% | 0.0% |
+| CPU with a Simulator whole-Device log stream | none set | about 4% |
+
+## Not verified
+
+These need hardware, a tool that is not installed, or a pointer on screen:
+
+- Physical iPhone: screenshot, recording, deep link, install, launch, Run (US-026), console relaunch.
+- Android phone: Wi-Fi pairing and connect (US-008).
+- `.aab` install: `bundletool` is not installed.
+- Drag and drop onto the window (Projects, builds).
+- "Reveal in Finder" on a Log File.
+- The 3-minute auto-stop of an Android recording.
+- The menu bar menu and its icons as drawn, in Light and Dark. Their items were read from inside the app.
+- The user's own Projects, and a second Flutter environment.
+
 ## Decisions taken without the user
 
-None yet.
+None of them destroys data or leaves this Mac.
+
+| Decision | Why | To undo |
+|---|---|---|
+| Child processes get the login shell's environment; Tool Paths still win | A GUI app has a bare `PATH`, so `gradlew` and Flutter would fail | `ShellEnvironment` |
+| `xcrun` through `/usr/bin/xcrun` with `DEVELOPER_DIR` | Honors the Xcode Tool Path without another one | `ToolInvoker` |
+| Xcode 27's `DeviceHub.app` opened when `Simulator.app` is absent | Xcode 27.2 no longer ships `Simulator.app` | Device boot code |
+| iOS schemes limited to those with a scheme file | Otherwise package schemes flood the list | `OptionDetectionService` |
+| Android application id read from `output-metadata.json` | Correct per variant, no Gradle parsing | `AndroidDriver` |
+| `xcodebuild` never passes `-allowProvisioningUpdates` | It changes things in the Apple account | iOS Run driver |
+| Stop ends the whole process tree; background tasks are not awaited | No orphans after a Run | Run session |
+| `PYTHONUNBUFFERED=1` on Runs | Python output appeared only at exit | Run environment |
+| Log viewer is `NSTableView` (Q6) | Decided by measurement | `LogTableView` |
+| Q7: app for Device logs is asked, listing Project apps and installed apps | A "last Run flavor" memory was not built | `AppLogsViewModel` |
+| Simulator app logs use `--level debug` | Otherwise app debug lines are missing | `DeviceLogDriver` |
+| Multi-line `ndjson` messages are joined with ⏎ | One line per entry keeps filtering simple | `LogFormat` |
+| Retention deletes only UUID-named `.log` files in the app's own layout | A chosen folder may hold other files | `LogFileStore` |
+| The Log File viewer reads only the tail, up to the buffer cap | Bounded memory | `LogsViewModel` |
+| With Runs active, quitting also stops log streams and recordings | No orphans | `AppDelegate` |
+| Recordings are revealed in Finder when they finish | US-011 "revealed on completion" | `DeviceToolsViewModel` |
+| Android launch uses `monkey --pct-syskeys 0` | Without it `monkey` exits 251 on an Emulator | `AppService` |
+| Deep link history is global when opened from a Device | No Project in that context | `DeepLinkViewModel` |
+| "Run again" without a ready last Device opens the Device chooser | Never starts on a Device the user did not pick | `MenuViewModel` |
+| A failed Run keeps the menu icon in "failed" until its log is shown or it is dismissed | Otherwise the state clears unseen | `Run.isSeen` |
+| Integration tests are opt-in | They need booted Virtual Devices | `IntegrationSupport` |
+| Debug-only launch arguments, including `--tool=` | Verifies the UI without touching real settings | `DebugTool` and `Debug*.swift` |
+| Some waves share a commit (C, D, B3–B5) | Their files were built together | n/a |

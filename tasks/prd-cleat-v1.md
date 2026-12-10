@@ -39,7 +39,7 @@ Conventions for every story:
 **Acceptance Criteria:**
 
 - [x] App runs as an agent app (no Dock icon while only the menu is in use).
-- [ ] A menu bar item opens the menu; the menu has an "Open Cleat" item that brings the window to front.
+- [x] A menu bar item opens the menu; the menu has an "Open Cleat" item that brings the window to front.
 - [x] The window has a sidebar with exactly three sections: Devices, Projects, Logs.
 - [x] Closing the window does not quit the app; "Quit Cleat" in the menu does.
 - [x] App is unsandboxed (ADR-0003) and requires macOS 26 (ADR-0007).
@@ -357,10 +357,10 @@ Conventions for every story:
 
 - [x] When a Run exists for the same Run Configuration and Device (or the same Run Configuration with no Device), the primary action is "Restart": it stops the old Run (US-023) and starts a new one.
 - [x] A secondary action "Start new Run" starts another Run alongside.
-- [ ] When the new Run targets the same Device as an existing Run of the same app, the secondary action shows a warning: the newer install replaces the app, so the older Run's hot reload and logs target an app that is no longer there.
+- [x] When the new Run targets the same Device as an existing Run of the same app, the secondary action shows a warning: the newer install replaces the app, so the older Run's hot reload and logs target an app that is no longer there.
 - [x] The previous Run's Log Stream stays readable until the user closes it.
 - [x] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-025: Flutter hot reload and hot restart
 
@@ -369,7 +369,7 @@ Conventions for every story:
 **Acceptance Criteria:**
 
 - [x] Flutter Runs start with `flutter run --machine`; hot reload and hot restart are sent through the machine protocol on the Run's stdin (`app.restart`, `fullRestart` false/true).
-- [ ] Reload / Restart buttons on the Run row and in the menu, enabled only once the app has started.
+- [x] Reload / Restart buttons on the Run row and in the menu, enabled only once the app has started.
 - [x] The duration of the last reload is shown on the Run row.
 - [x] Builds cleanly.
 - [x] Visually verified on macOS 26+ in Light and Dark appearance.
@@ -406,9 +406,9 @@ Conventions for every story:
 
 - [x] Quit with active Runs shows a confirmation listing them; confirming stops each Run (US-023), then quits.
 - [x] Emulators and Simulators keep running after quit and appear as booted on next launch (ADR-0006).
-- [ ] The app records the PIDs of its Runs; on next launch, any still alive (after a crash) are listed with an offer to stop them.
+- [x] The app records the PIDs of its Runs; on next launch, any still alive (after a crash) are listed with an offer to stop them.
 - [x] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 ### Epic E — Logs
 
@@ -471,7 +471,7 @@ Conventions for every story:
 
 - [x] Per Log Stream toggle "Write to file". When on, every new line is appended to its Log File; the Log Buffer keeps working as usual.
 - [x] Log File location: `~/Library/Logs/Cleat/<project>/<run-id>.log` for Runs, `~/Library/Logs/Cleat/devices/<device>/<stream-id>.log` otherwise.
-- [ ] "Export…" saves the current Log Buffer contents to a user-chosen file.
+- [x] "Export…" saves the current Log Buffer contents to a user-chosen file.
 - [x] Builds cleanly.
 - [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
