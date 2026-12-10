@@ -10,6 +10,10 @@ extension String {
         split(omittingEmptySubsequences: false, whereSeparator: \.isNewline).map(String.init)
     }
 
+    func trimmingSuffix(_ suffix: String) -> String {
+        count > suffix.count && hasSuffix(suffix) ? String(dropLast(suffix.count)) : self
+    }
+
     var firstNonEmptyLine: String? {
         lines.lazy.map(\.trimmed).first { !$0.isEmpty }
     }

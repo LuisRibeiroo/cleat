@@ -1,11 +1,66 @@
 import SwiftUI
 
 struct ProjectsView: View {
+    @Bindable var model: ProjectsViewModel
+
     var body: some View {
-        ContentUnavailableView(
-            "No Projects",
-            systemImage: "folder.badge.plus",
-            description: Text("Add a Project folder to run its apps.")
-        )
+        content
+            .toolbar {
+                Button("Add Project…", systemImage: "folder.badge.plus", action: addProject)
+                    .help("Add a Project folder")
+            }
+            .dropDestination(for: URL.self) { urls, _ in
+                urls.forEach { model.add(path: $0.path(percentEncoded: false)) }
+                return !urls.isEmpty
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if model.projects.isEmpty {
+            ContentUnavailableView {
+                Label("No Projects", systemImage: "folder.badge.plus")
+            } description: {
+                Text(model.errorMessage ?? "Add a Project folder, or drop one here, to run its apps.")
+            } actions: {
+                Button("Add Project…", action: addProject)
+            }
+        } else {
+            HSplitView {
+                list
+                    .frame(
+                        minWidth: LayoutSize.streamListMinWidth, idealWidth: LayoutSize.streamListWidth,
+                        maxWidth: LayoutSize.streamListMaxWidth)
+                detail.frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+    }
+
+    private var list: some View {
+        List(model.projects, selection: $model.selectedID) { project in
+            VStack(alignment: .leading, spacing: 0) {
+                Text(project.name)
+                Text(project.stacks.map(\.title).joined(separator: ", "))
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .tag(project.id)
+            .contextMenu {
+                Button("Remove from Cleat") { model.remove(project.id) }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        if let project = model.selected {
+            ProjectDetailView(project: project, model: model)
+        } else {
+            ContentUnavailableView("No Project selected", systemImage: "sidebar.left")
+        }
+    }
+
+    private func addProject() {
+        guard let path = FilePickerService.pick(folder: true, startingAt: "") else { return }
+        model.add(path: path)
     }
 }

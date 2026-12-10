@@ -11,6 +11,7 @@ struct CleatApp: App {
         app = AppEnvironment(dataDirectory: options.dataDirectory)
         #if DEBUG
         if options.floodsLogs { app.startLogFlood() }
+        if let path = options.projectToAdd { app.projectsModel.add(path: path) }
         #endif
         // Onboarding opens on first launch (US-002).
         opensWindow = options.opensWindow || (!app.settings.hasSavedSettings && !options.isRunningTests)

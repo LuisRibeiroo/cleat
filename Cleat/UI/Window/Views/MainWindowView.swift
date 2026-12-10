@@ -38,7 +38,7 @@ struct MainWindowView: View {
             DevicesView(
                 model: app.devicesModel, actions: app.deviceActions,
                 newSimulator: app.newSimulator, newEmulator: app.newEmulator)
-        case .projects: ProjectsView()
+        case .projects: ProjectsView(model: app.projectsModel)
         case .logs: LogsView(model: app.logsModel)
         }
     }

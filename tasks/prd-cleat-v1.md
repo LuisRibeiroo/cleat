@@ -248,14 +248,14 @@ Conventions for every story:
 **Acceptance Criteria:**
 
 - [ ] "Add Project…" opens a folder picker; dropping a folder on the Projects section also adds it.
-- [ ] On add, the app detects Stacks: Flutter (`pubspec.yaml` with a `flutter` dependency), native Android (`settings.gradle` / `settings.gradle.kts` with an `android` application module), native iOS (`*.xcworkspace` or `*.xcodeproj`). A Flutter Project's own `android/` and `ios/` folders are not listed as separate Stacks.
-- [ ] It also reads `.vscode/launch.json`, `.vscode/tasks.json`, `.vscode/settings.json` when present (JSON with comments and trailing commas accepted).
-- [ ] A Project with no detected Stack and no editor config is still added, showing an empty state that explains what was looked for.
-- [ ] The app never scans folders the user did not add.
-- [ ] "Re-detect" repeats detection on demand.
-- [ ] Removing a Project removes it from the list only; nothing on disk changes.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] On add, the app detects Stacks: Flutter (`pubspec.yaml` with a `flutter` dependency), native Android (`settings.gradle` / `settings.gradle.kts` with an `android` application module), native iOS (`*.xcworkspace` or `*.xcodeproj`). A Flutter Project's own `android/` and `ios/` folders are not listed as separate Stacks.
+- [x] It also reads `.vscode/launch.json`, `.vscode/tasks.json`, `.vscode/settings.json` when present (JSON with comments and trailing commas accepted).
+- [x] A Project with no detected Stack and no editor config is still added, showing an empty state that explains what was looked for.
+- [x] The app never scans folders the user did not add.
+- [x] "Re-detect" repeats detection on demand.
+- [x] Removing a Project removes it from the list only; nothing on disk changes.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-017: Flutter Run Configurations
 
@@ -263,12 +263,12 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] One entry point choice per `lib/main*.dart` file (passed as `-t`).
-- [ ] Flavor choices from the Android variants (US-020) and iOS schemes (US-019) of the Flutter Project's `android/` and `ios/` folders.
-- [ ] `dart.flutterRunAdditionalArgs` from `.vscode/settings.json` appended when present.
-- [ ] `--dart-define` values come only from `launch.json` (US-022); the app never guesses them.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] One entry point choice per `lib/main*.dart` file (passed as `-t`).
+- [x] Flavor choices from the Android variants (US-020) and iOS schemes (US-019) of the Flutter Project's `android/` and `ios/` folders.
+- [x] `dart.flutterRunAdditionalArgs` from `.vscode/settings.json` appended when present.
+- [x] `--dart-define` values come only from `launch.json` (US-022); the app never guesses them.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-018: Flutter SDK per Project
 
@@ -276,12 +276,12 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Every Flutter command runs with the Project folder as working directory, so a version-manager shim (puro, fvm, spmx) resolves the Project's pinned SDK.
-- [ ] `dart.flutterSdkPath` in `.vscode/settings.json` overrides the Flutter Tool Path for that Project.
-- [ ] The Project view shows the resolved SDK root and version from `flutter --version --machine`, run in the Project folder.
-- [ ] The app does not read `.puro.json` or `.fvmrc` itself.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Every Flutter command runs with the Project folder as working directory, so a version-manager shim (puro, fvm, spmx) resolves the Project's pinned SDK.
+- [x] `dart.flutterSdkPath` in `.vscode/settings.json` overrides the Flutter Tool Path for that Project.
+- [x] The Project view shows the resolved SDK root and version from `flutter --version --machine`, run in the Project folder.
+- [x] The app does not read `.puro.json` or `.fvmrc` itself.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-019: Detect iOS schemes
 
@@ -289,10 +289,10 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Runs `xcodebuild -list -json` (workspace preferred over project when both exist) and caches schemes and configurations per Project.
-- [ ] Default selection: first scheme, `Debug`.
-- [ ] Cache refreshed by "Re-detect"; stale cache shown with its timestamp.
-- [ ] Builds cleanly.
+- [x] Runs `xcodebuild -list -json` (workspace preferred over project when both exist) and caches schemes and configurations per Project.
+- [x] Default selection: first scheme, `Debug`.
+- [x] Cache refreshed by "Re-detect"; stale cache shown with its timestamp.
+- [x] Builds cleanly.
 
 #### US-020: Detect Android modules and variants
 
@@ -300,12 +300,12 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Runs `./gradlew :<module>:tasks --group install` in the background, with the configured JDK as `JAVA_HOME`; variants come from the `install<Variant>` task names.
-- [ ] While detection runs (can take 10–60 s on first run), `debug` is offered and a progress indicator is shown.
-- [ ] Result cached per Project; "Re-detect" runs it again.
-- [ ] Gradle failure shows its last 20 output lines and keeps `debug` available.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Runs `./gradlew :<module>:tasks --group install` in the background, with the configured JDK as `JAVA_HOME`; variants come from the `install<Variant>` task names.
+- [x] While detection runs (can take 10–60 s on first run), `debug` is offered and a progress indicator is shown.
+- [x] Result cached per Project; "Re-detect" runs it again.
+- [x] Gradle failure shows its last 20 output lines and keeps `debug` available.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-021: Import `tasks.json`
 
@@ -313,11 +313,11 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Each task with `type` `shell`, `process` or `npm` becomes a Run Configuration named by its `label`.
-- [ ] Resolves `command`, `args`, `options.cwd`, `options.env`, the `osx` override block, `${workspaceFolder}` and `${env:NAME}`.
+- [x] Each task with `type` `shell`, `process` or `npm` becomes a Run Configuration named by its `label`.
+- [x] Resolves `command`, `args`, `options.cwd`, `options.env`, the `osx` override block, `${workspaceFolder}` and `${env:NAME}`.
 - [ ] `dependsOn` tasks run first, in order (`dependsOrder: sequence`) or together (default parallel).
-- [ ] Tasks using `${input:…}` or `${command:…}` are listed as not runnable, with that reason.
-- [ ] Builds cleanly.
+- [x] Tasks using `${input:…}` or `${command:…}` are listed as not runnable, with that reason.
+- [x] Builds cleanly.
 
 #### US-022: Translate `launch.json`
 
@@ -325,13 +325,13 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] `dart` → `flutter run --machine` with `program` (`-t`), `args`, `toolArgs`, `flutterMode` (`--debug`/`--profile`/`--release`), `deviceId`, `env`, `cwd`.
-- [ ] `node`, `pwa-node` → `runtimeExecutable` (default `node`) + `runtimeArgs` + `program` + `args`.
-- [ ] `python`, `debugpy` → interpreter (`python` field, else `python3`) + `program` or `-m <module>` + `args`.
+- [x] `dart` → `flutter run --machine` with `program` (`-t`), `args`, `toolArgs`, `flutterMode` (`--debug`/`--profile`/`--release`), `deviceId`, `env`, `cwd`.
+- [x] `node`, `pwa-node` → `runtimeExecutable` (default `node`) + `runtimeArgs` + `program` + `args`.
+- [x] `python`, `debugpy` → interpreter (`python` field, else `python3`) + `program` or `-m <module>` + `args`.
 - [ ] `preLaunchTask` runs its task (US-021) first; the Run starts only if it succeeds.
-- [ ] Entries with `request: attach`, unknown `type`, `compounds`, or unresolvable variables appear as not runnable, each with the reason. None is silently dropped.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Entries with `request: attach`, unknown `type`, `compounds`, or unresolvable variables appear as not runnable, each with the reason. None is silently dropped.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 ### Epic D — Runs
 
@@ -608,7 +608,7 @@ Conventions for every story:
 
 ## 9. Open questions
 
-1. **Flutter shim resolution [unverified]:** does `~/.spmx/shims/flutter` resolve the SDK from the working directory? Test with two Projects pinned to different puro envs before building US-018.
+1. **Flutter shim resolution [answered 2026-12-10: no].** `~/.spmx/shims/flutter` reported the `stable` SDK inside a Project whose `.puro.json` pins `personal`. A Project's own SDK is honored only through `dart.flutterSdkPath` in its `.vscode/settings.json`.
 2. **Local Network permission [unverified]:** does `adb mdns services` (child of Cleat) trigger or get blocked by macOS Local Network privacy? Affects US-008.
 3. **`devicectl --console` scope [unverified]:** does it include `os_log` / `Logger` output or only stdout/stderr? Sets expectations for US-026 and US-031.
 4. **`devicectl device capture screen-record` stop [partly verified]:** `--destination` and optional `--duration` exist (Xcode 27.2); whether SIGINT finalizes an open-ended recording is untested. Affects US-011.

@@ -18,6 +18,8 @@ final class AppEnvironment {
     let logs: LogRepository
     let logsModel: LogsViewModel
     let logSettings: LogSettingsViewModel
+    let projects: ProjectRepository
+    let projectsModel: ProjectsViewModel
 
     init(dataDirectory: URL) {
         settings = SettingsRepository(directory: dataDirectory)
@@ -36,6 +38,11 @@ final class AppEnvironment {
         logs = LogRepository(settings: settings)
         logsModel = LogsViewModel(repository: logs)
         logSettings = LogSettingsViewModel(settings: settings, logs: logs)
+        projects = ProjectRepository(directory: dataDirectory)
+        projectsModel = ProjectsViewModel(
+            repository: projects, flutter: FlutterSDKService(tools: tools),
+            detection: OptionDetectionService(tools: tools),
+            environment: { [shell] in await shell.environment() })
 
         let detector = Self.detector(runner: runner, shell: shell)
         let checker = ToolCheckService(runner: runner, shellEnvironment: { [shell] in await shell.environment() })

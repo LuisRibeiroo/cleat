@@ -1,24 +1,32 @@
 import Foundation
 
 /// A program the app runs. Each is found through a Tool Path, never through `PATH` (FR-3).
-enum Tool: Sendable {
+enum Tool: Equatable, Sendable {
     case adb, emulator, avdmanager, flutter, bundletool, xcrun, xcodebuild, java
+    /// The Flutter SDK a Project names in `dart.flutterSdkPath`.
+    case projectFlutter(sdk: String)
+    /// A Project's own `gradlew`, which needs the JDK Tool Path.
+    case gradle(root: String)
 
     var kind: ToolKind {
         switch self {
         case .adb: .adb
         case .emulator: .emulator
         case .avdmanager: .avdmanager
-        case .flutter: .flutter
+        case .flutter, .projectFlutter: .flutter
         case .bundletool: .bundletool
         case .xcrun, .xcodebuild: .xcodeDeveloper
-        case .java: .jdk
+        case .java, .gradle: .jdk
         }
     }
 
     /// What must exist for the saved path of `kind` to still be good.
     func requiredFile(at path: String) -> String {
-        self == .xcrun ? Tool.xcodebuild.executable(at: path) : executable(at: path)
+        switch self {
+        case .xcrun: Tool.xcodebuild.executable(at: path)
+        case .gradle: Tool.java.executable(at: path)
+        default: executable(at: path)
+        }
     }
 
     /// The executable, given the saved path of `kind`.
@@ -29,6 +37,8 @@ enum Tool: Sendable {
         case .xcodebuild: "\(path)/usr/bin/xcodebuild"
         case .java: "\(path)/bin/java"
         case .adb, .emulator, .avdmanager, .flutter, .bundletool: path
+        case let .projectFlutter(sdk): "\(sdk)/bin/flutter"
+        case let .gradle(root): "\(root)/gradlew"
         }
     }
 }
@@ -68,6 +78,9 @@ final class ToolInvoker: ToolInvoking {
 
     func request(_ tool: Tool, _ arguments: [String], in directory: String?) async -> Result<ProcessRequest, ToolError> {
         let current = settings.settings
+        if case let .projectFlutter(sdk) = tool {
+            return await projectRequest(tool, sdk: sdk, arguments, in: directory)
+        }
         guard let path = current.path(tool.kind) else { return .failure(.notConfigured(tool.kind)) }
         let executable = tool.executable(at: path)
         guard fileSystem.isExecutable(tool.requiredFile(at: path)) else {
@@ -76,6 +89,19 @@ final class ToolInvoker: ToolInvoking {
         }
         alerts.resolve(tool.kind)
         let environment = Self.environment(await shell.environment(), settings: current)
+        return .success(ProcessRequest(
+            executable: executable, arguments: arguments,
+            environment: environment, workingDirectory: directory))
+    }
+
+    /// Does not depend on the Flutter Tool Path, which the Project overrides.
+    private func projectRequest(_ tool: Tool, sdk: String, _ arguments: [String], in directory: String?)
+        async -> Result<ProcessRequest, ToolError> {
+        let executable = tool.executable(at: sdk)
+        guard fileSystem.isExecutable(executable) else {
+            return .failure(.launch("dart.flutterSdkPath has no Flutter at \(sdk)."))
+        }
+        let environment = Self.environment(await shell.environment(), settings: settings.settings)
         return .success(ProcessRequest(
             executable: executable, arguments: arguments,
             environment: environment, workingDirectory: directory))

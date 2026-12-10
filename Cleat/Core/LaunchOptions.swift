@@ -2,7 +2,8 @@ import AppKit
 
 /// Debug-only launch arguments used to verify the UI without touching real settings:
 /// `--open-window`, `--appearance=light|dark`, `--data-dir=<folder>`, `--sheet=<name>`,
-/// `--section=<name>`, `--log-flood`.
+/// `--section=<name>`, `--log-flood`,
+/// `--add-project=<folder>`.
 /// Values are joined with `=` because AppKit treats a bare argument as a file to open,
 /// which stops the first window from being presented.
 struct LaunchOptions: Equatable {
@@ -12,6 +13,7 @@ struct LaunchOptions: Equatable {
     var sheet: String?
     var section: String?
     var floodsLogs = false
+    var projectToAdd: String?
     var isRunningTests = false
 
     init(arguments: [String], environment: [String: String] = [:]) {
@@ -23,6 +25,7 @@ struct LaunchOptions: Equatable {
         sheet = Self.value(of: "--sheet=", in: arguments)
         section = Self.value(of: "--section=", in: arguments)
         floodsLogs = arguments.contains("--log-flood")
+        projectToAdd = Self.value(of: "--add-project=", in: arguments)
         #endif
     }
 
