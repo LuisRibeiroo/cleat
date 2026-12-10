@@ -104,6 +104,12 @@ struct ToolInvokerTests {
         #expect(repository.settings.path(.adb) == "/gone/adb")
     }
 
+    @Test func xcrunIsTheSystemShimButChecksTheSavedDirectory() {
+        #expect(Tool.xcrun.executable(at: "/xcode") == "/usr/bin/xcrun")
+        #expect(Tool.xcrun.requiredFile(at: "/xcode") == "/xcode/usr/bin/xcodebuild")
+        #expect(Tool.adb.requiredFile(at: "/sdk/adb") == "/sdk/adb")
+    }
+
     @Test func toolEnvironmentComesFromTheSavedPaths() {
         let settings = AppSettings(toolPaths: [.androidSDK: "/sdk", .jdk: "/jdk", .xcodeDeveloper: "/xcode"])
         let environment = ToolInvoker.environment(["JAVA_HOME": "/other"], settings: settings)

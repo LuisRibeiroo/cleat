@@ -34,7 +34,7 @@ struct MainWindowView: View {
     @ViewBuilder
     private var detail: some View {
         switch selection {
-        case .devices: DevicesView()
+        case .devices: DevicesView(model: app.devicesModel)
         case .projects: ProjectsView()
         case .logs: LogsView()
         }

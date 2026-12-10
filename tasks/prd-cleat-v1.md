@@ -88,19 +88,19 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Devices section lists, grouped by platform (iOS, Android) then kind (Physical Device, Simulator, Emulator):
+- [x] Devices section lists, grouped by platform (iOS, Android) then kind (Physical Device, Simulator, Emulator):
   - Simulators from `xcrun simctl list devices -j` (with state: booted / shutdown).
   - Physical iPhones/iPads from `xcrun devicectl list devices -j` (USB or network Connection).
   - Emulators: every AVD from `emulator -list-avds`; a running one is matched to its `adb` serial via `adb -s <serial> emu avd name`.
   - Android Physical Devices from `adb devices -l` (USB serials and Wi-Fi `ip:port` / mDNS serials).
-- [ ] A handset reachable through two Connections appears as two rows, each labeled with its Connection (USB / Wi-Fi). No merging.
-- [ ] Each row shows: name, OS version, kind, Connection (physical only), state.
-- [ ] Unauthorized or offline Android devices show that state with a one-line hint (e.g. "Accept the debugging prompt on the phone").
+- [x] A handset reachable through two Connections appears as two rows, each labeled with its Connection (USB / Wi-Fi). No merging.
+- [x] Each row shows: name, OS version, kind, Connection (physical only), state.
+- [x] Unauthorized or offline Android devices show that state with a one-line hint (e.g. "Accept the debugging prompt on the phone").
 - [ ] The list refreshes when the Devices section or the menu opens, and on a manual "Refresh" button. No polling while neither is visible.
-- [ ] The last list is cached and shown immediately on open, marked as refreshing until fresh data arrives.
-- [ ] `adb` is used through its single server; the app never runs `adb kill-server`.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] The last list is cached and shown immediately on open, marked as refreshing until fresh data arrives.
+- [x] `adb` is used through its single server; the app never runs `adb kill-server`.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-005: Boot, shut down, cold boot, wipe
 
@@ -164,8 +164,8 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Row context menu: "Copy ID" (UDID for Apple devices, serial for Android) and "Copy Name".
-- [ ] Builds cleanly.
+- [x] Row context menu: "Copy ID" (UDID for Apple devices, serial for Android) and "Copy Name".
+- [x] Builds cleanly.
 
 #### US-010: Screenshot
 

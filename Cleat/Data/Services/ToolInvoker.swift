@@ -16,10 +16,16 @@ enum Tool: Sendable {
         }
     }
 
+    /// What must exist for the saved path of `kind` to still be good.
+    func requiredFile(at path: String) -> String {
+        self == .xcrun ? Tool.xcodebuild.executable(at: path) : executable(at: path)
+    }
+
     /// The executable, given the saved path of `kind`.
     func executable(at path: String) -> String {
         switch self {
-        case .xcrun: "\(path)/usr/bin/xcrun"
+        // The system shim, which picks the developer directory from `DEVELOPER_DIR`.
+        case .xcrun: "/usr/bin/xcrun"
         case .xcodebuild: "\(path)/usr/bin/xcodebuild"
         case .java: "\(path)/bin/java"
         case .adb, .emulator, .avdmanager, .flutter, .bundletool: path
@@ -64,7 +70,7 @@ final class ToolInvoker: ToolInvoking {
         let current = settings.settings
         guard let path = current.path(tool.kind) else { return .failure(.notConfigured(tool.kind)) }
         let executable = tool.executable(at: path)
-        guard fileSystem.isExecutable(executable) else {
+        guard fileSystem.isExecutable(tool.requiredFile(at: path)) else {
             alerts.report(tool.kind)
             return .failure(.missing(tool.kind, path: path))
         }

@@ -10,11 +10,18 @@ final class AppEnvironment {
     let tools: ToolInvoker
     let onboarding: ToolPathsViewModel
     let toolSettings: ToolPathsViewModel
+    let devices: DeviceRepository
+    let devicesModel: DevicesViewModel
 
     init(dataDirectory: URL) {
         settings = SettingsRepository(directory: dataDirectory)
         shell = ShellEnvironmentService(runner: runner)
         tools = ToolInvoker(settings: settings, runner: runner, shell: shell, alerts: alerts)
+        devices = DeviceRepository(
+            sources: [SimulatorSource(tools: tools), IPhoneSource(tools: tools),
+                      AndroidSource(tools: tools, catalog: AvdCatalog())],
+            directory: dataDirectory)
+        devicesModel = DevicesViewModel(repository: devices)
 
         let detector = Self.detector(runner: runner, shell: shell)
         let checker = ToolCheckService(runner: runner, shellEnvironment: { [shell] in await shell.environment() })
