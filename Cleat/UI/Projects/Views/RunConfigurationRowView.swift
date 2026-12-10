@@ -1,13 +1,15 @@
 import SwiftUI
 
 struct RunConfigurationRowView: View {
+    let project: Project
     let configuration: RunConfiguration
+    let runs: RunsViewModel
 
     var body: some View {
         HStack {
-            Image(systemName: configuration.unavailableReason == nil ? "play.circle" : "nosign")
-                .foregroundStyle(.secondary)
-                .accessibilityHidden(true)
+            if configuration.unavailableReason != nil {
+                Image(systemName: "nosign").foregroundStyle(.secondary).accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 0) {
                 Text(configuration.name)
                     .foregroundStyle(configuration.unavailableReason == nil ? .primary : .secondary)
@@ -16,7 +18,29 @@ struct RunConfigurationRowView: View {
                 }
             }
             Spacer()
+            if configuration.unavailableReason == nil {
+                buttons.buttonStyle(.borderless).labelStyle(.iconOnly)
+            }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder
+    private var buttons: some View {
+        if runs.activeRun(configuration, of: project) != nil {
+            Button("Start New Run", systemImage: "plus") {
+                Task { await runs.startAnother(configuration, of: project) }
+            }
+            .help("Start another Run alongside")
+            Button("Restart \(configuration.name)", systemImage: "arrow.clockwise") { play() }
+                .help("Restart")
+        } else {
+            Button("Run \(configuration.name)", systemImage: "play.fill") { play() }
+                .help("Run")
+        }
+    }
+
+    private func play() {
+        Task { await runs.play(configuration, of: project) }
     }
 }

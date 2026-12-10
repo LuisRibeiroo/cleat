@@ -2,7 +2,6 @@ import SwiftUI
 
 struct MainWindowView: View {
     let app: AppEnvironment
-    @State private var selection = LaunchOptions.current.section.flatMap(SidebarSection.init) ?? .devices
 
     var body: some View {
         Group {
@@ -16,8 +15,9 @@ struct MainWindowView: View {
     }
 
     private var content: some View {
-        NavigationSplitView {
-            List(SidebarSection.allCases, selection: $selection) { section in
+        @Bindable var navigation = app.navigation
+        return NavigationSplitView {
+            List(SidebarSection.allCases, selection: $navigation.section) { section in
                 Label(section.title, systemImage: section.symbol)
                     .tag(section)
             }
@@ -25,21 +25,22 @@ struct MainWindowView: View {
         } detail: {
             VStack(spacing: 0) {
                 ToolMissingBanner(alerts: app.alerts)
+                LeftoverRunsBanner(model: app.runsModel)
                 detail.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .navigationTitle(selection.title)
+            .navigationTitle(app.navigation.section.title)
         }
     }
 
     @ViewBuilder
     private var detail: some View {
-        switch selection {
+        switch app.navigation.section {
         case .devices:
             DevicesView(
                 model: app.devicesModel, actions: app.deviceActions,
                 newSimulator: app.newSimulator, newEmulator: app.newEmulator)
-        case .projects: ProjectsView(model: app.projectsModel)
-        case .logs: LogsView(model: app.logsModel)
+        case .projects: ProjectsView(model: app.projectsModel, runs: app.runsModel)
+        case .logs: LogsView(model: app.logsModel, runs: app.runsModel)
         }
     }
 }

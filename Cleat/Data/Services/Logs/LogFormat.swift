@@ -14,7 +14,8 @@ enum LogFormat: Sendable {
     func parse(_ line: String) -> ParsedLine? {
         switch self {
         case .plain: ParsedLine(text: line, level: Self.plainLevel(line))
-        case .logcat: ParsedLine(text: line, level: Self.logcatLevel(line))
+        // A Run's build output shares the stream with its logcat.
+        case .logcat: ParsedLine(text: line, level: Self.logcatLevel(line) ?? Self.plainLevel(line))
         }
     }
 

@@ -20,6 +20,9 @@ final class AppEnvironment {
     let logSettings: LogSettingsViewModel
     let projects: ProjectRepository
     let projectsModel: ProjectsViewModel
+    let navigation = WindowNavigation()
+    let runs: RunRepository
+    let runsModel: RunsViewModel
 
     init(dataDirectory: URL) {
         settings = SettingsRepository(directory: dataDirectory)
@@ -43,6 +46,16 @@ final class AppEnvironment {
             repository: projects, flutter: FlutterSDKService(tools: tools),
             detection: OptionDetectionService(tools: tools),
             environment: { [shell] in await shell.environment() })
+
+        let commands = CommandRequestBuilder(
+            settings: settings, environment: { [shell] in await shell.environment() })
+        runs = RunRepository(
+            logs: logs, runner: runner, records: RunRecordStore(directory: dataDirectory),
+            drivers: RunDrivers(
+                tools: tools, commands: commands, buildDirectory: dataDirectory.appending(path: "build")))
+        runsModel = RunsViewModel(
+            repository: runs, devices: devices, memory: RunDeviceRepository(directory: dataDirectory),
+            logs: logs, navigation: navigation)
 
         let detector = Self.detector(runner: runner, shell: shell)
         let checker = ToolCheckService(runner: runner, shellEnvironment: { [shell] in await shell.environment() })

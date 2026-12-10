@@ -7,7 +7,7 @@ protocol RunningProcess: AnyObject, Sendable {
     func write(_ data: Data)
     func closeInput()
     func interrupt()
-    /// SIGTERM to the process group, then SIGKILL after `grace`.
+    /// SIGTERM to the process and what it started, then SIGKILL after `grace`.
     func stop(grace: Duration) async
     func waitForExit() async -> Int32
 }
@@ -17,7 +17,6 @@ final class ChildProcess: RunningProcess, @unchecked Sendable {
     /// How long a grandchild may keep a pipe open after the child exited (the adb server does).
     private static let drainGrace: DispatchTimeInterval = .seconds(1)
     private static let readSize = 64 * 1024
-    private static let pollInterval: Duration = .milliseconds(50)
 
     let pid: pid_t
     let output: AsyncStream<OutputChunk>
@@ -136,21 +135,12 @@ final class ChildProcess: RunningProcess, @unchecked Sendable {
         self.input = nil
     }
 
-    private var isGroupAlive: Bool { killpg(pid, 0) == 0 }
-
     func interrupt() {
         killpg(pid, SIGINT)
     }
 
     func stop(grace: Duration) async {
-        guard isGroupAlive else { return }
-        killpg(pid, SIGTERM)
-        let deadline = ContinuousClock.now + grace
-        while isGroupAlive, ContinuousClock.now < deadline {
-            // A cancelled sleep must not skip the grace period.
-            await Task.detached { try? await Task.sleep(for: Self.pollInterval) }.value
-        }
-        if isGroupAlive { killpg(pid, SIGKILL) }
+        await ProcessTree.terminate(pid, grace: grace)
     }
 
     func waitForExit() async -> Int32 {

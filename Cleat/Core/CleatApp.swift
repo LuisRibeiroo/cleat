@@ -9,6 +9,7 @@ struct CleatApp: App {
     init() {
         let options = LaunchOptions.current
         app = AppEnvironment(dataDirectory: options.dataDirectory)
+        AppDelegate.runs = app.runs
         #if DEBUG
         if options.floodsLogs { app.startLogFlood() }
         if let path = options.projectToAdd { app.projectsModel.add(path: path) }

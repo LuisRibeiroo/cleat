@@ -3,6 +3,7 @@ import SwiftUI
 struct ProjectDetailView: View {
     let project: Project
     let model: ProjectsViewModel
+    let runs: RunsViewModel
 
     var body: some View {
         List {
@@ -13,7 +14,7 @@ struct ProjectDetailView: View {
                 Section("Flutter SDK") { sdk }
             }
             detections
-            RunConfigurationSections(project: project, model: model)
+            RunConfigurationSections(project: project, model: model, runs: runs)
             if project.stacks.isEmpty && editorFiles.isEmpty {
                 Section { nothingFound }
             }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct LogsView: View {
     @Bindable var model: LogsViewModel
+    @Bindable var runs: RunsViewModel
 
     var body: some View {
         if model.streams.isEmpty {
@@ -27,7 +28,16 @@ struct LogsView: View {
     @ViewBuilder
     private var viewer: some View {
         if let stream = model.selected {
-            LogViewerView(stream: stream, model: model)
+            VStack(spacing: 0) {
+                if let run = runs.run(for: stream) {
+                    RunRowView(run: run, model: runs).padding(Spacing.small)
+                    Divider()
+                }
+                LogViewerView(stream: stream, model: model)
+            }
+            .sheet(item: $runs.choice) { choice in
+                RunDeviceSheet(choice: choice, model: runs)
+            }
         } else {
             ContentUnavailableView("No Log Stream selected", systemImage: "sidebar.left")
         }

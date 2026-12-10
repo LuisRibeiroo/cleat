@@ -4,9 +4,18 @@ import SwiftUI
 struct RunConfigurationSections: View {
     let project: Project
     let model: ProjectsViewModel
+    let runs: RunsViewModel
 
     var body: some View {
         let all = model.configurations(for: project.id)
+        let own = runs.runs.filter { $0.project.id == project.id }
+        if !own.isEmpty {
+            Section("Runs") {
+                ForEach(own) { run in
+                    RunRowView(run: run, model: runs, showsLogButton: true)
+                }
+            }
+        }
         section("From the project", all.filter { if case .stack = $0.source { true } else { false } })
         section("launch.json", all.filter { $0.source == .launch })
         section("tasks.json", all.filter { $0.source == .tasks })
@@ -17,7 +26,7 @@ struct RunConfigurationSections: View {
         if !configurations.isEmpty {
             Section(title) {
                 ForEach(configurations) { configuration in
-                    RunConfigurationRowView(configuration: configuration)
+                    RunConfigurationRowView(project: project, configuration: configuration, runs: runs)
                 }
             }
         }

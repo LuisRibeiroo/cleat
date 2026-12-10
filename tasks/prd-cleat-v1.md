@@ -315,7 +315,7 @@ Conventions for every story:
 
 - [x] Each task with `type` `shell`, `process` or `npm` becomes a Run Configuration named by its `label`.
 - [x] Resolves `command`, `args`, `options.cwd`, `options.env`, the `osx` override block, `${workspaceFolder}` and `${env:NAME}`.
-- [ ] `dependsOn` tasks run first, in order (`dependsOrder: sequence`) or together (default parallel).
+- [x] `dependsOn` tasks run first, in order (`dependsOrder: sequence`) or together (default parallel).
 - [x] Tasks using `${input:…}` or `${command:…}` are listed as not runnable, with that reason.
 - [x] Builds cleanly.
 
@@ -328,7 +328,7 @@ Conventions for every story:
 - [x] `dart` → `flutter run --machine` with `program` (`-t`), `args`, `toolArgs`, `flutterMode` (`--debug`/`--profile`/`--release`), `deviceId`, `env`, `cwd`.
 - [x] `node`, `pwa-node` → `runtimeExecutable` (default `node`) + `runtimeArgs` + `program` + `args`.
 - [x] `python`, `debugpy` → interpreter (`python` field, else `python3`) + `program` or `-m <module>` + `args`.
-- [ ] `preLaunchTask` runs its task (US-021) first; the Run starts only if it succeeds.
+- [x] `preLaunchTask` runs its task (US-021) first; the Run starts only if it succeeds.
 - [x] Entries with `request: attach`, unknown `type`, `compounds`, or unresolvable variables appear as not runnable, each with the reason. None is silently dropped.
 - [x] Builds cleanly.
 - [x] Visually verified on macOS 26+ in Light and Dark appearance.
@@ -341,13 +341,13 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Run Configurations that need a Device ask for one, filtered to compatible Devices; the last choice per Run Configuration is remembered.
-- [ ] Each Run shows: Run Configuration, Device (if any), state (starting / running / stopped / failed), uptime.
-- [ ] Each Run has its own Log Stream from its first output line.
-- [ ] Stop sends SIGTERM to the Run's process group, then SIGKILL after 5 s.
-- [ ] A Run whose process exits on its own moves to stopped (exit code 0) or failed (non-zero), with the exit code shown.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Run Configurations that need a Device ask for one, filtered to compatible Devices; the last choice per Run Configuration is remembered.
+- [x] Each Run shows: Run Configuration, Device (if any), state (starting / running / stopped / failed), uptime.
+- [x] Each Run has its own Log Stream from its first output line.
+- [x] Stop sends SIGTERM to the Run's process group, then SIGKILL after 5 s.
+- [x] A Run whose process exits on its own moves to stopped (exit code 0) or failed (non-zero), with the exit code shown.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-024: Restart by default, new Run as an option
 
@@ -355,11 +355,11 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] When a Run exists for the same Run Configuration and Device (or the same Run Configuration with no Device), the primary action is "Restart": it stops the old Run (US-023) and starts a new one.
-- [ ] A secondary action "Start new Run" starts another Run alongside.
+- [x] When a Run exists for the same Run Configuration and Device (or the same Run Configuration with no Device), the primary action is "Restart": it stops the old Run (US-023) and starts a new one.
+- [x] A secondary action "Start new Run" starts another Run alongside.
 - [ ] When the new Run targets the same Device as an existing Run of the same app, the secondary action shows a warning: the newer install replaces the app, so the older Run's hot reload and logs target an app that is no longer there.
-- [ ] The previous Run's Log Stream stays readable until the user closes it.
-- [ ] Builds cleanly.
+- [x] The previous Run's Log Stream stays readable until the user closes it.
+- [x] Builds cleanly.
 - [ ] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-025: Flutter hot reload and hot restart
@@ -368,11 +368,11 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Flutter Runs start with `flutter run --machine`; hot reload and hot restart are sent through the machine protocol on the Run's stdin (`app.restart`, `fullRestart` false/true).
+- [x] Flutter Runs start with `flutter run --machine`; hot reload and hot restart are sent through the machine protocol on the Run's stdin (`app.restart`, `fullRestart` false/true).
 - [ ] Reload / Restart buttons on the Run row and in the menu, enabled only once the app has started.
-- [ ] The duration of the last reload is shown on the Run row.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] The duration of the last reload is shown on the Run row.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-026: Native iOS Run
 
@@ -380,12 +380,12 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Build: `xcodebuild -scheme <s> -configuration <c> -destination id=<udid> -derivedDataPath <app-managed folder> build`.
-- [ ] The `.app` is found in the derived data products folder; bundle ID read from its `Info.plist`.
-- [ ] Simulator: `simctl install` + `simctl launch --console-pty --terminate-running-process`, whose output is the Run's Log Stream.
+- [x] Build: `xcodebuild -scheme <s> -configuration <c> -destination id=<udid> -derivedDataPath <app-managed folder> build`.
+- [x] The `.app` is found in the derived data products folder; bundle ID read from its `Info.plist`.
+- [x] Simulator: `simctl install` + `simctl launch --console-pty --terminate-running-process`, whose output is the Run's Log Stream.
 - [ ] Physical iPhone: `devicectl device install app` + `devicectl device process launch --console --terminate-existing`, whose output is the Run's Log Stream.
-- [ ] Build output appears in the Run's Log Stream before launch; build failure moves the Run to failed.
-- [ ] Builds cleanly.
+- [x] Build output appears in the Run's Log Stream before launch; build failure moves the Run to failed.
+- [x] Builds cleanly.
 
 #### US-027: Native Android Run
 
@@ -393,10 +393,10 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Runs `./gradlew :<module>:install<Variant>` with `ANDROID_SERIAL=<serial>` and the configured JDK.
-- [ ] Launches the app's launcher activity with `adb shell am start` (package from the built APK via `aapt2 dump packagename`, or the Gradle `applicationId` when available).
-- [ ] After launch, the Run's Log Stream continues with `adb logcat --pid=<pid>`, re-attaching when the app process restarts.
-- [ ] Builds cleanly.
+- [x] Runs `./gradlew :<module>:install<Variant>` with `ANDROID_SERIAL=<serial>` and the configured JDK.
+- [x] Launches the app's launcher activity with `adb shell am start` (package from the built APK via `aapt2 dump packagename`, or the Gradle `applicationId` when available).
+- [x] After launch, the Run's Log Stream continues with `adb logcat --pid=<pid>`, re-attaching when the app process restarts.
+- [x] Builds cleanly.
 
 #### US-028: Quit and crash behavior
 
@@ -404,10 +404,10 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Quit with active Runs shows a confirmation listing them; confirming stops each Run (US-023), then quits.
-- [ ] Emulators and Simulators keep running after quit and appear as booted on next launch (ADR-0006).
+- [x] Quit with active Runs shows a confirmation listing them; confirming stops each Run (US-023), then quits.
+- [x] Emulators and Simulators keep running after quit and appear as booted on next launch (ADR-0006).
 - [ ] The app records the PIDs of its Runs; on next launch, any still alive (after a crash) are listed with an offer to stop them.
-- [ ] Builds cleanly.
+- [x] Builds cleanly.
 - [ ] Visually verified on macOS 26+ in Light and Dark appearance.
 
 ### Epic E — Logs

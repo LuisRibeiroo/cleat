@@ -5,6 +5,9 @@ import Observation
 @MainActor
 @Observable
 final class LogStream: Identifiable {
+    /// Rewrites the lines of a source before they are kept, e.g. a machine protocol.
+    typealias Transform = @MainActor ([ParsedLine]) -> [ParsedLine]
+
     nonisolated let id = UUID()
     let title: String
     let detail: String
@@ -34,8 +37,10 @@ final class LogStream: Identifiable {
     }
 
     /// Appends everything `chunks` produces, in batches.
-    func ingest(_ chunks: AsyncStream<OutputChunk>) async {
-        await LineBatcher(format: format).consume(chunks) { [weak self] in self?.append($0) }
+    func ingest(_ chunks: AsyncStream<OutputChunk>, transform: Transform? = nil) async {
+        await LineBatcher(format: format).consume(chunks) { [weak self] lines in
+            self?.append(transform?(lines) ?? lines)
+        }
     }
 
     func setCapacity(_ capacity: Int) {

@@ -2,9 +2,13 @@ import SwiftUI
 
 struct ProjectsView: View {
     @Bindable var model: ProjectsViewModel
+    @Bindable var runs: RunsViewModel
 
     var body: some View {
         content
+            .sheet(item: $runs.choice) { choice in
+                RunDeviceSheet(choice: choice, model: runs)
+            }
             .toolbar {
                 Button("Add Project…", systemImage: "folder.badge.plus", action: addProject)
                     .help("Add a Project folder")
@@ -53,7 +57,7 @@ struct ProjectsView: View {
     @ViewBuilder
     private var detail: some View {
         if let project = model.selected {
-            ProjectDetailView(project: project, model: model)
+            ProjectDetailView(project: project, model: model, runs: runs)
         } else {
             ContentUnavailableView("No Project selected", systemImage: "sidebar.left")
         }
