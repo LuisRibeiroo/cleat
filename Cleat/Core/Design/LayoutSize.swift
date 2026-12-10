@@ -1,0 +1,18 @@
+import CoreGraphics
+
+enum LayoutSize {
+    static let windowWidth: CGFloat = 900
+    static let windowHeight: CGFloat = 600
+    static let windowMinWidth: CGFloat = 720
+    static let windowMinHeight: CGFloat = 440
+    static let sidebarWidth: CGFloat = 180
+    static let settingsWidth: CGFloat = 560
+    static let settingsHeight: CGFloat = 420
+}
+
+enum Spacing {
+    static let tiny: CGFloat = 4
+    static let small: CGFloat = 8
+    static let medium: CGFloat = 12
+    static let large: CGFloat = 20
+}
