@@ -15,6 +15,7 @@ enum LayoutSize {
     static let streamListWidth: CGFloat = 220
     static let streamListMaxWidth: CGFloat = 320
     static let numberFieldWidth: CGFloat = 70
+    static let menuBarBadge: CGFloat = 10
 }
 
 enum Spacing {

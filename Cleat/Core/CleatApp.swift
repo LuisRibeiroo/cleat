@@ -30,7 +30,7 @@ struct CleatApp: App {
         MenuBarExtra {
             MenuContentView(model: app.menu)
         } label: {
-            Image(systemName: app.menu.icon.rawValue)
+            Image(nsImage: .menuBarIcon(badge: app.menu.icon.badge))
                 .accessibilityLabel(app.menu.icon.title)
         }
 

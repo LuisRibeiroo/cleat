@@ -5,12 +5,20 @@ import Observation
 @MainActor
 @Observable
 final class MenuViewModel {
-    /// Each has its own shape, so the state does not depend on color.
-    enum Icon: String {
-        case idle = "square.stack.3d.up"
-        case starting = "arrow.triangle.2.circlepath"
-        case running = "play.circle.fill"
-        case failed = "exclamationmark.triangle.fill"
+    /// The Cleat glyph, with a badge for each other state. Each badge has its own shape, so the
+    /// state does not depend on color.
+    enum Icon: CaseIterable {
+        case idle, starting, running, failed
+
+        /// SF Symbol drawn beside the glyph.
+        var badge: String? {
+            switch self {
+            case .idle: nil
+            case .starting: "arrow.triangle.2.circlepath"
+            case .running: "play.fill"
+            case .failed: "exclamationmark.triangle.fill"
+            }
+        }
 
         var title: String {
             switch self {

@@ -22,7 +22,7 @@ extension AppEnvironment {
 
     /// The icon, the items, whether opening refreshes Devices and what "Open Cleat" does.
     func writeMenu(to path: String) async {
-        var lines = ["icon: \(menu.icon.rawValue)", "window before: \(Self.hasWindow)"]
+        var lines = ["icon: \(menu.icon)", "window before: \(Self.hasWindow)"]
         for window in NSApp.windows where window.className == "NSStatusBarWindow" {
             guard let item = window.value(forKey: "statusItem") as? NSStatusItem, let content = item.menu
             else { continue }

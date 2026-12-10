@@ -59,6 +59,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = io.luisribeiroo.cleat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				GENERATE_INFOPLIST_FILE = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Cleat connects to phones on this network over Wireless debugging.";
 				INFOPLIST_KEY_CFBundleDisplayName = Cleat;
@@ -74,6 +75,7 @@
 				PRODUCT_BUNDLE_IDENTIFIER = io.luisribeiroo.cleat;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				GENERATE_INFOPLIST_FILE = YES;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_KEY_LSUIElement = YES;
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Cleat connects to phones on this network over Wireless debugging.";
 				INFOPLIST_KEY_CFBundleDisplayName = Cleat;

@@ -230,6 +230,7 @@ None of them destroys data or leaves this Mac.
 | Deep link history is global when opened from a Device | No Project in that context | `DeepLinkViewModel` |
 | "Run again" without a ready last Device opens the Device chooser | Never starts on a Device the user did not pick | `MenuViewModel` |
 | A failed Run keeps the menu icon in "failed" until its log is shown or it is dismissed | Otherwise the state clears unseen | `Run.isSeen` |
+| The menu bar shows the Cleat glyph, with an SF Symbol badge beside it for starting, running and failed | US-035 asks for a different shape per state, and there is one glyph | `MenuViewModel.Icon.badge` |
 | Integration tests are opt-in | They need booted Virtual Devices | `IntegrationSupport` |
 | Debug-only launch arguments, including `--tool=` | Verifies the UI without touching real settings | `DebugTool` and `Debug*.swift` |
 | Some waves share a commit (C, D, B3–B5) | Their files were built together | n/a |
