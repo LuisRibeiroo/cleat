@@ -2,7 +2,7 @@ import SwiftUI
 
 struct MainWindowView: View {
     let app: AppEnvironment
-    @State private var selection: SidebarSection = .devices
+    @State private var selection = LaunchOptions.current.section.flatMap(SidebarSection.init) ?? .devices
 
     var body: some View {
         Group {
@@ -39,7 +39,7 @@ struct MainWindowView: View {
                 model: app.devicesModel, actions: app.deviceActions,
                 newSimulator: app.newSimulator, newEmulator: app.newEmulator)
         case .projects: ProjectsView()
-        case .logs: LogsView()
+        case .logs: LogsView(model: app.logsModel)
         }
     }
 }

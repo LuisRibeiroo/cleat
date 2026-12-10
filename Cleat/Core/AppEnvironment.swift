@@ -15,6 +15,9 @@ final class AppEnvironment {
     let deviceActions: DeviceActionsViewModel
     let newSimulator: CreateSimulatorViewModel
     let newEmulator: CreateEmulatorViewModel
+    let logs: LogRepository
+    let logsModel: LogsViewModel
+    let logSettings: LogSettingsViewModel
 
     init(dataDirectory: URL) {
         settings = SettingsRepository(directory: dataDirectory)
@@ -30,6 +33,9 @@ final class AppEnvironment {
         deviceActions = DeviceActionsViewModel(service: virtualDevices, repository: devices)
         newSimulator = CreateSimulatorViewModel(service: virtualDevices, repository: devices)
         newEmulator = CreateEmulatorViewModel(service: virtualDevices, repository: devices, settings: settings)
+        logs = LogRepository(settings: settings)
+        logsModel = LogsViewModel(repository: logs)
+        logSettings = LogSettingsViewModel(settings: settings, logs: logs)
 
         let detector = Self.detector(runner: runner, shell: shell)
         let checker = ToolCheckService(runner: runner, shellEnvironment: { [shell] in await shell.environment() })

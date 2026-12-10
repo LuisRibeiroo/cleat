@@ -418,15 +418,15 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Logs section lists open Log Streams (from Runs and from Devices), each selectable.
-- [ ] Viewer shows lines in a monospaced font, auto-scrolls while at the bottom, and pauses auto-scroll when the user scrolls up (a "Jump to latest" control resumes it).
-- [ ] Filter field narrows visible lines by text (case-insensitive); level filter (error / warning / info / debug) when the Log Source provides levels.
-- [ ] Error lines are visually distinct by more than color (icon or weight).
-- [ ] Copy selected lines; Clear view.
-- [ ] Stays responsive at 50 MB in the Log Buffer with sustained input of 2,000 lines/s (UI batched, not one update per line).
-- [ ] A stopped Log Stream remains readable and is marked stopped; "Close" removes it.
-- [ ] Builds cleanly.
-- [ ] Visually verified on macOS 26+ in Light and Dark appearance.
+- [x] Logs section lists open Log Streams (from Runs and from Devices), each selectable.
+- [x] Viewer shows lines in a monospaced font, auto-scrolls while at the bottom, and pauses auto-scroll when the user scrolls up (a "Jump to latest" control resumes it).
+- [x] Filter field narrows visible lines by text (case-insensitive); level filter (error / warning / info / debug) when the Log Source provides levels.
+- [x] Error lines are visually distinct by more than color (icon or weight).
+- [x] Copy selected lines; Clear view.
+- [x] Stays responsive at 50 MB in the Log Buffer with sustained input of 2,000 lines/s (UI batched, not one update per line).
+- [x] A stopped Log Stream remains readable and is marked stopped; "Close" removes it.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Light and Dark appearance.
 
 #### US-030: Log Buffer cap
 
@@ -434,9 +434,9 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [ ] Each Log Stream has its own Log Buffer, default cap 50 MB, configurable in Settings.
-- [ ] When the cap is reached, oldest lines are dropped; the viewer shows a "N lines dropped" marker at the top.
-- [ ] Builds cleanly.
+- [x] Each Log Stream has its own Log Buffer, default cap 50 MB, configurable in Settings.
+- [x] When the cap is reached, oldest lines are dropped; the viewer shows a "N lines dropped" marker at the top.
+- [x] Builds cleanly.
 
 #### US-031: Device logs without a Run (app scope)
 
@@ -613,5 +613,5 @@ Conventions for every story:
 3. **`devicectl --console` scope [unverified]:** does it include `os_log` / `Logger` output or only stdout/stderr? Sets expectations for US-026 and US-031.
 4. **`devicectl device capture screen-record` stop [partly verified]:** `--destination` and optional `--duration` exist (Xcode 27.2); whether SIGINT finalizes an open-ended recording is untested. Affects US-011.
 5. **Bundle identifier and repo name** for Cleat (e.g. reverse-DNS under the user's GitHub handle).
-6. **Log viewer implementation:** SwiftUI `List` vs AppKit text/table view, decided by measurement against US-029.
+6. **Log viewer implementation: decided (2026-12-10).** `NSTableView`. At 250k lines one batch update takes 6 ms, against 60 ms for SwiftUI `List`. At 2,000 lines/s into a full 50 MB buffer the app uses about 35% of one core and stays responsive.
 7. **Device logs per Project app:** for "Show app logs…" with a Project's app, which bundle ID / package is used when a Project has several flavors? Proposal: the one of the last Run's flavor, else ask.

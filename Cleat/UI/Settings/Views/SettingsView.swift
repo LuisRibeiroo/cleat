@@ -2,9 +2,11 @@ import SwiftUI
 
 struct SettingsView: View {
     let model: ToolPathsViewModel
+    let logs: LogSettingsViewModel
 
     var body: some View {
         Form {
+            LogSettingsSection(model: logs)
             ToolPathsSection(model: model)
             Section {
                 HStack {

@@ -9,6 +9,9 @@ struct CleatApp: App {
     init() {
         let options = LaunchOptions.current
         app = AppEnvironment(dataDirectory: options.dataDirectory)
+        #if DEBUG
+        if options.floodsLogs { app.startLogFlood() }
+        #endif
         // Onboarding opens on first launch (US-002).
         opensWindow = options.opensWindow || (!app.settings.hasSavedSettings && !options.isRunningTests)
     }
@@ -26,7 +29,7 @@ struct CleatApp: App {
         .restorationBehavior(.disabled)
 
         Settings {
-            SettingsView(model: app.toolSettings)
+            SettingsView(model: app.toolSettings, logs: app.logSettings)
         }
     }
 }
