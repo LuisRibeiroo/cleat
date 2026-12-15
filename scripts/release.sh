@@ -10,7 +10,7 @@
 set -euo pipefail
 
 REPO="${CLEAT_REPO:-LuisRibeiroo/cleat}"
-TAP_REPO="${CLEAT_TAP_REPO:-LuisRibeiroo/homebrew-cleat}"
+TAP_REPO="${CLEAT_TAP_REPO:-LuisRibeiroo/homebrew-tap}"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$ROOT/build/release"
 PUBLISH=1

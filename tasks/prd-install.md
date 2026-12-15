@@ -17,7 +17,7 @@ Today Cleat is built by hand with Xcode. To give the `cleat` command to agents a
 
 | | curl | Homebrew |
 |---|---|---|
-| Install | `curl -fsSL …/scripts/install.sh \| bash` | `brew install --cask luisribeiroo/cleat/cleat` |
+| Install | `curl -fsSL …/scripts/install.sh \| bash` | `brew install --cask luisribeiroo/tap/cleat` |
 | Update | the same line | `brew upgrade --cask cleat` |
 | Pin a version | `… \| bash -s -- --version X.Y.Z` | not offered (the tap carries the latest) |
 | Uninstall | `… \| bash -s -- --uninstall` | `brew uninstall --cask cleat` |
@@ -36,10 +36,10 @@ Today Cleat is built by hand with Xcode. To give the `cleat` command to agents a
 - The release builds universal, passes `codesign --verify --deep --strict`, and the packed `cleat --version` matches.
 - Active-Run guard of `install.sh` (a helper that reports a running Run).
 - The cask passes `brew style`, and installs and uninstalls from a local tap (done by hand with a throwaway tap and `--appdir`): the app lands without a quarantine flag (Homebrew sets it, the cask's `postflight_steps` removes it), `cleat` is linked into the Homebrew `bin`, `install.sh` then refuses and points at `brew upgrade`.
-- Homebrew 7 asks for tap trust: `brew install --cask luisribeiro/cleat/cleat` (fully qualified) trusts that one cask, which is why the documents give that form.
+- Homebrew 7 asks for tap trust: `brew install --cask luisribeiroo/tap/cleat` (fully qualified) trusts that one cask, which is why the documents give that form.
 
 ## 6. Open: needs the user
 
-- Create `LuisRibeiroo/cleat` (public: `curl` and `releases/latest/download` need it) and `LuisRibeiroo/homebrew-cleat` on GitHub, push, then run `scripts/release.sh`.
+- Done: `LuisRibeiroo/cleat` (public: `curl` and `releases/latest/download` need it) is on GitHub with release v0.1.0, and the cask lives in the shared tap `LuisRibeiroo/homebrew-tap` (`Casks/cleat.rb`, next to the formulae of other projects).
 - A Developer ID Application certificate would allow notarization and drop the quarantine workaround; not available now.
 - A check for a newer version inside the app or `cleat` is not built (a Run would end on update); `docs/notes/future.md`.

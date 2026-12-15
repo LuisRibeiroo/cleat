@@ -20,7 +20,7 @@ curl -fsSL https://raw.githubusercontent.com/LuisRibeiroo/cleat/main/scripts/ins
 With Homebrew:
 
 ```bash
-brew install --cask luisribeiroo/cleat/cleat
+brew install --cask luisribeiroo/tap/cleat
 brew upgrade --cask cleat
 ```
 
