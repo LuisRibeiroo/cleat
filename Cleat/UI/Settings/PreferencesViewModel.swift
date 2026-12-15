@@ -36,6 +36,25 @@ final class PreferencesViewModel {
         NSApp.appearance = appearance.appearance
     }
 
+    var quickAccess: QuickAccessVisibility {
+        get { settings.settings.quickAccess }
+        set { save { $0.quickAccess = newValue } }
+    }
+
+    var quickAccessSize: HandleSize {
+        get { settings.settings.quickAccessSize }
+        set { save { $0.quickAccessSize = newValue } }
+    }
+
+    /// Where the floating Cleat sits on a display; the right edge, halfway, until it is moved.
+    func placement(onDisplay id: String) -> DockPlacement {
+        settings.settings.dockPlacements[id] ?? DockPlacement()
+    }
+
+    func setPlacement(_ placement: DockPlacement, onDisplay id: String) {
+        save { $0.dockPlacements[id] = placement }
+    }
+
     var captureFolder: String {
         get { settings.settings.captureFolder }
         set { save { $0.captureFolder = newValue } }

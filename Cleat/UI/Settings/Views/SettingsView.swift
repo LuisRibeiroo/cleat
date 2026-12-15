@@ -7,8 +7,9 @@ struct SettingsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.large) {
-                PaneHeaderView(title: "Settings")
+                PaneHeaderView(title: "Settings", iconSize: LayoutSize.settingsIcon)
                 AppearanceSettingsSection(model: preferences)
+                QuickAccessSettingsSection(model: preferences)
                 LogSettingsSection(model: preferences)
                 CaptureSettingsSection(model: preferences)
                 ToolPathsSection(model: model)

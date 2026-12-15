@@ -5,6 +5,7 @@ struct CleatApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     private let app: AppEnvironment
     private let opensWindow: Bool
+    private let quickAccess: QuickAccessViewModel
 
     init() {
         let options = LaunchOptions.current
@@ -13,12 +14,24 @@ struct CleatApp: App {
         AppDelegate.recordings = app.recordings
         AppDelegate.deviceLogs = app.deviceLogs
         AppDelegate.preferences = app.preferences
+        quickAccess = QuickAccessViewModel(menu: app.menu, preferences: app.preferences)
+        // Tests have no screen to put a floating panel on.
+        if !options.isRunningTests {
+            AppDelegate.quickAccess = QuickAccessController(model: quickAccess)
+        }
         // The test host must not delete the real Log Files of this Mac.
         if !options.isRunningTests {
             app.startLogRetention()
         }
         #if DEBUG
         if options.floodsLogs { app.startLogFlood() }
+        quickAccess.visibilityOverride = switch options.quickAccess {
+        case "always": .always
+        case "running": .whileRunning
+        case "off": .off
+        default: nil
+        }
+        if let path = options.fullscreenTest { DebugFullscreenTest.run(writingTo: path) }
         if let path = options.projectToAdd { app.projectsModel.add(path: path) }
         if let tool = options.tool { Task { [app] in await app.run(debugTool: tool) } }
         #endif
@@ -32,6 +45,7 @@ struct CleatApp: App {
         } label: {
             Image(nsImage: .menuBarIcon(badge: app.menu.icon.badge))
                 .accessibilityLabel(app.menu.icon.title)
+                .background(WindowActionsBridge(model: quickAccess))
         }
         .menuBarExtraStyle(.window)
 

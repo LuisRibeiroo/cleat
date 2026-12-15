@@ -17,6 +17,11 @@ struct AppSettings: Codable, Equatable, Sendable {
 
     var appearance = AppearancePreference.system
 
+    /// The floating Cleat: when it shows, and where it sits on each display (by display UUID).
+    var quickAccess = QuickAccessVisibility.whileRunning
+    var quickAccessSize = HandleSize.large
+    var dockPlacements: [String: DockPlacement] = [:]
+
     static let defaultLogRetentionDays = 7
     static let logRetentionRange = 1...365
     static var defaultLogFolder: String {
@@ -42,6 +47,9 @@ struct AppSettings: Codable, Equatable, Sendable {
         logRetentionDays = try values.decodeIfPresent(Int.self, forKey: .logRetentionDays)
             ?? Self.defaultLogRetentionDays
         appearance = try values.decodeIfPresent(AppearancePreference.self, forKey: .appearance) ?? .system
+        quickAccess = try values.decodeIfPresent(QuickAccessVisibility.self, forKey: .quickAccess) ?? .whileRunning
+        quickAccessSize = try values.decodeIfPresent(HandleSize.self, forKey: .quickAccessSize) ?? .large
+        dockPlacements = try values.decodeIfPresent([String: DockPlacement].self, forKey: .dockPlacements) ?? [:]
     }
 
     func path(_ kind: ToolKind) -> String? {

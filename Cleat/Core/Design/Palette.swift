@@ -34,4 +34,13 @@ enum Palette {
     // Platforms: the same weight for both.
     static let ios = Color(light: 0x2F6FD6, dark: 0x6FA8FF)
     static let android = Color(light: 0x2E9F4F, dark: 0x58D68D)
+
+    // The floating Cleat sits over any window, so its colors do not change with the appearance.
+    static let handleBody = Color(light: 0x0F4352, dark: 0x0F4352)
+    static let handleOutline = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
+    static let handleRope = Color(light: 0x3DD68C, dark: 0x3DD68C)
+    static let cable = Color(light: 0x3DD68C, dark: 0x3DD68C)
+    // The USB-C plug, from above: overmold and collar.
+    static let plugOvermold = Color(light: 0x24363D, dark: 0x24363D)
+    static let plugCollar = Color(light: 0x4A6068, dark: 0x4A6068)
 }

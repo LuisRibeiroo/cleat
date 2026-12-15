@@ -1,7 +1,8 @@
 import AppKit
 
 /// Debug-only launch arguments used to verify the UI without touching real settings:
-/// `--open-window`, `--preview-popover`, `--preview-settings`, `--appearance=light|dark`, `--data-dir=<folder>`, `--sheet=<name>`,
+/// `--open-window`, `--preview-popover`, `--preview-settings`, `--quick-access=always|running|off`,
+/// `--quick-access-state=hover|menu`, `--fullscreen-test=<file>`, `--appearance=light|dark`, `--data-dir=<folder>`, `--sheet=<name>`,
 /// `--section=<name>`, `--log-flood`,
 /// `--add-project=<folder>`, `--tool=<action>` (see `DebugTool`).
 /// Values are joined with `=` because AppKit treats a bare argument as a file to open,
@@ -10,6 +11,11 @@ struct LaunchOptions: Equatable {
     var opensWindow = false
     var previewsPopover = false
     var previewsSettings = false
+    var quickAccess: String?
+    var quickAccessState: String?
+    /// DEBUG: `builtin` puts the floating Cleat on the built-in display whatever has the focus.
+    var quickAccessDisplay: String?
+    var fullscreenTest: String?
     var appearance: String?
     var dataDirectoryOverride: String?
     var sheet: String?
@@ -25,6 +31,10 @@ struct LaunchOptions: Equatable {
         opensWindow = arguments.contains("--open-window")
         previewsPopover = arguments.contains("--preview-popover")
         previewsSettings = arguments.contains("--preview-settings")
+        quickAccess = Self.value(of: "--quick-access=", in: arguments)
+        quickAccessState = Self.value(of: "--quick-access-state=", in: arguments)
+        quickAccessDisplay = Self.value(of: "--quick-access-display=", in: arguments)
+        fullscreenTest = Self.value(of: "--fullscreen-test=", in: arguments)
         appearance = Self.value(of: "--appearance=", in: arguments)
         dataDirectoryOverride = Self.value(of: "--data-dir=", in: arguments)
         sheet = Self.value(of: "--sheet=", in: arguments)

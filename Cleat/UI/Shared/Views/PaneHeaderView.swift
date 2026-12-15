@@ -4,12 +4,13 @@ import SwiftUI
 struct PaneHeaderView: View {
     let title: LocalizedStringKey
     var subtitle: LocalizedStringKey?
+    var iconSize = LayoutSize.paneIcon
 
     var body: some View {
         HStack(spacing: Spacing.medium + 2) {
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable()
-                .frame(width: LayoutSize.paneIcon, height: LayoutSize.paneIcon)
+                .frame(width: iconSize, height: iconSize)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.title2.weight(.bold))

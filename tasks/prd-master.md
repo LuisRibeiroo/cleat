@@ -3,6 +3,7 @@
 | PRD | Scope | Status |
 |---|---|---|
 | [prd-cleat-v1.md](prd-cleat-v1.md) | v1: menu bar app, Devices, Projects/Runs, Logs (US-001…US-035) | Draft, not started |
+| [prd-quick-access.md](prd-quick-access.md) | Floating Cleat handle with quick actions | Built (first version) |
 
 Implementation plan: [plan-cleat-v1.md](plan-cleat-v1.md) (waves per Epic).
 
@@ -18,6 +19,7 @@ Implementation plan: [plan-cleat-v1.md](plan-cleat-v1.md) (waves per Epic).
 | Window › Logs (streams + files) | sidebar section | US-029…US-034 |
 | Onboarding | window, first launch | US-002 |
 | Settings | Settings scene | US-003, US-030, US-034 |
+| Quick Access (floating handle and menu) | floating panel | prd-quick-access.md |
 
 ## Open questions (carried from PRDs)
 

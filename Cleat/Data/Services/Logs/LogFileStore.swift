@@ -18,6 +18,11 @@ enum LogFileStore {
         URL(filePath: root).appending(path: folder).appending(path: "\(id.uuidString).log")
     }
 
+    /// Whether the Project folder named `folder` holds any Log File.
+    static func hasFiles(in root: String, folder: String) -> Bool {
+        !files(inFolder: URL(filePath: root).appending(path: folder), isDevice: false).isEmpty
+    }
+
     /// Newest first.
     static func files(in root: String) -> [LogFile] {
         let root = URL(filePath: root)

@@ -1,0 +1,19 @@
+import SwiftUI
+
+/// A Run that failed and was not looked at yet: run it again, dismiss it, or read why.
+struct QuickMenuFailedView: View {
+    let run: Run
+    let model: QuickAccessViewModel
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            HStack(spacing: Spacing.small - 2) {
+                Button("Run again", systemImage: "arrow.clockwise") { Task { await model.runAgain() } }
+                    .buttonStyle(.borderedProminent)
+                Button("Dismiss") { model.dismiss(run) }
+                    .buttonStyle(.bordered)
+            }
+            QuickMenuLogView(model: model)
+        }
+    }
+}
