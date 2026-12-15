@@ -7,7 +7,29 @@ Android Studio or Xcode open.
 It drives the tools already installed (`xcrun simctl`, `xcrun devicectl`, `xcodebuild`,
 `adb`, `emulator`, `avdmanager`, `gradlew`, `flutter`, `bundletool`) and replaces none of them.
 
-Not distributed: unsandboxed, built and run locally ([ADR-0003](docs/adr/0003-personal-unsandboxed-no-distribution.md)).
+Unsandboxed and not notarized: installed from GitHub Releases ([ADR-0003](docs/adr/0003-personal-unsandboxed-no-distribution.md), [ADR-0010](docs/adr/0010-distribution-by-github-releases-curl-and-homebrew-tap.md)).
+
+## Install and update
+
+With curl (run it again to update; it stops if a Run is active, since quitting Cleat ends its Runs):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/LuisRibeiroo/cleat/main/scripts/install.sh | bash
+```
+
+With Homebrew:
+
+```bash
+brew install --cask luisribeiroo/cleat/cleat
+brew upgrade --cask cleat
+```
+
+Both put `Cleat.app` in `/Applications` and the `cleat` command for agents on your `PATH`
+(`cleat --version`, then `cleat doctor`). Uninstall: `install.sh --uninstall`, or
+`brew uninstall --cask cleat`. The app is signed ad hoc, not notarized; install it with one
+of the two commands above, not from a browser download.
+
+Releases are made with `scripts/release.sh` (raise `MARKETING_VERSION` in the Xcode project first); `scripts/test-install.sh` tests the installer against a packed release.
 
 ## Requirements
 

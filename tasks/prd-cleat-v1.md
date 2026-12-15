@@ -541,7 +541,7 @@ Conventions for every story:
 - Set location, light/dark appearance toggle, Android Wi-Fi/data toggle.
 - Keyboard shortcuts.
 - Scanning disk folders for Projects.
-- Distribution: Mac App Store, notarized DMG, auto-update (ADR-0003).
+- Distribution: Mac App Store, notarized DMG, auto-update (ADR-0003). Now requested, without them: install and update by curl or Homebrew, see `prd-install.md` and ADR-0010.
 - CLI or MCP server for agents (launchdot has one). Now requested: see `prd-cli.md`.
 - Keeping Runs alive after quit or re-attaching to them (ADR-0006).
 - Merging two Connections of the same handset into one Device.

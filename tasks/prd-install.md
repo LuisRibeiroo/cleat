@@ -1,0 +1,45 @@
+# PRD: Install and update Cleat
+
+Status: built and tested against a local release; not published (needs the GitHub repositories, see section 6). Decision record: ADR-0010.
+
+## 1. What and why
+
+Today Cleat is built by hand with Xcode. To give the `cleat` command to agents and to keep both current, one command must install the app and the command, and one command must update them, on any Mac with macOS 26 or later.
+
+## 2. Goals
+
+1. **Install in one line**, by curl or by Homebrew, with the app in `/Applications` and `cleat` on the `PATH`.
+2. **Update in one line**: the same curl line, or `brew upgrade --cask cleat`.
+3. **Safe to run**: the download is checked against a published SHA-256; an update never ends a Run without `--force`; nothing outside the app folder and `~/.local/bin` is touched.
+4. **One release process**: `scripts/release.sh` is the only way to publish, and the version has one source.
+
+## 3. The two paths
+
+| | curl | Homebrew |
+|---|---|---|
+| Install | `curl -fsSL …/scripts/install.sh \| bash` | `brew install --cask luisribeiroo/cleat/cleat` |
+| Update | the same line | `brew upgrade --cask cleat` |
+| Pin a version | `… \| bash -s -- --version X.Y.Z` | not offered (the tap carries the latest) |
+| Uninstall | `… \| bash -s -- --uninstall` | `brew uninstall --cask cleat` |
+| The `cleat` command | linked to `~/.local/bin/cleat` | linked into the Homebrew `bin` |
+| Active Runs | refuses unless `--force` | quits the app without asking |
+
+`install.sh` stops when Homebrew owns the install and says to use `brew upgrade`. It leaves a file that is not a link at `~/.local/bin/cleat` alone, and removes only a link that points into the app it removes.
+
+## 4. Release
+
+`scripts/release.sh`: checks a clean tree and an unused tag, builds Release (universal), verifies the signature and that `cleat --version` equals `MARKETING_VERSION`, packs `Cleat.zip` and `Cleat.zip.sha256`, renders `scripts/templates/cleat.rb` into the cask, tags `vX.Y.Z`, creates the GitHub Release and commits the cask to the tap. `--no-publish` stops after packing.
+
+## 5. Tests
+
+- `scripts/test-install.sh` (after `scripts/release.sh --no-publish`) runs `install.sh` against a local server with the real release, in temporary folders: fresh install, signature, no quarantine flag, second run (already installed), explicit version (update in place, no leftover copy), a file in the way of the link, uninstall, uninstall when absent, no-link, checksum mismatch (refuses, installs nothing), unreachable server.
+- The release builds universal, passes `codesign --verify --deep --strict`, and the packed `cleat --version` matches.
+- Active-Run guard of `install.sh` (a helper that reports a running Run).
+- The cask passes `brew style`, and installs and uninstalls from a local tap (done by hand with a throwaway tap and `--appdir`): the app lands without a quarantine flag (Homebrew sets it, the cask's `postflight_steps` removes it), `cleat` is linked into the Homebrew `bin`, `install.sh` then refuses and points at `brew upgrade`.
+- Homebrew 7 asks for tap trust: `brew install --cask luisribeiro/cleat/cleat` (fully qualified) trusts that one cask, which is why the documents give that form.
+
+## 6. Open: needs the user
+
+- Create `LuisRibeiroo/cleat` (public: `curl` and `releases/latest/download` need it) and `LuisRibeiroo/homebrew-cleat` on GitHub, push, then run `scripts/release.sh`.
+- A Developer ID Application certificate would allow notarization and drop the quarantine workaround; not available now.
+- A check for a newer version inside the app or `cleat` is not built (a Run would end on update); `docs/notes/future.md`.

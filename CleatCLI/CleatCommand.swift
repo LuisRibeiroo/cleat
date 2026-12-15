@@ -15,6 +15,7 @@ struct CleatCommand: ParsableCommand {
             10 handoff: only the user can do the next step, in the Cleat window. Return the handoff \
             text to the user and wait.
             """,
+        version: AppVersion.text,
         subcommands: [
             DoctorCommand.self, ProjectsCommand.self, ConfigsCommand.self, DevicesCommand.self, RunCommand.self,
             RunsCommand.self, RestartCommand.self, StopCommand.self, ReloadCommand.self, LogsCommand.self, OpenCommand.self,
