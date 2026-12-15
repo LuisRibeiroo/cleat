@@ -87,3 +87,13 @@ _Avoid_: Binary path, env
 **Onboarding**:
 The first-run flow where the user confirms or edits suggested Tool Paths. Tool Paths stay editable at any time afterwards.
 _Avoid_: Setup wizard
+
+### Command line
+
+**Command line**:
+The `cleat` command an agent runs in a terminal. It asks the running app to do the work, so a Run it starts is a Run of the app, and ends when the app quits.
+_Avoid_: CLI tool, script
+
+**Handoff**:
+An answer of the command line that says the next step belongs to the user: where to do it, why, and the command to run afterwards. It exits with code 10, and its first line starts with `NEEDS USER:`.
+_Avoid_: Error, blocker

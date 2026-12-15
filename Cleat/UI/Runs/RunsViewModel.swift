@@ -58,7 +58,10 @@ final class RunsViewModel {
     }
 
     func startAnother(_ configuration: RunConfiguration, of project: Project) async {
-        guard configuration.needsDevice else { return begin(configuration, of: project, on: nil) }
+        guard configuration.needsDevice else {
+            begin(configuration, of: project, on: nil)
+            return
+        }
         choice = Choice(project: project, configuration: configuration)
         selectedDeviceID = memory.deviceID(for: configuration, of: project)
         await devices.refresh()
@@ -101,10 +104,27 @@ final class RunsViewModel {
         }
     }
 
-    func restart(_ run: Run) async {
+    @discardableResult
+    func restart(_ run: Run) async -> Run {
         if let device = run.device { devices.markUsed(device.id) }
-        await repository.restart(run, of: run.project)
+        let restarted = await repository.restart(run, of: run.project)
         navigation.section = .logs
+        return restarted
+    }
+
+    /// The Device last chosen for a Run Configuration.
+    func lastDevice(for configuration: RunConfiguration, of project: Project) -> Device.ID? {
+        memory.deviceID(for: configuration, of: project)
+    }
+
+    /// Starts a Run for a caller that has already chosen the Device (the command line), or restarts
+    /// the one already on that Device unless `asNew`.
+    func launch(_ configuration: RunConfiguration, of project: Project, on device: Device?, asNew: Bool) async -> Run {
+        if let device { memory.remember(device.id, for: configuration, of: project) }
+        if !asNew, let existing = activeRun(configuration, of: project, on: device?.id) {
+            return await restart(existing)
+        }
+        return begin(configuration, of: project, on: device)
     }
 
     func stop(_ run: Run) async {
@@ -125,12 +145,14 @@ final class RunsViewModel {
         repository.ignoreLeftovers()
     }
 
-    func begin(_ configuration: RunConfiguration, of project: Project, on device: Device?) {
+    @discardableResult
+    func begin(_ configuration: RunConfiguration, of project: Project, on device: Device?) -> Run {
         lastRun.remember(.init(
             projectID: project.id, configurationID: configuration.id,
             title: "\(project.name) · \(configuration.name)", deviceID: device?.id, deviceName: device?.name))
         if let device { devices.markUsed(device.id) }
-        repository.start(configuration, of: project, on: device)
+        let run = repository.start(configuration, of: project, on: device)
         navigation.section = .logs
+        return run
     }
 }

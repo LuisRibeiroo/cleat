@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static var deviceLogs: DeviceLogRepository?
     static var preferences: PreferencesViewModel?
     static var quickAccess: QuickAccessController?
+    static var agent: AgentService?
 
     private let activationPolicy = ActivationPolicyService()
     private let dockIcon = DockIconService()
@@ -18,7 +19,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         LaunchOptions.current.applyAppearance()
         dockIcon.start()
         Self.quickAccess?.start()
+        Self.agent?.start()
         activationPolicy.start()
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        Self.agent?.stop()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

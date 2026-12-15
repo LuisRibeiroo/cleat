@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     let model: ToolPathsViewModel
     let preferences: PreferencesViewModel
+    let commandLine: CommandLineViewModel
 
     var body: some View {
         ScrollView {
@@ -12,6 +13,7 @@ struct SettingsView: View {
                 QuickAccessSettingsSection(model: preferences)
                 LogSettingsSection(model: preferences)
                 CaptureSettingsSection(model: preferences)
+                CommandLineSettingsSection(model: commandLine)
                 ToolPathsSection(model: model)
                 HStack {
                     Button("Detect again") { Task { await model.detectAgain() } }

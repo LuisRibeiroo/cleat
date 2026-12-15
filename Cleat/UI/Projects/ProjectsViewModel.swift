@@ -101,6 +101,29 @@ final class ProjectsViewModel {
         await detectOptions(id, onlyMissing: false)
     }
 
+    /// The Run Configurations of a Project with the slow detections done, for a caller that cannot
+    /// watch the window fill in (the command line). The detections that already ran are kept.
+    ///
+    /// The detections (Xcode schemes, Gradle variants) can take minutes, so this waits for them only
+    /// up to `limit`. They go on in the background and are saved when done. Returns whether they
+    /// finished, so the caller can say the list may be incomplete.
+    func prepare(_ id: Project.ID, limit: Duration = .seconds(20)) async -> Bool {
+        await load(id)
+        var finished = false
+        Task { [self] in
+            await detectOptions(id, onlyMissing: true)
+            finished = true
+        }
+        let deadline = ContinuousClock.now + limit
+        while !finished, ContinuousClock.now < deadline { try? await Task.sleep(for: .milliseconds(100)) }
+        return finished
+    }
+
+    /// Why a detection of the Project's options failed, such as a Tool Path that is not set.
+    func detectionProblems(for id: Project.ID) -> [String] {
+        [schemeCommands[id]?.error?.localizedDescription, variantCommands[id]?.error?.localizedDescription].compactMap { $0 }
+    }
+
     /// Reads the editor files and the resolved Flutter SDK of a Project.
     func load(_ id: Project.ID) async {
         await refreshConfigurations(id)
@@ -144,7 +167,8 @@ final class ProjectsViewModel {
     }
 
     private func detectSchemes(_ id: Project.ID, onlyMissing: Bool) async {
-        guard let project = repository.project(id), !(onlyMissing && project.iosSchemes != nil) else { return }
+        guard let project = repository.project(id), !(onlyMissing && project.iosSchemes != nil),
+              schemeCommands[id]?.isRunning != true else { return }
         let isFlutter = project.stacks.contains(.flutter)
         guard isFlutter || project.stacks.contains(.ios) else { return }
         let root = isFlutter ? "\(project.path)/ios" : project.path
@@ -162,7 +186,7 @@ final class ProjectsViewModel {
 
     private func detectVariants(_ id: Project.ID, onlyMissing: Bool) async {
         guard let project = repository.project(id), !(onlyMissing && project.androidVariants != nil),
-              !project.androidModules.isEmpty else { return }
+              !project.androidModules.isEmpty, variantCommands[id]?.isRunning != true else { return }
         let root = project.stacks.contains(.flutter) ? "\(project.path)/android" : project.path
         let command = Command<Void, ToolError> { [detection, repository, weak self] in
             var found: [String: [String]] = [:]

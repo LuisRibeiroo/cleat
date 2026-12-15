@@ -542,7 +542,7 @@ Conventions for every story:
 - Keyboard shortcuts.
 - Scanning disk folders for Projects.
 - Distribution: Mac App Store, notarized DMG, auto-update (ADR-0003).
-- CLI or MCP server for agents (launchdot has one; not requested).
+- CLI or MCP server for agents (launchdot has one). Now requested: see `prd-cli.md`.
 - Keeping Runs alive after quit or re-attaching to them (ADR-0006).
 - Merging two Connections of the same handset into one Device.
 

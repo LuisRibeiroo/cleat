@@ -17,6 +17,8 @@ final class Run: Identifiable {
     private(set) var isReloading = false
     /// Outcome of the last reload or restart.
     private(set) var reloadMessage: String?
+    /// The last reload or restart came back with an error.
+    private(set) var reloadFailed = false
     /// The user looked at, or dismissed, its failure.
     private(set) var isSeen = false
 
@@ -60,6 +62,7 @@ final class Run: Identifiable {
         let error = await daemon.restart(fullRestart: fullRestart)
         let seconds = (ContinuousClock.now - start) / .seconds(1)
         let verb = fullRestart ? "Restarted" : "Reloaded"
+        reloadFailed = error != nil
         reloadMessage = error ?? "\(verb) in \(seconds.formatted(.number.precision(.fractionLength(1)))) s"
         isReloading = false
     }

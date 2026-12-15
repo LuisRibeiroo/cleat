@@ -28,6 +28,8 @@ final class AppEnvironment {
     let deviceTools: DeviceToolsViewModel
     let lastRun: LastRunRepository
     let menu: MenuViewModel
+    let agent: AgentService
+    let commandLine: CommandLineViewModel
 
     init(dataDirectory: URL) {
         settings = SettingsRepository(directory: dataDirectory)
@@ -75,6 +77,15 @@ final class AppEnvironment {
         menu = MenuViewModel(sources: .init(
             runs: runs, runsModel: runsModel, devices: devices, deviceActions: deviceActions,
             recordings: recordings, lastRun: lastRun, projects: projectsModel, navigation: navigation))
+
+        commandLine = CommandLineViewModel(
+            installer: .standard(), searchPath: { [shell] in await shell.environment()["PATH"] })
+        agent = AgentService(
+            router: AgentCommandRouter(sources: .init(
+                projects: projectsModel, projectRepository: projects, devices: devices, runs: runs,
+                lastRun: lastRun, settings: settings, runsModel: runsModel, logs: logs,
+                deviceActions: deviceActions, navigation: navigation)),
+            socketPath: AgentSocketServer.socketPath(in: dataDirectory))
 
         let detector = Self.detector(runner: runner, shell: shell)
         let checker = ToolCheckService(runner: runner, shellEnvironment: { [shell] in await shell.environment() })

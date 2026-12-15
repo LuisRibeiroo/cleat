@@ -12,6 +12,9 @@ enum QuickAccessVisibility: String, Codable, CaseIterable, Identifiable, Sendabl
         }
     }
 
+    /// What the setting becomes when the user switches the floating Cleat on or off from the menu.
+    static func forSwitch(on: Bool) -> Self { on ? .always : .off }
+
     func isShown(hasActiveRun: Bool) -> Bool {
         switch self {
         case .whileRunning: hasActiveRun

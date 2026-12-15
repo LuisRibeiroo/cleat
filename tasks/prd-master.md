@@ -4,6 +4,7 @@
 |---|---|---|
 | [prd-cleat-v1.md](prd-cleat-v1.md) | v1: menu bar app, Devices, Projects/Runs, Logs (US-001…US-035) | Draft, not started |
 | [prd-quick-access.md](prd-quick-access.md) | Floating Cleat handle with quick actions | Built (first version) |
+| [prd-cli.md](prd-cli.md) | `cleat` command line for agents: pick app, Device and Run, read logs, hand back UI-only steps | Draft, not started |
 
 Implementation plan: [plan-cleat-v1.md](plan-cleat-v1.md) (waves per Epic).
 

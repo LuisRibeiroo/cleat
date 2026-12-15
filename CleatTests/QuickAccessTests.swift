@@ -269,6 +269,22 @@ struct QuickAccessModelTests {
         return (model, environment, folder)
     }
 
+    @Test func theMenuSwitchSetsAlwaysOrOffAndShowsWhatIsOnScreen() {
+        let (model, _, _) = model()
+        #expect(!model.isSwitchedOn)
+        model.isSwitchedOn = true
+        #expect(model.preferences.quickAccess == .always)
+        #expect(model.isSwitchedOn)
+        model.isSwitchedOn = false
+        #expect(model.preferences.quickAccess == .off)
+        #expect(!model.isSwitchedOn)
+    }
+
+    @Test func switchingMapsToTheTwoExplicitChoices() {
+        #expect(QuickAccessVisibility.forSwitch(on: true) == .always)
+        #expect(QuickAccessVisibility.forSwitch(on: false) == .off)
+    }
+
     @Test func withNothingRunningItIsHiddenByDefaultAndShownWhenAlways() {
         let (model, _, _) = model()
         #expect(!model.isVisible)

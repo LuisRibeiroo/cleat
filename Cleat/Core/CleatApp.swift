@@ -18,6 +18,10 @@ struct CleatApp: App {
         // Tests have no screen to put a floating panel on.
         if !options.isRunningTests {
             AppDelegate.quickAccess = QuickAccessController(model: quickAccess)
+            AppDelegate.agent = app.agent
+            app.agent.windows = AgentWindowActions(
+                openWindow: { [quickAccess] in quickAccess.openWindow() },
+                openSettings: { [quickAccess] in quickAccess.openSettings() })
         }
         // The test host must not delete the real Log Files of this Mac.
         if !options.isRunningTests {
@@ -41,7 +45,7 @@ struct CleatApp: App {
 
     var body: some Scene {
         MenuBarExtra {
-            MenuContentView(model: app.menu)
+            MenuContentView(model: app.menu, quickAccess: quickAccess)
         } label: {
             Image(nsImage: .menuBarIcon(badge: app.menu.icon.badge))
                 .accessibilityLabel(app.menu.icon.title)
@@ -59,7 +63,7 @@ struct CleatApp: App {
         #if DEBUG
         // The popover's content in a window, since nothing outside the app can click the menu bar item.
         Window("Popover Preview", id: "popover-preview") {
-            MenuContentView(model: app.menu)
+            MenuContentView(model: app.menu, quickAccess: quickAccess)
         }
         .defaultLaunchBehavior(LaunchOptions.current.previewsPopover ? .presented : .suppressed)
         .windowResizability(.contentSize)
@@ -67,7 +71,7 @@ struct CleatApp: App {
 
         // Settings in a window, to open it without the menu bar item.
         Window("Settings Preview", id: "settings-preview") {
-            SettingsView(model: app.toolSettings, preferences: app.preferences)
+            SettingsView(model: app.toolSettings, preferences: app.preferences, commandLine: app.commandLine)
                 .tint(Palette.accent)
         }
         .defaultLaunchBehavior(LaunchOptions.current.previewsSettings ? .presented : .suppressed)
@@ -76,7 +80,7 @@ struct CleatApp: App {
         #endif
 
         Settings {
-            SettingsView(model: app.toolSettings, preferences: app.preferences)
+            SettingsView(model: app.toolSettings, preferences: app.preferences, commandLine: app.commandLine)
                 .tint(Palette.accent)
         }
     }

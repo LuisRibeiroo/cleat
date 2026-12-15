@@ -4,6 +4,7 @@ import SwiftUI
 /// Devices over the sand, then Settings and Quit.
 struct MenuContentView: View {
     let model: MenuViewModel
+    let quickAccess: QuickAccessViewModel
     @Environment(\.openWindow) private var openWindow
     @State private var bodyHeight: CGFloat = 0
 
@@ -21,7 +22,7 @@ struct MenuContentView: View {
             }
             .frame(height: min(bodyHeight, LayoutSize.popoverMaxBodyHeight))
             Divider()
-            MenuFooterView()
+            MenuFooterView(quickAccess: quickAccess)
         }
         .frame(width: LayoutSize.popoverWidth)
         .nauticalSurface()

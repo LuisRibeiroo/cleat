@@ -1,10 +1,21 @@
 import SwiftUI
 
 struct MenuFooterView: View {
+    @Bindable var quickAccess: QuickAccessViewModel
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         VStack(spacing: 0) {
+            HStack {
+                Label("Floating Cleat", systemImage: "dock.rectangle")
+                Spacer()
+                Toggle("Floating Cleat", isOn: $quickAccess.isSwitchedOn)
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.small)
+            }
+            .padding(.horizontal, Spacing.small + 2)
+            .padding(.vertical, Spacing.small - 1)
             row("Settings…", systemImage: "slider.horizontal.3") {
                 openSettings()
                 NSApp.activate()
