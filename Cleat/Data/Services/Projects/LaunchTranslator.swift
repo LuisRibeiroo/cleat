@@ -6,6 +6,8 @@ struct LaunchTranslator {
     var tasks: TaskTranslator
     /// Reads an `envFile`.
     var readFile: (String) -> String? = { try? String(contentsOfFile: $0, encoding: .utf8) }
+    /// Looks for a `pubspec.yaml`.
+    var fileExists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }
 
     func configurations(file: [String: Any]?) -> [RunConfiguration] {
         let entries = (file?["configurations"] as? [[String: Any]] ?? []).map(\.applyingMacOverrides)
@@ -46,6 +48,8 @@ struct LaunchTranslator {
     private func flutter(_ entry: [String: Any]) throws(Untranslatable) -> FlutterLaunch {
         var launch = FlutterLaunch(workingDirectory: try resolver.folder(entry["cwd"] as? String))
         launch.target = try optional(entry["program"])
+        // Without a `cwd`, the Dart extension runs in the package that holds the program.
+        if (entry["cwd"] as? String)?.isEmpty ?? true { moveToPackage(&launch) }
         launch.arguments = try resolver.resolve(entry.stringList("args"))
         launch.toolArguments = try resolver.resolve(entry.stringList("toolArgs"))
         launch.deviceID = try optional(entry["deviceId"])
@@ -57,6 +61,26 @@ struct LaunchTranslator {
             launch.mode = known
         }
         return launch
+    }
+
+    /// Runs from the folder of the nearest `pubspec.yaml` above the target, inside the workspace,
+    /// with the target relative to it. A Project whose app lives in a subfolder (`slide/`) has no
+    /// `pubspec.yaml` at its root.
+    private func moveToPackage(_ launch: inout FlutterLaunch) {
+        guard let target = launch.target, !target.isEmpty else { return }
+        let root = launch.workingDirectory.trimmingSuffix("/")
+        let path = target.hasPrefix("/") ? target : "\(root)/\(target)"
+        var folder = (path as NSString).deletingLastPathComponent
+        while folder.hasPrefix(root), folder.count >= root.count {
+            if fileExists("\(folder)/pubspec.yaml") {
+                guard folder != root else { return }
+                launch.workingDirectory = folder
+                launch.target = String(path.dropFirst(folder.count + 1))
+                return
+            }
+            if folder == root { return }
+            folder = (folder as NSString).deletingLastPathComponent
+        }
     }
 
     private func node(_ entry: [String: Any], name: String) throws(Untranslatable) -> CommandStep {
