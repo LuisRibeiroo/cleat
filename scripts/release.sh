@@ -78,12 +78,12 @@ echo "Packed: $ZIP ($SHA)"
 echo "Cask:   $OUT/cleat.rb"
 (( PUBLISH )) || { echo "Not published (--no-publish)."; exit 0; }
 
-echo "Publishing $TAG to $REPO…"
+echo "Publishing $TAG to ${REPO}…"
 git tag "$TAG"
 git push origin "$TAG"
 gh release create "$TAG" "$ZIP" "$OUT/Cleat.zip.sha256" --repo "$REPO" --title "Cleat $VERSION" --generate-notes
 
-echo "Updating the tap $TAP_REPO…"
+echo "Updating the tap ${TAP_REPO}…"
 TAP="$OUT/tap"
 gh repo clone "$TAP_REPO" "$TAP" -- --quiet
 mkdir -p "$TAP/Casks"
