@@ -5,12 +5,12 @@ struct WirelessView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        Form {
+        PaneScrollView {
             discovered
             pairing
-            Section("Connect by address") {
+            PaneSectionView(title: "Connect by address") {
                 HStack {
-                    TextField("ip:port", text: $model.manualAddress)
+                    TextField("ip:port", text: $model.manualAddress).textFieldStyle(.roundedBorder)
                     Button("Connect") { Task { await model.connect(model.manualAddress) } }
                         .disabled(!model.canConnect)
                 }
@@ -23,7 +23,6 @@ struct WirelessView: View {
             Text("iPhones appear in Devices on their own once paired in Xcode or Finder. Cleat does not pair them.")
                 .font(.caption).foregroundStyle(.secondary)
         }
-        .formStyle(.grouped)
         .navigationTitle("Connect over Wi-Fi")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
@@ -32,7 +31,7 @@ struct WirelessView: View {
     }
 
     private var discovered: some View {
-        Section("Phones with Wireless debugging") {
+        PaneSectionView(title: "Phones with Wireless debugging") {
             if let error = model.discoveryError {
                 Text(error).foregroundStyle(.secondary).textSelection(.enabled)
             } else if model.services.isEmpty {
@@ -40,31 +39,38 @@ struct WirelessView: View {
                     .foregroundStyle(.secondary)
             }
             ForEach(model.services) { service in
-                LabeledContent {
+                HStack {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(service.name)
+                        Text("\(service.isPairing ? "Pairing" : "Connect") · \(service.address)")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
                     if service.isPairing {
                         Button("Use to Pair") { model.pairingAddress = service.address }
                     } else {
                         Button("Connect") { Task { await model.connect(service.address) } }
                             .disabled(model.isBusy)
                     }
-                } label: {
-                    Text(service.name)
-                    Text("\(service.isPairing ? "Pairing" : "Connect") · \(service.address)")
                 }
             }
         }
     }
 
     private var pairing: some View {
-        Section {
-            TextField("Pairing ip:port", text: $model.pairingAddress)
-            TextField("6-digit code", text: $model.pairingCode)
-            Button("Pair") { Task { await model.pair() } }
-                .disabled(!model.canPair)
-        } header: {
-            Text("Pair a new phone")
-        } footer: {
+        VStack(alignment: .leading, spacing: Spacing.small) {
+            PaneSectionView(title: "Pair a new phone") {
+                PaneRowView(title: "Pairing ip:port") {
+                    TextField("Pairing ip:port", text: $model.pairingAddress).textFieldStyle(.roundedBorder).paneControl()
+                }
+                PaneRowView(title: "6-digit code") {
+                    TextField("6-digit code", text: $model.pairingCode).textFieldStyle(.roundedBorder).paneControl()
+                }
+                Button("Pair") { Task { await model.pair() } }
+                    .disabled(!model.canPair)
+            }
             Text("On the phone, “Pair device with pairing code” shows the pairing port. It differs from the connect port on the Wireless debugging screen.")
+                .font(.caption).foregroundStyle(.secondary)
         }
     }
 }

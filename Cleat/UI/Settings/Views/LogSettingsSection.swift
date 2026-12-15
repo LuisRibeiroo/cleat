@@ -4,8 +4,8 @@ struct LogSettingsSection: View {
     @Bindable var model: PreferencesViewModel
 
     var body: some View {
-        Section("Logs") {
-            LabeledContent("Memory cap per Log Stream") {
+        PaneSectionView(title: "Logs") {
+            PaneRowView(title: "Memory cap per Log Stream") {
                 HStack {
                     TextField("Megabytes", value: $model.bufferMegabytes, format: .number)
                         .labelsHidden()
@@ -14,7 +14,7 @@ struct LogSettingsSection: View {
                     Text("MB")
                 }
             }
-            LabeledContent("Log Files folder") {
+            PaneRowView(title: "Log Files folder") {
                 HStack {
                     Text(model.logFolder).font(.caption).monospaced().textSelection(.enabled)
                     Button("Choose…") {
@@ -24,7 +24,7 @@ struct LogSettingsSection: View {
                     }
                 }
             }
-            LabeledContent("Delete Log Files after") {
+            PaneRowView(title: "Delete Log Files after") {
                 HStack {
                     TextField("Days", value: $model.logRetentionDays, format: .number)
                         .labelsHidden()

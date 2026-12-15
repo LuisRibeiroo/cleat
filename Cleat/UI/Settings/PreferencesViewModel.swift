@@ -1,3 +1,4 @@
+import AppKit
 import Observation
 
 /// The settings that are not Tool Paths.
@@ -20,6 +21,19 @@ final class PreferencesViewModel {
             save { $0.logBufferMegabytes = min(max(newValue, range.lowerBound), range.upperBound) }
             logs.applyCapacity()
         }
+    }
+
+    var appearance: AppearancePreference {
+        get { settings.settings.appearance }
+        set {
+            save { $0.appearance = newValue }
+            applyAppearance()
+        }
+    }
+
+    /// Sets the look of every window and of the menu bar popover.
+    func applyAppearance() {
+        NSApp.appearance = appearance.appearance
     }
 
     var captureFolder: String {

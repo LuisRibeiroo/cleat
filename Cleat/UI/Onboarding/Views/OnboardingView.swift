@@ -5,15 +5,16 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Form {
-                Section {
-                    Text("Check where your developer tools are. Cleat only uses the paths you save, and you can change them in Settings.")
-                        .foregroundStyle(.secondary)
+            ScrollView {
+                VStack(alignment: .leading, spacing: Spacing.large) {
+                    PaneHeaderView(
+                        title: "Welcome to Cleat",
+                        subtitle: "Check where your developer tools are. Cleat only uses the paths you save, and you can change them in Settings.")
+                    ToolPathsSection(model: model)
                 }
-                ToolPathsSection(model: model)
+                .padding(Spacing.large + Spacing.small)
             }
-            .formStyle(.grouped)
-            Divider()
+            Divider().overlay(Palette.line)
             HStack {
                 if model.isDetecting {
                     ProgressView().controlSize(.small)
@@ -26,6 +27,7 @@ struct OnboardingView: View {
             }
             .padding(Spacing.medium)
         }
+        .nauticalSurface()
         .task { await model.load() }
         .navigationTitle("Welcome to Cleat")
     }

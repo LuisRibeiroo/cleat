@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct DevicesView: View {
-    let model: DevicesViewModel
+    @Bindable var model: DevicesViewModel
     @Bindable var actions: DeviceActionsViewModel
     let newSimulator: CreateSimulatorViewModel
     let newEmulator: CreateEmulatorViewModel
@@ -17,6 +17,8 @@ struct DevicesView: View {
 
     var body: some View {
         content
+            .nauticalSurface()
+            .searchable(text: $model.searchText, placement: .toolbar, prompt: "Search Devices")
             .toolbar { toolbar }
             .task {
                 sheet = LaunchOptions.current.sheet.flatMap(Sheet.init)
@@ -47,6 +49,15 @@ struct DevicesView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        ToolbarItem {
+            Picker("Platform", selection: $model.filter) {
+                ForEach(DevicesViewModel.Filter.allCases) { filter in
+                    Text("\(filter.title) \(model.count(filter))").tag(filter)
+                }
+            }
+            .pickerStyle(.segmented)
+            .help("Show Devices of one platform")
+        }
         ToolbarItemGroup {
             if model.isRefreshing {
                 ProgressView().controlSize(.small)
@@ -85,12 +96,8 @@ struct DevicesView: View {
 
     private var list: some View {
         List(selection: $selection) {
-            ForEach(model.groups) { group in
-                Section(group.title) {
-                    ForEach(group.devices) { device in
-                        row(device)
-                    }
-                }
+            ForEach(model.rows) { device in
+                row(device)
             }
             if !model.failures.isEmpty {
                 Section("Not listed") {
@@ -100,6 +107,12 @@ struct DevicesView: View {
                             .textSelection(.enabled)
                     }
                 }
+            }
+        }
+        .nauticalList()
+        .overlay {
+            if model.rows.isEmpty && !model.isEmpty {
+                ContentUnavailableView.search(text: model.searchText)
             }
         }
     }

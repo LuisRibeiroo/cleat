@@ -5,11 +5,18 @@ struct DeepLinkView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        Form {
-            TextField("URL", text: $model.url, prompt: Text("myapp://path"))
-            Picker("Device", selection: $model.selectedID) {
-                ForEach(model.devices) { device in
-                    Text(device.name).tag(Device.ID?.some(device.id))
+        PaneScrollView {
+            PaneSectionView(title: "Link") {
+                PaneRowView(title: "URL") {
+                    TextField("URL", text: $model.url, prompt: Text("myapp://path")).textFieldStyle(.roundedBorder).paneControl()
+                }
+                PaneRowView(title: "Device") {
+                    Picker("Device", selection: $model.selectedID) {
+                        ForEach(model.devices) { device in
+                            Text(device.name).tag(Device.ID?.some(device.id))
+                        }
+                    }
+                    .paneControl()
                 }
             }
             if let error = model.open?.error {
@@ -18,14 +25,13 @@ struct DeepLinkView: View {
                 Label("Opened.", systemImage: "checkmark.circle.fill").foregroundStyle(StateStyle.active)
             }
             if !model.history.isEmpty {
-                Section("Recent") {
+                PaneSectionView(title: "Recent") {
                     ForEach(model.history, id: \.self) { url in
                         Button(url) { model.url = url }.buttonStyle(.link)
                     }
                 }
             }
         }
-        .formStyle(.grouped)
         .navigationTitle(model.project.map { "Deep Link · \($0.name)" } ?? "Deep Link")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }

@@ -63,3 +63,13 @@ extension Device.State {
         }
     }
 }
+
+extension DevicesViewModel.Filter {
+    var title: String {
+        switch self {
+        case .all: "All"
+        case .ios: Device.Platform.ios.title
+        case .android: Device.Platform.android.title
+        }
+    }
+}

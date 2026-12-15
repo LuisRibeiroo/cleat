@@ -12,10 +12,10 @@ struct CleatApp: App {
         AppDelegate.runs = app.runs
         AppDelegate.recordings = app.recordings
         AppDelegate.deviceLogs = app.deviceLogs
+        AppDelegate.preferences = app.preferences
         // The test host must not delete the real Log Files of this Mac.
         if !options.isRunningTests {
             app.startLogRetention()
-            app.menu.start()
         }
         #if DEBUG
         if options.floodsLogs { app.startLogFlood() }
@@ -33,6 +33,7 @@ struct CleatApp: App {
             Image(nsImage: .menuBarIcon(badge: app.menu.icon.badge))
                 .accessibilityLabel(app.menu.icon.title)
         }
+        .menuBarExtraStyle(.window)
 
         Window("Cleat", id: SceneID.main) {
             MainWindowView(app: app)
@@ -41,8 +42,28 @@ struct CleatApp: App {
         .defaultLaunchBehavior(opensWindow ? .presented : .suppressed)
         .restorationBehavior(.disabled)
 
+        #if DEBUG
+        // The popover's content in a window, since nothing outside the app can click the menu bar item.
+        Window("Popover Preview", id: "popover-preview") {
+            MenuContentView(model: app.menu)
+        }
+        .defaultLaunchBehavior(LaunchOptions.current.previewsPopover ? .presented : .suppressed)
+        .windowResizability(.contentSize)
+        .restorationBehavior(.disabled)
+
+        // Settings in a window, to open it without the menu bar item.
+        Window("Settings Preview", id: "settings-preview") {
+            SettingsView(model: app.toolSettings, preferences: app.preferences)
+                .tint(Palette.accent)
+        }
+        .defaultLaunchBehavior(LaunchOptions.current.previewsSettings ? .presented : .suppressed)
+        .windowResizability(.contentSize)
+        .restorationBehavior(.disabled)
+        #endif
+
         Settings {
             SettingsView(model: app.toolSettings, preferences: app.preferences)
+                .tint(Palette.accent)
         }
     }
 }

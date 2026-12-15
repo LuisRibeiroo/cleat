@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 /// One log line. Errors and warnings are marked by a symbol and weight, not color alone.
 final class LogLineCell: NSTableCellView {
@@ -7,12 +8,14 @@ final class LogLineCell: NSTableCellView {
 
     private let marker = NSImageView()
     private let label = NSTextField(labelWithString: "")
+    private var level: LogLevel?
 
     init(identifier: NSUserInterfaceItemIdentifier) {
         super.init(frame: .zero)
         self.identifier = identifier
         label.lineBreakMode = .byTruncatingTail
         label.maximumNumberOfLines = 1
+        wantsLayer = true
         addSubview(marker)
         addSubview(label)
     }
@@ -32,15 +35,34 @@ final class LogLineCell: NSTableCellView {
     func show(_ line: LogLine) {
         let size = NSFont.smallSystemFontSize
         let isError = line.level == .error
+        level = line.level
+        applyBackground()
         label.stringValue = line.text
         label.toolTip = line.text
         label.font = .monospacedSystemFont(ofSize: size, weight: isError ? .bold : .regular)
         switch line.level {
-        case .error: setMarker("xmark.octagon.fill", "Error", .systemRed)
-        case .warning: setMarker("exclamationmark.triangle.fill", "Warning", .systemOrange)
+        case .error: setMarker("xmark.octagon.fill", "Error", NSColor(StateStyle.failed))
+        case .warning: setMarker("exclamationmark.triangle.fill", "Warning", NSColor(StateStyle.pending))
         default: marker.image = nil
         }
         label.textColor = line.level == .debug ? .secondaryLabelColor : .labelColor
+    }
+
+    override func viewDidChangeEffectiveAppearance() {
+        super.viewDidChangeEffectiveAppearance()
+        applyBackground()
+    }
+
+    /// A faint wash on errors and warnings, so they stand out while scanning.
+    private func applyBackground() {
+        let tint: Color? = switch level {
+        case .error: StateStyle.failed
+        case .warning: StateStyle.pending
+        default: nil
+        }
+        effectiveAppearance.performAsCurrentDrawingAppearance {
+            layer?.backgroundColor = tint.map { NSColor($0).withAlphaComponent(0.1).cgColor }
+        }
     }
 
     private func setMarker(_ symbol: String, _ description: String, _ color: NSColor) {

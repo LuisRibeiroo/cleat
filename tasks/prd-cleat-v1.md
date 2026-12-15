@@ -551,18 +551,18 @@ Conventions for every story:
 
 **Style and visual direction**
 
-- Native macOS utility: standard SwiftUI controls, `NavigationSplitView` sidebar, system materials and window chrome. Quiet and dense, like Activity Monitor or Console, not a branded dashboard.
+- Nautical (ADR-0008): standard SwiftUI controls and `NavigationSplitView`, with a solid petrol sidebar, sand content and paper cards. The same style in the window and in the menu bar popover (a `MenuBarExtra` in window style). Quiet and dense, with one accent.
 - Information-dense rows (density 8/10): compact list rows, secondary text for metadata.
 - Motion minimal (2/10): only state changes (row progress, reload result). No decorative animation. Respect Reduce Motion: replace transitions with crossfade or none.
 - Anti-patterns to avoid: custom-drawn controls replacing native ones; oversized "hero" typography; color as the only state indicator; emoji as icons; light-only or dark-only design.
 
 **Color palette**
 
-- Follow system appearance (Light and Dark); use semantic system colors (`primary`, `secondary`, label/background colors) for all text and surfaces.
-- One accent for "running / success": green, around `#22C55E` in the skill's palette; in code use the system green (`Color.green`) so it adapts per appearance.
-- Destructive / failed: system red (skill palette `#EF4444`).
-- Starting / in progress: system orange or the app accent.
-- No hard-coded hex in views; define semantic color tokens once (e.g. `runState.running`, `runState.failed`).
+- Follow system appearance (Light and Dark). Surfaces and accents are the Nautical tokens of `Core/Design/Palette.swift` (sand, paper, petrol, accent), each with a light and a dark value; text uses system semantic styles.
+- One accent for "running / success": the `good` token, a rope green (`#2E9F4F` light, `#3DD68C` dark). The app accent is petrol (`#145A6B`, `#2FB6C9` dark).
+- Destructive / failed: the `bad` token.
+- Starting / in progress: the `warn` token.
+- No hard-coded hex in views; colors are tokens defined once in `Core/Design/` (`StateStyle` for Run and Device states). Platform identity: `ios` blue and `android` green, at the same visual weight.
 
 **Typography**
 

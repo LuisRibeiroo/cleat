@@ -6,16 +6,17 @@ struct InstallView: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        Form {
-            LabeledContent("File", value: model.artifact.name)
-            devices
+        PaneScrollView {
+            PaneSectionView(title: "App") {
+                PaneRowView(title: "File") { Text(model.artifact.name).foregroundStyle(.secondary).lineLimit(1) }
+                devices
+            }
             if let reason = model.unavailableReason {
                 Label(reason, systemImage: "exclamationmark.triangle")
                 Button("Open Settings…") { openSettings() }
             }
             status
         }
-        .formStyle(.grouped)
         .navigationTitle("Install App")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
@@ -30,13 +31,16 @@ struct InstallView: View {
     @ViewBuilder
     private var devices: some View {
         if !model.devices.isEmpty {
-            Picker("Device", selection: $model.selectedID) {
-                ForEach(model.devices) { device in
-                    Text(device.name).tag(Device.ID?.some(device.id))
+            PaneRowView(title: "Device") {
+                Picker("Device", selection: $model.selectedID) {
+                    ForEach(model.devices) { device in
+                        Text(device.name).tag(Device.ID?.some(device.id))
+                    }
                 }
+                .paneControl()
             }
         } else if model.isLoadingDevices {
-            LabeledContent("Device", value: "Looking for Devices")
+            PaneRowView(title: "Device") { Text("Looking for Devices") }
                 .redacted(reason: .placeholder)
         } else {
             Text("No compatible Device is ready.").foregroundStyle(.secondary)

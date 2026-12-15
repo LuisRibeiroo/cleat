@@ -9,7 +9,11 @@ struct ToolPathRowView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.tiny) {
-            Text(kind.title)
+            HStack(spacing: Spacing.small) {
+                Circle().fill(dotColor).frame(width: LayoutSize.statusDot, height: LayoutSize.statusDot)
+                    .accessibilityHidden(true)
+                Text(kind.title).fontWeight(.semibold)
+            }
             HStack {
                 TextField(kind.title, text: $draft, prompt: Text("Not set"))
                     .labelsHidden()
@@ -28,6 +32,16 @@ struct ToolPathRowView: View {
         .onAppear { draft = model.value(kind) }
         .onChange(of: model.value(kind)) { _, value in draft = value }
         .onChange(of: isEditing) { _, editing in if !editing { commit() } }
+    }
+
+    /// Green when the tool works, red when it does not, amber while it is missing.
+    private var dotColor: Color {
+        if model.value(kind).isEmpty { return StateStyle.pending }
+        switch model.checks[kind] ?? .unchecked {
+        case .ok: return StateStyle.active
+        case .failed: return StateStyle.failed
+        case .unchecked, .checking: return StateStyle.inactive
+        }
     }
 
     private func commit() {

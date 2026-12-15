@@ -6,11 +6,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     static var runs: RunRepository?
     static var recordings: RecordingRepository?
     static var deviceLogs: DeviceLogRepository?
+    static var preferences: PreferencesViewModel?
 
     private let activationPolicy = ActivationPolicyService()
+    private let dockIcon = DockIconService()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        Self.preferences?.applyAppearance()
+        // A debug launch argument wins over the saved look.
         LaunchOptions.current.applyAppearance()
+        dockIcon.start()
         activationPolicy.start()
     }
 

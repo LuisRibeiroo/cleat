@@ -8,8 +8,10 @@ final class ProjectRepository {
     private(set) var projects: [Project]
     private(set) var saveError: StoreError?
     private let store: JSONStore<[Project]>
+    let directory: URL
 
     init(directory: URL) {
+        self.directory = directory
         store = JSONStore(directory: directory, name: "projects")
         do {
             projects = try store.load() ?? []

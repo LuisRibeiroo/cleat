@@ -15,6 +15,8 @@ struct AppSettings: Codable, Equatable, Sendable {
     var logFolder = defaultLogFolder
     var logRetentionDays = defaultLogRetentionDays
 
+    var appearance = AppearancePreference.system
+
     static let defaultLogRetentionDays = 7
     static let logRetentionRange = 1...365
     static var defaultLogFolder: String {
@@ -39,6 +41,7 @@ struct AppSettings: Codable, Equatable, Sendable {
         logFolder = try values.decodeIfPresent(String.self, forKey: .logFolder) ?? Self.defaultLogFolder
         logRetentionDays = try values.decodeIfPresent(Int.self, forKey: .logRetentionDays)
             ?? Self.defaultLogRetentionDays
+        appearance = try values.decodeIfPresent(AppearancePreference.self, forKey: .appearance) ?? .system
     }
 
     func path(_ kind: ToolKind) -> String? {

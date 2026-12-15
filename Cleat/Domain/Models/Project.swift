@@ -26,6 +26,8 @@ struct Project: Identifiable, Codable, Hashable, Sendable {
     /// Android variants by module, e.g. `devDebug`.
     var androidVariants: DetectedOptions<[String: [String]]>?
     var iosSchemes: DetectedOptions<IOSSchemes>?
+    /// File name of the app icon the user chose, kept by Cleat. It wins over the detected one.
+    var customIcon: String?
 
     var name: String { (path as NSString).lastPathComponent }
 }

@@ -5,15 +5,23 @@ struct NewSimulatorView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        Form {
-            TextField("Name", text: $model.name)
-            Picker("Runtime", selection: $model.runtimeID) {
-                ForEach(model.runtimes) { runtime in
-                    Text("\(runtime.name) (\(runtime.supportedDeviceTypes.count) device types)").tag(runtime.id)
+        PaneScrollView {
+            PaneSectionView(title: "Simulator") {
+                PaneRowView(title: "Name") { TextField("Name", text: $model.name).textFieldStyle(.roundedBorder).paneControl() }
+                PaneRowView(title: "Runtime") {
+                    Picker("Runtime", selection: $model.runtimeID) {
+                        ForEach(model.runtimes) { runtime in
+                            Text("\(runtime.name) (\(runtime.supportedDeviceTypes.count) device types)").tag(runtime.id)
+                        }
+                    }
+                    .paneControl()
                 }
-            }
-            Picker("Device type", selection: $model.deviceTypeID) {
-                ForEach(model.deviceTypes) { Text($0.name).tag($0.id) }
+                PaneRowView(title: "Device type") {
+                    Picker("Device type", selection: $model.deviceTypeID) {
+                        ForEach(model.deviceTypes) { Text($0.name).tag($0.id) }
+                    }
+                    .paneControl()
+                }
             }
             if let error = model.createError ?? model.loadError {
                 Label(error, systemImage: "exclamationmark.triangle.fill")
@@ -21,7 +29,6 @@ struct NewSimulatorView: View {
                     .textSelection(.enabled)
             }
         }
-        .formStyle(.grouped)
         .navigationTitle("New Simulator")
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {

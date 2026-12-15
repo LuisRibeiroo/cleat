@@ -21,6 +21,18 @@ final class LogsViewModel {
         var id: String { title }
     }
 
+    /// One entry of the list of sources, which holds Log Streams and Log Files together.
+    enum Source: Hashable {
+        case stream(LogStream.ID)
+        case file(URL)
+    }
+
+    struct StreamGroup: Identifiable {
+        var title: String
+        var streams: [LogStream]
+        var id: String { title }
+    }
+
     var tab = Tab.streams
     private(set) var files: [LogFile] = []
     /// The open Log File, read into a stream that is not in the repository.
@@ -52,6 +64,30 @@ final class LogsViewModel {
 
     func close(_ stream: LogStream) async {
         await repository.close(stream.id)
+    }
+
+    /// Open Log Streams by Device, in the order each Device first appeared. A Run that needs no
+    /// Device is under "No Device".
+    var streamGroups: [StreamGroup] {
+        var titles: [String] = []
+        for stream in streams where !titles.contains(stream.detail) { titles.append(stream.detail) }
+        return titles.map { title in StreamGroup(title: title, streams: streams.filter { $0.detail == title }) }
+    }
+
+    /// The selected Log Stream or Log File, whichever the viewer shows.
+    var source: Source? {
+        get { tab == .files ? selectedFile.map { .file($0.url) } : selectedID.map { .stream($0) } }
+        set {
+            switch newValue {
+            case let .stream(id):
+                tab = .streams
+                selectedID = id
+            case let .file(url):
+                tab = .files
+                open(files.first { $0.url == url })
+            case nil: break
+            }
+        }
     }
 
     /// By Project and by Device; the group with the newest file first.

@@ -20,27 +20,41 @@ struct ProjectDetailView: View {
                 Section { nothingFound }
             }
         }
+        .nauticalList()
         .task(id: project.id) { await model.load(project.id) }
     }
 
     private var editorFiles: [String] { EditorConfig(root: project.path).presentFiles }
 
     private var header: some View {
-        HStack(alignment: .top) {
-            VStack(alignment: .leading, spacing: Spacing.tiny) {
-                Text(project.name).font(.headline)
-                Text(project.path).font(.caption).monospaced().foregroundStyle(.secondary).textSelection(.enabled)
-                    .lineLimit(1).truncationMode(.middle).help(project.path)
-                if !editorFiles.isEmpty {
-                    Text("Editor files: \(editorFiles.joined(separator: ", "))")
-                        .font(.caption).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: Spacing.medium) {
+            HStack(alignment: .top, spacing: Spacing.medium) {
+                ProjectIconButtonView(project: project, model: model)
+                VStack(alignment: .leading, spacing: Spacing.tiny) {
+                    Text(project.name).font(.title2.weight(.bold)).lineLimit(1)
+                    HStack(spacing: Spacing.tiny) {
+                        ForEach(project.stacks, id: \.self) { StackChipView(title: $0.title) }
+                    }
+                    Text(project.path).font(.caption).monospaced().foregroundStyle(.secondary).textSelection(.enabled)
+                        .lineLimit(1).truncationMode(.middle).help(project.path)
+                    if !editorFiles.isEmpty {
+                        Text("Editor files: \(editorFiles.joined(separator: ", "))")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                 }
             }
-            Spacer()
-            Button("Deep Link…") { tools.sheet = .deepLink(nil, project) }
-            Button("Re-detect") { Task { await model.redetect(project.id) } }
-            Button("Remove", role: .destructive) { model.remove(project.id) }
-                .help("Remove from Cleat. Nothing on disk changes.")
+            if let error = model.iconError {
+                Label(error, systemImage: "exclamationmark.triangle.fill")
+                    .font(.caption).foregroundStyle(StateStyle.failed).textSelection(.enabled)
+            }
+            HStack {
+                Button("Deep Link…") { tools.sheet = .deepLink(nil, project) }
+                Button("Re-detect") { Task { await model.redetect(project.id) } }
+                Spacer()
+                Button("Remove", role: .destructive) { model.remove(project.id) }
+                    .help("Remove from Cleat. Nothing on disk changes.")
+            }
+            .controlSize(.small)
         }
     }
 

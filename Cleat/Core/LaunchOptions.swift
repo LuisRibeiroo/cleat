@@ -1,13 +1,15 @@
 import AppKit
 
 /// Debug-only launch arguments used to verify the UI without touching real settings:
-/// `--open-window`, `--appearance=light|dark`, `--data-dir=<folder>`, `--sheet=<name>`,
+/// `--open-window`, `--preview-popover`, `--preview-settings`, `--appearance=light|dark`, `--data-dir=<folder>`, `--sheet=<name>`,
 /// `--section=<name>`, `--log-flood`,
 /// `--add-project=<folder>`, `--tool=<action>` (see `DebugTool`).
 /// Values are joined with `=` because AppKit treats a bare argument as a file to open,
 /// which stops the first window from being presented.
 struct LaunchOptions: Equatable {
     var opensWindow = false
+    var previewsPopover = false
+    var previewsSettings = false
     var appearance: String?
     var dataDirectoryOverride: String?
     var sheet: String?
@@ -21,6 +23,8 @@ struct LaunchOptions: Equatable {
         isRunningTests = environment["XCTestConfigurationFilePath"] != nil
         #if DEBUG
         opensWindow = arguments.contains("--open-window")
+        previewsPopover = arguments.contains("--preview-popover")
+        previewsSettings = arguments.contains("--preview-settings")
         appearance = Self.value(of: "--appearance=", in: arguments)
         dataDirectoryOverride = Self.value(of: "--data-dir=", in: arguments)
         sheet = Self.value(of: "--sheet=", in: arguments)

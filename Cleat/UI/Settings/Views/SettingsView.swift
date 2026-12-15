@@ -5,19 +5,22 @@ struct SettingsView: View {
     let preferences: PreferencesViewModel
 
     var body: some View {
-        Form {
-            LogSettingsSection(model: preferences)
-            CaptureSettingsSection(model: preferences)
-            ToolPathsSection(model: model)
-            Section {
+        ScrollView {
+            VStack(alignment: .leading, spacing: Spacing.large) {
+                PaneHeaderView(title: "Settings")
+                AppearanceSettingsSection(model: preferences)
+                LogSettingsSection(model: preferences)
+                CaptureSettingsSection(model: preferences)
+                ToolPathsSection(model: model)
                 HStack {
                     Button("Detect again") { Task { await model.detectAgain() } }
                         .disabled(model.isDetecting)
                     if model.isDetecting { ProgressView().controlSize(.small) }
                 }
             }
+            .padding(Spacing.large)
         }
-        .formStyle(.grouped)
+        .nauticalSurface()
         .frame(width: LayoutSize.settingsWidth, height: LayoutSize.settingsHeight)
         .task { await model.load() }
     }

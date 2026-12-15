@@ -12,17 +12,15 @@ struct MainWindowView: View {
             }
         }
         .frame(minWidth: LayoutSize.windowMinWidth, minHeight: LayoutSize.windowMinHeight)
+        .tint(Palette.accent)
+        .containerBackground(Palette.sand, for: .window)
     }
 
     private var content: some View {
         @Bindable var navigation = app.navigation
         @Bindable var tools = app.deviceTools
         return NavigationSplitView {
-            List(SidebarSection.allCases, selection: $navigation.section) { section in
-                Label(section.title, systemImage: section.symbol)
-                    .tag(section)
-            }
-            .navigationSplitViewColumnWidth(LayoutSize.sidebarWidth)
+            SidebarView(navigation: navigation)
         } detail: {
             VStack(spacing: 0) {
                 ToolMissingBanner(alerts: app.alerts)

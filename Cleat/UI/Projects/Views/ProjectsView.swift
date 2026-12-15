@@ -44,16 +44,17 @@ struct ProjectsView: View {
 
     private var list: some View {
         List(model.projects, selection: $model.selectedID) { project in
-            VStack(alignment: .leading, spacing: 0) {
-                Text(project.name)
-                Text(project.stacks.map(\.title).joined(separator: ", "))
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            .tag(project.id)
-            .contextMenu {
-                Button("Remove from Cleat") { model.remove(project.id) }
-            }
+            ProjectRowView(project: project, model: model, isRunning: isRunning(project))
+                .tag(project.id)
+                .contextMenu {
+                    Button("Remove from Cleat") { model.remove(project.id) }
+                }
         }
+        .nauticalList()
+    }
+
+    private func isRunning(_ project: Project) -> Bool {
+        runs.runs.contains { $0.project.id == project.id && $0.state.isActive }
     }
 
     @ViewBuilder

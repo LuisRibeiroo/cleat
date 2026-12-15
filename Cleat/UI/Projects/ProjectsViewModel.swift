@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 
@@ -10,14 +11,23 @@ final class ProjectsViewModel {
     private var schemeCommands: [Project.ID: Command<Void, ToolError>] = [:]
     private var variantCommands: [Project.ID: Command<Void, ToolError>] = [:]
     private var loaded: [Project.ID: [RunConfiguration]] = [:]
+    /// App icons found on disk. A Project without one has no entry.
+    private(set) var icons: [Project.ID: NSImage] = [:]
+    private var iconsChecked: Set<Project.ID> = []
 
     private let repository: ProjectRepository
     private let flutter: FlutterSDKService
     private let detection: OptionDetectionService
     private let environment: @Sendable () async -> [String: String]
+    private let iconService: ProjectIconService
+    private let customIcons: CustomProjectIconService
+    private(set) var iconError: String?
 
     init(repository: ProjectRepository, flutter: FlutterSDKService, detection: OptionDetectionService,
+         icons: ProjectIconService = ProjectIconService(),
          environment: @escaping @Sendable () async -> [String: String]) {
+        iconService = icons
+        customIcons = CustomProjectIconService(directory: repository.directory.appending(path: "ProjectIcons"))
         self.repository = repository
         self.flutter = flutter
         self.detection = detection
@@ -27,7 +37,7 @@ final class ProjectsViewModel {
 
     var projects: [Project] { repository.projects }
     var selected: Project? { selectedID.flatMap(repository.project) }
-    var errorMessage: String? { addError ?? repository.saveError?.message }
+    var errorMessage: String? { addError ?? iconError ?? repository.saveError?.message }
 
     func add(path: String) {
         switch repository.add(path: path) {
@@ -41,15 +51,52 @@ final class ProjectsViewModel {
     }
 
     func remove(_ id: Project.ID) {
+        if let project = repository.project(id) { customIcons.remove(project) }
         repository.remove(id)
         sdkCommands[id] = nil
         loaded[id] = nil
+        icons[id] = nil
+        iconsChecked.remove(id)
         if selectedID == id { selectedID = repository.projects.first?.id }
     }
 
+    /// Looks for the Project's app icon once; `redetect` looks again.
+    func loadIcon(for project: Project) async {
+        guard !iconsChecked.contains(project.id) else { return }
+        iconsChecked.insert(project.id)
+        let service = iconService, custom = customIcons
+        let url = await Task.detached { custom.url(for: project) ?? service.iconURL(for: project) }.value
+        icons[project.id] = url.flatMap { NSImage(contentsOf: $0) }
+    }
+
+    /// Makes the image the Project's app icon, in place of the detected one.
+    func setIcon(from source: URL, for id: Project.ID) {
+        guard repository.project(id) != nil else { return }
+        do {
+            let name = try customIcons.save(source, for: id)
+            repository.update(id) { $0.customIcon = name }
+            icons[id] = repository.project(id).flatMap { customIcons.url(for: $0) }.flatMap { NSImage(contentsOf: $0) }
+            iconError = nil
+        } catch {
+            iconError = error.localizedDescription
+        }
+    }
+
+    /// Drops the chosen icon, so the one found in the Project shows again.
+    func useDetectedIcon(for id: Project.ID) async {
+        guard let project = repository.project(id) else { return }
+        customIcons.remove(project)
+        repository.update(id) { $0.customIcon = nil }
+        iconError = nil
+        iconsChecked.remove(id)
+        if let updated = repository.project(id) { await loadIcon(for: updated) }
+    }
+
     func redetect(_ id: Project.ID) async {
+        iconsChecked.remove(id)
         repository.redetectStacks(id)
         sdkCommands[id] = nil
+        if let project = repository.project(id) { await loadIcon(for: project) }
         await load(id)
         await detectOptions(id, onlyMissing: false)
     }

@@ -3,37 +3,46 @@ import SwiftUI
 /// Running Devices, and the Virtual Devices that can be booted.
 struct MenuDevicesSection: View {
     let model: MenuViewModel
+    @State private var isBootExpanded = false
 
     var body: some View {
-        Section("Devices") {
-            if model.runningDevices.isEmpty {
-                Text("No Device is running")
-            }
-            ForEach(model.runningDevices) { device in
-                if let progress = model.progress(for: device) {
-                    Text("\(device.name) · \(progress)")
-                } else if DeviceAction.available(for: device).contains(.shutDown) {
-                    Button("Shut Down \(device.name)", systemImage: "stop.circle") {
-                        Task { await model.perform(.shutDown, on: device) }
-                    }
-                } else {
-                    // A Physical Device is not ours to shut down.
-                    Text(device.name)
+        MenuSectionLabelView(title: "Devices", trailing: "\(model.runningDevices.count) running")
+        if model.runningDevices.isEmpty {
+            Text("No Device is running")
+                .font(.callout).foregroundStyle(.secondary)
+                .padding(.horizontal, Spacing.medium + Spacing.tiny)
+                .padding(.vertical, Spacing.tiny)
+        }
+        ForEach(model.runningDevices) { device in
+            MenuDeviceRowView(device: device, model: model)
+        }
+        if !model.bootableDevices.isEmpty {
+            boot
+        }
+        ForEach(model.deviceErrors, id: \.device.id) { failure in
+            Label("\(failure.device.name): \(failure.message)", systemImage: "xmark.octagon.fill")
+                .font(.caption).foregroundStyle(StateStyle.failed)
+                .padding(.horizontal, Spacing.medium + Spacing.tiny)
+        }
+    }
+
+    private var boot: some View {
+        DisclosureGroup(isExpanded: $isBootExpanded) {
+            VStack(spacing: 0) {
+                ForEach(model.bootableDevices) { device in
+                    MenuDeviceRowView(device: device, model: model)
                 }
             }
-            if !model.bootableDevices.isEmpty {
-                Menu("Boot") {
-                    ForEach(model.bootableDevices) { device in
-                        Button(model.progress(for: device).map { "\(device.name) · \($0)" } ?? device.name) {
-                            Task { await model.perform(.boot, on: device) }
-                        }
-                        .disabled(model.progress(for: device) != nil)
-                    }
-                }
-            }
-            ForEach(model.deviceErrors, id: \.device.id) { failure in
-                Text("\(failure.device.name): \(failure.message)")
+            .nauticalCard()
+            .padding(.top, Spacing.small)
+        } label: {
+            HStack {
+                Label("Boot", systemImage: "power").fontWeight(.semibold)
+                Spacer()
+                Text("\(model.bootableDevices.count) available").font(.caption).foregroundStyle(.tertiary)
             }
         }
+        .padding(.horizontal, Spacing.medium + Spacing.tiny)
+        .padding(.vertical, Spacing.small)
     }
 }

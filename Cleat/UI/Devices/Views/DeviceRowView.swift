@@ -6,20 +6,25 @@ struct DeviceRowView: View {
     var tools: DeviceToolsViewModel?
 
     var body: some View {
-        HStack(spacing: Spacing.small) {
-            Image(systemName: device.state.symbol)
-                .foregroundStyle(tint)
-                .accessibilityHidden(true)
+        HStack(spacing: Spacing.medium) {
+            PlatformTileView(platform: device.platform)
             summary
-            Spacer()
+            Spacer(minLength: Spacing.small)
+            DeviceStateView(state: device.state)
             controls
         }
+        .padding(.vertical, Spacing.tiny)
     }
 
     private var summary: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(device.name)
-            Text(details).font(.caption).foregroundStyle(.secondary)
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: Spacing.small) {
+                Text(device.name).fontWeight(.semibold).lineLimit(1)
+                DeviceKindChipView(device: device)
+            }
+            if let version = device.osVersion {
+                Text(version).font(.caption).foregroundStyle(.secondary)
+            }
             if let hint = device.state.hint {
                 Text(hint).font(.caption).foregroundStyle(.secondary)
             }
@@ -54,20 +59,6 @@ struct DeviceRowView: View {
                 if tools.isCapturing(device.id) { ProgressView().controlSize(.small) }
                 DeviceActionButtons(device: device, actions: actions, tools: tools)
             }
-        }
-    }
-
-    private var details: String {
-        [device.osVersion, device.kind.title, device.connection?.title, device.state.title]
-            .compactMap { $0 }
-            .joined(separator: " · ")
-    }
-
-    private var tint: Color {
-        switch device.state {
-        case .booted, .connected: StateStyle.active
-        case .booting, .shuttingDown, .unauthorized: StateStyle.pending
-        case .shutdown, .offline, .unavailable: StateStyle.inactive
         }
     }
 }

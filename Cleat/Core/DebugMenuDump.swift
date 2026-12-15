@@ -1,10 +1,10 @@
 #if DEBUG
 import AppKit
 
-/// Reads the menu bar item's menu from inside the app, since nothing outside it can open
-/// that menu without taking over the screen.
+/// Reads the menu bar popover's state from inside the app, since nothing outside it can open
+/// it without taking over the screen.
 extension AppEnvironment {
-    /// `--tool=menu:<file>`: the menu while a command Run and a recording are on.
+    /// `--tool=menu:<file>`: the popover while a command Run and a recording are on.
     func dumpMenu(to path: String) async {
         await devices.refresh()
         let simulator = devices.devices.first { $0.isReady && $0.name.hasPrefix("cleat-tmp") }
@@ -20,40 +20,19 @@ extension AppEnvironment {
         await recordings.stopAll()
     }
 
-    /// The icon, the items, whether opening refreshes Devices and what "Open Cleat" does.
+    /// The icon, what the popover shows and whether opening it refreshes Devices.
     func writeMenu(to path: String) async {
-        var lines = ["icon: \(menu.icon)", "window before: \(Self.hasWindow)"]
-        for window in NSApp.windows where window.className == "NSStatusBarWindow" {
-            guard let item = window.value(forKey: "statusItem") as? NSStatusItem, let content = item.menu
-            else { continue }
-            content.delegate?.menuNeedsUpdate?(content)
-            content.update()
-            // As when the user opens it.
-            NotificationCenter.default.post(name: NSMenu.didBeginTrackingNotification, object: content)
-            try? await Task.sleep(for: .milliseconds(200))
-            lines.append("refreshes on open: \(devices.isRefreshing)")
-            Self.describe(content, indent: "", into: &lines)
-            let open = content.indexOfItem(withTitle: "Open Cleat")
-            if open >= 0 { content.performActionForItem(at: open) }
-            try? await Task.sleep(for: .seconds(1))
-            lines.append("window after Open Cleat: \(Self.hasWindow)")
-        }
+        var lines = ["icon: \(menu.icon)", "summary: \(menu.summary)"]
+        let refresh = Task { await menu.opened() }
+        try? await Task.sleep(for: .milliseconds(200))
+        lines.append("refreshes on open: \(devices.isRefreshing)")
+        await refresh.value
+        lines += menu.activeRuns.map { "run: \($0.title) · \($0.state.title)" }
+        lines += menu.failedRuns.map { "failed run: \($0.title)" }
+        lines += menu.recordings.map { "recording: \($0.device.name)" }
+        lines += menu.runningDevices.map { "running device: \($0.name)" }
+        lines += menu.bootableDevices.map { "bootable device: \($0.name)" }
         try? lines.joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
-    }
-
-    private static var hasWindow: Bool {
-        NSApp.windows.contains { $0.styleMask.contains(.titled) && $0.isVisible }
-    }
-
-    private static func describe(_ menu: NSMenu, indent: String, into lines: inout [String]) {
-        for item in menu.items {
-            let title = item.isSeparatorItem ? "---" : item.title
-            lines.append(indent + title + (item.isEnabled ? "" : " (disabled)"))
-            if let submenu = item.submenu {
-                submenu.delegate?.menuNeedsUpdate?(submenu)
-                describe(submenu, indent: indent + "    ", into: &lines)
-            }
-        }
     }
 }
 #endif

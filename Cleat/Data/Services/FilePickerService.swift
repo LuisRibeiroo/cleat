@@ -27,6 +27,17 @@ enum FilePickerService {
         return panel.runModal() == .OK ? panel.url : nil
     }
 
+    /// An image for a Project's app icon.
+    static func pickImage() -> URL? {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.allowedContentTypes = [.image]
+        panel.message = "Choose an image for the app icon."
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+
     /// An `.apk`, `.aab`, `.app` or `.ipa`. An `.app` is a folder that is picked whole.
     static func pickBuild() -> String? {
         let panel = NSOpenPanel()

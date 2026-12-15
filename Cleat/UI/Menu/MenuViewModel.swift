@@ -42,32 +42,23 @@ final class MenuViewModel {
     }
 
     let sources: Sources
-    @ObservationIgnored private var observer: (any NSObjectProtocol)?
 
     init(sources: Sources) {
         self.sources = sources
     }
 
-    /// Refreshes Devices each time the menu opens; the cached list shows meanwhile (FR-5).
-    func start() {
-        observer = NotificationCenter.default.addObserver(
-            forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main
-        ) { [weak self] notification in
-            // Posted on the main thread, where menus live.
-            nonisolated(unsafe) let object = notification.object
-            MainActor.assumeIsolated {
-                let menu = object as? NSMenu
-                // Menus of the window also post this; only the menu bar item's has these.
-                guard let menu, menu.supermenu == nil, menu.indexOfItem(withTitle: "Quit Cleat") >= 0
-                else { return }
-                Task { await self?.opened() }
-            }
-        }
-    }
-
-    private func opened() async {
+    /// Refreshes Devices each time the popover opens; the cached list shows meanwhile (FR-5).
+    func opened() async {
         if let last = sources.lastRun.last { await sources.projects.load(last.projectID) }
         await sources.devices.refresh()
+    }
+
+    /// What the popover's header says: how many Devices and Runs are up.
+    var summary: String {
+        let devices = runningDevices.count
+        let runs = activeRuns.count
+        let deviceText = "\(devices) Device\(devices == 1 ? "" : "s") running"
+        return runs == 0 ? "\(deviceText) · no Run active" : "\(deviceText) · \(runs) Run\(runs == 1 ? "" : "s") active"
     }
 
     var icon: Icon {

@@ -6,21 +6,10 @@ struct LogsView: View {
 
     var body: some View {
         HSplitView {
-            VStack(spacing: 0) {
-                Picker("Show", selection: $model.tab) {
-                    ForEach(LogsViewModel.Tab.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .padding(Spacing.small)
-                switch model.tab {
-                case .streams: LogStreamListView(model: model)
-                case .files: LogFileListView(model: model)
-                }
-            }
-            .frame(
-                minWidth: LayoutSize.streamListMinWidth, idealWidth: LayoutSize.streamListWidth,
-                maxWidth: LayoutSize.streamListMaxWidth)
+            LogSourceListView(model: model)
+                .frame(
+                    minWidth: LayoutSize.streamListMinWidth, idealWidth: LayoutSize.streamListWidth,
+                    maxWidth: LayoutSize.streamListMaxWidth)
             VStack(spacing: 0) {
                 if let message = model.errorMessage {
                     Label(message, systemImage: "exclamationmark.triangle.fill")
@@ -31,6 +20,11 @@ struct LogsView: View {
             }
             // The list keeps its ideal width; the lines get the rest.
             .layoutPriority(1)
+        }
+        .nauticalSurface()
+        // A Run's "Show Log" picks a stream from outside the list.
+        .onChange(of: model.selectedID) { _, id in
+            if id != nil { model.tab = .streams }
         }
     }
 
@@ -50,7 +44,7 @@ struct LogsView: View {
                 RunDeviceSheet(choice: choice, model: runs)
             }
         } else {
-            ContentUnavailableView("No Log Stream selected", systemImage: "sidebar.left")
+            ContentUnavailableView("No Log selected", systemImage: "sidebar.left")
         }
     }
 }

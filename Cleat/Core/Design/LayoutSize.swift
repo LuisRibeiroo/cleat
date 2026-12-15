@@ -5,7 +5,7 @@ enum LayoutSize {
     static let windowHeight: CGFloat = 600
     static let windowMinWidth: CGFloat = 720
     static let windowMinHeight: CGFloat = 440
-    static let sidebarWidth: CGFloat = 180
+    static let sidebarWidth: CGFloat = 200
     static let settingsWidth: CGFloat = 560
     static let settingsHeight: CGFloat = 560
     static let sheetWidth: CGFloat = 460
@@ -16,6 +16,15 @@ enum LayoutSize {
     static let streamListMaxWidth: CGFloat = 320
     static let numberFieldWidth: CGFloat = 70
     static let menuBarBadge: CGFloat = 10
+    static let popoverWidth: CGFloat = 380
+    static let popoverMaxBodyHeight: CGFloat = 520
+    static let deviceTile: CGFloat = 36
+    static let menuDeviceTile: CGFloat = 28
+    static let projectIcon: CGFloat = 38
+    static let paneIcon: CGFloat = 56
+    static let statusDot: CGFloat = 9
+    static let paneFieldWidth: CGFloat = 240
+    static let projectHeaderIcon: CGFloat = 64
 }
 
 enum Spacing {
