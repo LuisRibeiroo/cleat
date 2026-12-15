@@ -10,8 +10,12 @@ final class DeviceRepository {
     /// Why a tool's Devices are missing from the list, by source title.
     private(set) var failures: [String: ToolError] = [:]
 
+    /// When each Device last started a Run; the Devices used most recently come first.
+    private(set) var lastUsed: [Device.ID: Date]
+
     private let sources: [any DeviceSource]
     private let cache: JSONStore<[Device]>
+    @ObservationIgnored private let usage: JSONStore<[Device.ID: Date]>
     private var refreshTask: Task<Void, Never>?
     private var isStale = false
 
@@ -19,6 +23,20 @@ final class DeviceRepository {
         self.sources = sources
         cache = JSONStore(directory: directory, name: "devices")
         devices = (try? cache.load()) ?? []
+        usage = JSONStore(directory: directory, name: "device-usage")
+        lastUsed = (try? usage.load()) ?? [:]
+    }
+
+    /// Notes that a Run just started on the Device.
+    func markUsed(_ id: Device.ID, at date: Date = .now) {
+        lastUsed[id] = date
+        // Losing it only loses the ordering.
+        try? usage.save(lastUsed)
+    }
+
+    /// `devices` with the most recently used first; the rest keep their order.
+    func byRecentUse(_ list: [Device]? = nil) -> [Device] {
+        DeviceOrdering.byRecentUse(list ?? devices, lastUsed: lastUsed)
     }
 
     /// Queries every source. A call during a refresh waits for one more pass, because the

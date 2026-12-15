@@ -17,7 +17,7 @@ final class InstallViewModel {
     }
 
     var devices: [Device] {
-        services.devices.devices.filter(artifact.supports)
+        services.devices.byRecentUse(services.devices.devices.filter(artifact.supports))
     }
 
     var isLoadingDevices: Bool { services.devices.isRefreshing }

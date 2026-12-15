@@ -69,7 +69,7 @@ final class RunsViewModel {
 
     var compatibleDevices: [Device] {
         guard let configuration = choice?.configuration else { return [] }
-        return devices.devices.filter { $0.isReady && configuration.supports($0) }
+        return devices.byRecentUse(devices.devices.filter { $0.isReady && configuration.supports($0) })
     }
 
     /// The Run that the chosen Device would restart.
@@ -102,6 +102,7 @@ final class RunsViewModel {
     }
 
     func restart(_ run: Run) async {
+        if let device = run.device { devices.markUsed(device.id) }
         await repository.restart(run, of: run.project)
         navigation.section = .logs
     }
@@ -128,6 +129,7 @@ final class RunsViewModel {
         lastRun.remember(.init(
             projectID: project.id, configurationID: configuration.id,
             title: "\(project.name) · \(configuration.name)", deviceID: device?.id, deviceName: device?.name))
+        if let device { devices.markUsed(device.id) }
         repository.start(configuration, of: project, on: device)
         navigation.section = .logs
     }

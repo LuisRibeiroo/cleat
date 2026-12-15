@@ -72,9 +72,9 @@ final class MenuViewModel {
     var failedRuns: [Run] { sources.runs.runs.filter(\.isUnseenFailure) }
     var recordings: [Recording] { sources.recordings.active }
 
-    var runningDevices: [Device] { sources.devices.devices.filter(\.isReady) }
+    var runningDevices: [Device] { sources.devices.byRecentUse(sources.devices.devices.filter(\.isReady)) }
     var bootableDevices: [Device] {
-        sources.devices.devices.filter { DeviceAction.available(for: $0).contains(.boot) }
+        sources.devices.byRecentUse(sources.devices.devices.filter { DeviceAction.available(for: $0).contains(.boot) })
     }
 
     func progress(for device: Device) -> String? {

@@ -450,6 +450,44 @@ struct RunsViewModelTests {
         await harness.runs.stopAll()
     }
 
+    @Test func startingARunMarksItsDeviceAsUsed() async {
+        let tasks = #"{"tasks":[{"label":"hello","type":"shell","command":"sleep 30"}]}"#
+        let harness = Harness([".vscode/tasks.json": tasks])
+        let phone = device(.simulator, platform: .ios)
+        let devices = DeviceRepository(sources: [FixedDevices(found: [phone])], directory: harness.data.url)
+        let runsModel = RunsViewModel(
+            repository: harness.runs, devices: devices, memory: RunDeviceRepository(directory: harness.data.url),
+            logs: harness.logs, navigation: WindowNavigation(),
+            lastRun: LastRunRepository(directory: harness.data.url))
+        let projects = ProjectRepository(directory: harness.data.url)
+        _ = projects.add(path: harness.project.path)
+        let project = projects.projects[0]
+        let configuration = RunConfigurationBuilder.configurations(for: project, environment: [:])[0]
+
+        #expect(devices.lastUsed[phone.id] == nil)
+        runsModel.begin(configuration, of: project, on: phone)
+        #expect(devices.lastUsed[phone.id] != nil)
+        await harness.runs.stopAll()
+    }
+
+    @Test func aRunWithoutADeviceMarksNothing() async {
+        let tasks = #"{"tasks":[{"label":"hello","type":"shell","command":"sleep 30"}]}"#
+        let harness = Harness([".vscode/tasks.json": tasks])
+        let devices = DeviceRepository(sources: [FixedDevices(found: [])], directory: harness.data.url)
+        let runsModel = RunsViewModel(
+            repository: harness.runs, devices: devices, memory: RunDeviceRepository(directory: harness.data.url),
+            logs: harness.logs, navigation: WindowNavigation(),
+            lastRun: LastRunRepository(directory: harness.data.url))
+        let projects = ProjectRepository(directory: harness.data.url)
+        _ = projects.add(path: harness.project.path)
+        let project = projects.projects[0]
+        let configuration = RunConfigurationBuilder.configurations(for: project, environment: [:])[0]
+
+        runsModel.begin(configuration, of: project, on: nil)
+        #expect(devices.lastUsed.isEmpty)
+        await harness.runs.stopAll()
+    }
+
     @Test func runAgainStartsTheLastConfiguration() async {
         let tasks = #"{"tasks":[{"label":"hello","type":"shell","command":"sleep 30"}]}"#
         let harness = Harness([".vscode/tasks.json": tasks])

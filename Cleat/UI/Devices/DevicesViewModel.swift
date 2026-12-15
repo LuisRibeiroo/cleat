@@ -41,7 +41,9 @@ final class DevicesViewModel {
     var isEmpty: Bool { repository.devices.isEmpty }
     var groups: [DeviceGroup] { Self.group(repository.devices) }
     /// Every Device of every platform and kind in one list, filtered and ordered.
-    var rows: [Device] { Self.rows(repository.devices, filter: filter, search: searchText) }
+    var rows: [Device] {
+        Self.rows(repository.devices, filter: filter, search: searchText, lastUsed: repository.lastUsed)
+    }
 
     func count(_ filter: Filter) -> Int {
         repository.devices.filter(filter.includes).count
@@ -65,17 +67,20 @@ final class DevicesViewModel {
         }
     }
 
-    /// Ready Devices first, then the ones changing state, then the rest; by name within each.
+    /// The Device used for a Run most recently first, so the ones used most stay on top. Among
+    /// the rest: ready Devices, then the ones changing state, then the others; by name within each.
     /// Physical Devices and Virtual Devices of both platforms share the list.
-    static func rows(_ devices: [Device], filter: Filter, search: String) -> [Device] {
+    static func rows(
+        _ devices: [Device], filter: Filter, search: String, lastUsed: [Device.ID: Date] = [:]
+    ) -> [Device] {
         let query = search.trimmingCharacters(in: .whitespaces)
-        return devices
+        let shown = devices
             .filter(filter.includes)
             .filter { query.isEmpty || $0.name.localizedStandardContains(query) }
-            .sorted { lhs, rhs in
-                let (left, right) = (rank(lhs), rank(rhs))
-                return left == right ? lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending : left < right
-            }
+        return DeviceOrdering.byRecentUse(shown, lastUsed: lastUsed) { lhs, rhs in
+            let (left, right) = (rank(lhs), rank(rhs))
+            return left == right ? lhs.name.localizedStandardCompare(rhs.name) == .orderedAscending : left < right
+        }
     }
 
     private static func rank(_ device: Device) -> Int {

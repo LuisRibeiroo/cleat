@@ -93,6 +93,7 @@ Conventions for every story:
   - Physical iPhones/iPads from `xcrun devicectl list devices -j` (USB or network Connection).
   - Emulators: every AVD from `emulator -list-avds`; a running one is matched to its `adb` serial via `adb -s <serial> emu avd name`.
   - Android Physical Devices from `adb devices -l` (USB serials and Wi-Fi `ip:port` / mDNS serials).
+- [x] Devices are ordered by the last Run started on each, most recent first, so the ones used most stay on top (the Devices list, the menu, the Run Device chooser, Install and Deep link). Devices never used come after: ready ones first, then the ones changing state, then the rest, by name. The date is kept per Device in `device-usage.json`.
 - [x] A handset reachable through two Connections appears as two rows, each labeled with its Connection (USB / Wi-Fi). No merging.
 - [x] Each row shows: name, OS version, kind, Connection (physical only), state.
 - [x] Unauthorized or offline Android devices show that state with a one-line hint (e.g. "Accept the debugging prompt on the phone").

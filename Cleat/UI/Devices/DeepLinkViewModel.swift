@@ -17,7 +17,7 @@ final class DeepLinkViewModel {
     }
 
     var devices: [Device] {
-        services.devices.devices.filter(\.isReady)
+        services.devices.byRecentUse(services.devices.devices.filter(\.isReady))
     }
 
     var history: [String] {
