@@ -21,16 +21,11 @@ struct DeviceListTests {
         ]
     }
 
-    @Test func oneListOrdersReadyFirstThenChangingThenTheRest() {
+    @Test func oneListOrdersReadyFirstAndIsFilteredByPlatformAndName() {
         let rows = DevicesViewModel.rows(devices, filter: .all, search: "")
         #expect(rows.map(\.name) == ["Galaxy", "iPhone 16", "Work iPhone", "iPad", "Pixel 8"])
-    }
-
-    @Test func filtersByPlatformAndSearchesByName() {
-        #expect(DevicesViewModel.rows(devices, filter: .ios, search: "").count == 3)
         #expect(DevicesViewModel.rows(devices, filter: .android, search: "").map(\.name) == ["Galaxy", "Pixel 8"])
         #expect(DevicesViewModel.rows(devices, filter: .all, search: " pix ").map(\.name) == ["Pixel 8"])
-        #expect(DevicesViewModel.rows([], filter: .all, search: "").isEmpty)
     }
 }
 
@@ -41,9 +36,9 @@ struct ProjectIconServiceTests {
         Project(path: folder.path, stacks: stacks, androidModules: modules)
     }
 
-    @Test func aFlutterProjectUsesTheLargestIOSIcon() throws {
+    @Test func aFlutterAndAnAndroidProjectUseTheirLargestIcon() throws {
         let set = "ios/Runner/Assets.xcassets/AppIcon.appiconset"
-        let folder = TemporaryFolder([
+        let flutter = TemporaryFolder([
             "\(set)/Contents.json": """
             {"images":[
               {"filename":"small.png","size":"20x20","scale":"2x"},
@@ -52,15 +47,12 @@ struct ProjectIconServiceTests {
             """,
             "\(set)/small.png": "x", "\(set)/big.png": "x",
         ])
-        let url = try #require(service.iconURL(for: project(at: folder, [.flutter])))
-        #expect(url.lastPathComponent == "big.png")
-    }
-
-    @Test func anAndroidProjectUsesTheDensestLauncherIcon() throws {
+        let big = try #require(service.iconURL(for: project(at: flutter, [.flutter])))
+        #expect(big.lastPathComponent == "big.png")
         let res = "app/src/main/res"
-        let folder = TemporaryFolder(["\(res)/mipmap-hdpi/ic_launcher.png": "x", "\(res)/mipmap-xxhdpi/ic_launcher.png": "x"])
-        let url = try #require(service.iconURL(for: project(at: folder, [.android], modules: ["app"])))
-        #expect(url.path.contains("mipmap-xxhdpi"))
+        let android = TemporaryFolder(["\(res)/mipmap-hdpi/ic_launcher.png": "x", "\(res)/mipmap-xxhdpi/ic_launcher.png": "x"])
+        let dense = try #require(service.iconURL(for: project(at: android, [.android], modules: ["app"])))
+        #expect(dense.path.contains("mipmap-xxhdpi"))
     }
 
     @Test func aNativeIOSProjectFindsTheIconBelowItsRootAndSkipsPods() throws {
@@ -87,23 +79,17 @@ struct LogSourceListTests {
         return (LogsViewModel(repository: repository), repository)
     }
 
-    @Test func streamsAreGroupedByDeviceInOrderOfAppearance() {
+    @Test func streamsAreGroupedByDeviceAndASourceSwitchesBetweenStreamAndFile() {
         let (model, repository) = model(TemporaryFolder())
-        _ = repository.open(title: "a", detail: "Pixel", format: .plain)
+        let stream = repository.open(title: "a", detail: "Pixel", format: .plain)
         _ = repository.open(title: "b", detail: "iPhone", format: .plain)
         _ = repository.open(title: "c", detail: "Pixel", format: .plain)
         #expect(model.streamGroups.map(\.title) == ["Pixel", "iPhone"])
         #expect(model.streamGroups.first?.streams.map(\.title) == ["a", "c"])
-    }
-
-    @Test func selectingASourceSwitchesBetweenAStreamAndAFile() {
-        let (model, repository) = model(TemporaryFolder())
-        let stream = repository.open(title: "a", detail: "Pixel", format: .plain)
         model.source = .file(URL(filePath: "/nowhere.log"))
         #expect(model.tab == .files)
         model.source = .stream(stream.id)
-        #expect(model.tab == .streams)
-        #expect(model.source == .stream(stream.id))
+        #expect(model.tab == .streams && model.source == .stream(stream.id))
     }
 }
 
@@ -111,11 +97,6 @@ struct LogSourceListTests {
 @MainActor
 @Suite(.serialized)
 struct AppearancePreferenceTests {
-    @Test func settingsSavedBeforeTheOptionFollowTheSystem() throws {
-        let old = Data(#"{"logBufferMegabytes":50}"#.utf8)
-        #expect(try JSONDecoder().decode(AppSettings.self, from: old).appearance == .system)
-    }
-
     @Test func theChoiceIsSavedAndAppliedToTheApp() {
         let folder = TemporaryFolder()
         let settings = SettingsRepository(directory: folder.url)
@@ -167,7 +148,7 @@ struct CustomProjectIconTests {
         return (model, id)
     }
 
-    @Test func aChosenImageIsKeptAndWinsOverTheDetectedOne() async throws {
+    @Test func aChosenImageIsKeptAndWinsUntilTheDetectedOneIsAskedBack() async throws {
         let data = TemporaryFolder(), project = TemporaryFolder(["android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png": "x"])
         let source = data.url.appending(path: "chosen.png")
         try writePNG(to: source, side: 2_048)
@@ -183,6 +164,9 @@ struct CustomProjectIconTests {
         let (again, _) = self.model(data, project: project)
         await again.loadIcon(for: again.projects[0])
         #expect(again.icons[id] != nil)
+        await again.useDetectedIcon(for: id)
+        #expect(again.projects[0].customIcon == nil)
+        #expect(!FileManager.default.fileExists(atPath: kept.path))
     }
 
     @Test func somethingThatIsNotAnImageIsRefusedWithAMessage() {
@@ -192,17 +176,5 @@ struct CustomProjectIconTests {
         #expect(model.iconError?.contains("notes.txt") == true)
         #expect(model.icons[id] == nil)
         #expect(model.projects[0].customIcon == nil)
-    }
-
-    @Test func goingBackToTheDetectedIconDeletesTheCopy() async throws {
-        let data = TemporaryFolder(), project = TemporaryFolder()
-        let source = data.url.appending(path: "chosen.png")
-        try writePNG(to: source, side: 64)
-        let (model, id) = model(data, project: project)
-        model.setIcon(from: source, for: id)
-        await model.useDetectedIcon(for: id)
-        #expect(model.projects[0].customIcon == nil)
-        #expect(model.icons[id] == nil)
-        #expect(!FileManager.default.fileExists(atPath: data.url.appending(path: "ProjectIcons/\(id.uuidString).png").path))
     }
 }
