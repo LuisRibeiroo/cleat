@@ -86,6 +86,7 @@ extension AgentCommandRouter {
             "config": .string(run.configuration.name),
             "device": run.device.map { ["id": .string($0.id), "name": .string($0.name)] } ?? .null,
             "state": .string(run.state.agentName), "detail": .string(run.state.title),
+            "error": JSONValue(run.state.failureMessage),
             "canReload": .bool(run.canReload),
             "startedAt": .string(run.startedAt.agentText), "endedAt": JSONValue(run.endedAt?.agentText),
             "logFile": JSONValue(run.stream.fileURL?.path(percentEncoded: false)),

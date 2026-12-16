@@ -282,6 +282,47 @@ struct FlutterRunTests {
         #expect(!texts(run).contains { $0.hasPrefix("[{") })
         #expect(!run.canReload)
     }
+
+    private let notFound = #"echo "No supported devices found with name or id matching 'SERIAL'."; exit 1"#
+
+    private func finishedRun(_ script: String, connection: Device.Connection) async -> (Run, Harness) {
+        let harness = Harness()
+        harness.tools.scripts = ["flutter run": script]
+        let launch = FlutterLaunch(workingDirectory: harness.project.path)
+        let configuration = RunConfiguration(name: "main", source: .stack(.flutter), kind: .flutter(launch))
+        let phone = Device(
+            id: "SERIAL:\(connection.rawValue)", toolID: "SERIAL", name: "Phone", platform: .ios, kind: .physical,
+            connection: connection, state: .connected)
+        let run = harness.runs.start(configuration, of: harness.project, on: phone)
+        _ = await harness.finished(run)
+        return (run, harness)
+    }
+
+    @Test func aWifiDeviceNotFoundIsSearchedForAgainForLonger() async {
+        let script = #"case "$*" in *--device-timeout=30*) exit 0 ;; esac; "# + notFound
+        let (run, harness) = await finishedRun(script, connection: .wifi)
+        #expect(run.state == .stopped(exitCode: 0))
+        #expect(harness.tools.calls == [
+            "flutter run --machine -d SERIAL --debug",
+            "flutter run --machine --device-timeout=30 -d SERIAL --debug",
+        ])
+    }
+
+    @Test func aDeviceThatStaysUnfoundFailsSayingWhatToDo() async {
+        let (run, harness) = await finishedRun(notFound, connection: .wifi)
+        #expect(harness.tools.calls.count == 2)
+        #expect(run.state.failureMessage?.contains("connect it by cable") == true)
+    }
+
+    @Test func aCabledDeviceAndOtherFailuresAreNotRetried() async {
+        let (cabled, first) = await finishedRun(notFound, connection: .usb)
+        #expect(first.tools.calls.count == 1)
+        #expect(cabled.state.failureMessage?.hasPrefix("Flutter did not find “Phone”.") == true)
+
+        let (broken, second) = await finishedRun("echo 'Gradle failed'; exit 1", connection: .wifi)
+        #expect(second.tools.calls.count == 1)
+        #expect(broken.state.failureMessage == "sh exited with code 1.")
+    }
 }
 
 @MainActor

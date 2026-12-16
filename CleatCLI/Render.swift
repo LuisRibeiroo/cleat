@@ -81,6 +81,7 @@ enum Render {
         lines.append("  log file: \(text(run["logFile"], empty: "-"))")
         lines.append("  logs:     \(text(run["logs"]))")
         if let message = run["detail"] as? String, run["state"] as? String == "failed" { lines.append("  detail:   \(message)") }
+        if let reason = run["error"] as? String { lines.append("  error:    \(reason)") }
         return lines.joined(separator: "\n")
     }
 

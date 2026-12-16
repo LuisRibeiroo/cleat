@@ -6,6 +6,12 @@ enum RunState: Equatable, Sendable {
     case failed(message: String, exitCode: Int32?)
 
     var isActive: Bool { self == .starting || self == .running }
+
+    /// Why the Run failed, in words; `nil` for every other state.
+    var failureMessage: String? {
+        guard case let .failed(message, _) = self else { return nil }
+        return message
+    }
 }
 
 /// Why a Run could not go on.

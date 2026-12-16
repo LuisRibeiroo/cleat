@@ -4,6 +4,8 @@
 final class FlutterDaemon {
     private let process: any RunningProcess
     private weak var run: Run?
+    /// Flutter gave up looking for the Device of `-d`.
+    private(set) var deviceNotFound = false
     private var appID: String?
     private var lastRequestID = 0
     private var pending: [Int: CheckedContinuation<String?, Never>] = [:]
@@ -37,7 +39,9 @@ final class FlutterDaemon {
 
     private func translate(_ line: ParsedLine) -> [ParsedLine] {
         switch FlutterMachine.message(from: line.text) {
-        case nil: return [line]
+        case nil:
+            if FlutterDeviceSearch.isNotFound(line.text) { deviceNotFound = true }
+            return [line]
         case let .response(id, error):
             pending.removeValue(forKey: id)?.resume(returning: error)
             return error.map { [ParsedLine(text: $0, level: .error)] } ?? []
