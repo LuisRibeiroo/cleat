@@ -218,3 +218,23 @@ struct DeviceToolTests {
         #expect(repository.active.isEmpty)
     }
 }
+
+struct DeviceMenuTests {
+    @Test func theMenuSaysWhereADeviceIsAndHowItIsDoing() {
+        var phone = Device(
+            id: "P", toolID: "P", name: "Work iPhone", platform: .ios, kind: .physical,
+            connection: .wifi, state: .connected, osVersion: "iOS 27.2")
+        #expect(phone.runLine == "Work iPhone · iOS 27.2 · Wi-Fi")
+        #expect(phone.menuStatus(progress: nil) == ("Connected", .active))
+        #expect(phone.menuStatus(progress: "Restarting…") == ("Restarting…", .pending))
+
+        phone.state = .offline
+        #expect(phone.menuStatus(progress: nil) == ("Offline", .inactive))
+        #expect(phone.menuAction == nil)
+
+        let simulator = Device(
+            id: "S", toolID: "S", name: "iPhone 17", platform: .ios, kind: .simulator,
+            state: .shutdown, osVersion: "iOS 27.0")
+        #expect(simulator.menuAction == .boot)
+    }
+}

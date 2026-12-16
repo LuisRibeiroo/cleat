@@ -1,39 +1,36 @@
 import SwiftUI
 
-/// An active Run: where it runs, its uptime and every action one click away.
+/// An active Run: where it runs, its uptime and every action one click away. The card itself
+/// opens its log.
 struct MenuRunCardView: View {
     let run: Run
     let model: MenuViewModel
     let openWindow: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Spacing.small + Spacing.tiny / 2) {
-            HStack(spacing: Spacing.small) {
-                Image(systemName: run.state.symbol).foregroundStyle(run.state.style).accessibilityHidden(true)
-                Text(run.title).fontWeight(.semibold).lineLimit(1)
-                Spacer()
-                uptime
-            }
-            if let device = run.device {
-                HStack(spacing: Spacing.small - 2) {
-                    PlatformTileView(platform: device.platform, size: 16)
-                    Text("\(device.name) · \(run.state.title)").font(.caption).foregroundStyle(.secondary)
-                }
-            } else {
-                Text(run.state.title).font(.caption).foregroundStyle(.secondary)
-            }
+        MenuStateCardView(tone: run.state == .starting ? .pending : .active, title: run.state.title, action: tapCard) {
+            uptime
+        } content: {
+            Text(run.title).fontWeight(.bold).lineLimit(1)
+            if let device = run.device { MenuRunDeviceView(device: device) }
             actions
         }
-        .padding(Spacing.medium)
-        .nauticalCard()
-        .padding(.horizontal, Spacing.medium)
+    }
+
+    /// A click on a disabled reload button falls through to the card, so it waits too.
+    private func tapCard() {
+        if !run.isReloading { showLog() }
+    }
+
+    private func showLog() {
+        model.showLog(of: run)
+        openWindow()
     }
 
     private var uptime: some View {
         TimelineView(.periodic(from: run.startedAt, by: 1)) { context in
             let seconds = max(context.date.timeIntervalSince(run.startedAt), 0)
             Text(Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond)))
-                .font(.caption.monospacedDigit()).foregroundStyle(StateStyle.active)
         }
     }
 
@@ -46,10 +43,7 @@ struct MenuRunCardView: View {
                 Button("Hot Restart", systemImage: "bolt.circle") { Task { await run.reload(fullRestart: true) } }
                     .disabled(run.isReloading)
             }
-            Button("Show Log", systemImage: "text.alignleft") {
-                model.showLog(of: run)
-                openWindow()
-            }
+            Button("Show Log", systemImage: "text.alignleft", action: showLog)
             .labelStyle(.iconOnly)
             .help("Show Log")
             Spacer()

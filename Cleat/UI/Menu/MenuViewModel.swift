@@ -73,6 +73,10 @@ final class MenuViewModel {
         return sources.updates?.available == nil ? .idle : .update
     }
 
+    /// This app's version, as the header shows it.
+    var version: String? { Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String }
+    var hasUpdate: Bool { sources.updates?.available != nil }
+
     var activeRuns: [Run] { sources.runs.active }
     var failedRuns: [Run] { sources.runs.runs.filter(\.isUnseenFailure) }
     var recordings: [Recording] { sources.recordings.active }
@@ -121,6 +125,11 @@ final class MenuViewModel {
         }
         sources.runsModel.begin(configuration, of: project, on: device)
         return true
+    }
+
+    /// Where a Device with nothing to do from the popover is shown.
+    func showDevices() {
+        sources.navigation.section = .devices
     }
 
     func showLog(of run: Run) {

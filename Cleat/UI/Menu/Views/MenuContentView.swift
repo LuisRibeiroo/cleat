@@ -6,21 +6,11 @@ struct MenuContentView: View {
     let model: MenuViewModel
     let quickAccess: QuickAccessViewModel
     @Environment(\.openWindow) private var openWindow
-    @State private var bodyHeight: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 0) {
             MenuHeaderView(model: model, openCleat: openCleat)
-            ScrollView {
-                VStack(spacing: 0) {
-                    MenuRunsSection(model: model, openWindow: openCleat)
-                    MenuRecordingsSection(model: model)
-                    MenuDevicesSection(model: model)
-                }
-                .padding(.bottom, Spacing.small)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bodyHeight = $0 }
-            }
-            .frame(height: min(bodyHeight, LayoutSize.popoverMaxBodyHeight))
+            MenuBodyView(model: model, openCleat: openCleat)
             Divider()
             MenuFooterView(quickAccess: quickAccess, updates: model.sources.updates)
         }

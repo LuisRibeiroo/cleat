@@ -17,6 +17,8 @@ struct MenuFooterView: View {
             }
             .padding(.horizontal, Spacing.small + 2)
             .padding(.vertical, Spacing.small - 1)
+            .hoverHighlight()
+            .onRowTap { quickAccess.isSwitchedOn.toggle() }
             if let updates, let update = updates.available {
                 MenuUpdateRowView(update: update) {
                     PopoverWindow.dismiss()
@@ -44,6 +46,7 @@ struct MenuFooterView: View {
                 .padding(.horizontal, Spacing.small + 2)
                 .padding(.vertical, Spacing.small - 1)
                 .contentShape(Rectangle())
+                .hoverHighlight()
         }
         .buttonStyle(.plain)
     }

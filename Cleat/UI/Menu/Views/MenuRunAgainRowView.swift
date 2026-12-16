@@ -22,6 +22,7 @@ struct MenuRunAgainRowView: View {
             .padding(.horizontal, Spacing.medium)
             .padding(.vertical, Spacing.small + 1)
             .contentShape(Rectangle())
+            .hoverHighlight(radius: Radius.card)
         }
         .buttonStyle(.plain)
         .nauticalCard()

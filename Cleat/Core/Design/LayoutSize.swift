@@ -19,7 +19,14 @@ enum LayoutSize {
     static let popoverWidth: CGFloat = 380
     static let popoverMaxBodyHeight: CGFloat = 520
     static let deviceTile: CGFloat = 36
-    static let menuDeviceTile: CGFloat = 28
+    /// As tall as the two lines beside it.
+    static let menuDeviceTile: CGFloat = 38
+    static let menuRunTile: CGFloat = 18
+    static let menuAppIcon: CGFloat = 44
+    static let menuStateDot: CGFloat = 8
+    static let menuBandDot: CGFloat = 10
+    static let menuVersionDot: CGFloat = 6
+    static let menuFadeHeight: CGFloat = 40
     static let projectIcon: CGFloat = 38
     static let paneIcon: CGFloat = 56
     static let settingsIcon: CGFloat = 96

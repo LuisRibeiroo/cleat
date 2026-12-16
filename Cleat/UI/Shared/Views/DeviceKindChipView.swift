@@ -4,6 +4,8 @@ import SwiftUI
 /// Connection.
 struct DeviceKindChipView: View {
     let device: Device
+    /// A Physical Device says only its Connection, where room is short.
+    var isCompact = false
 
     var body: some View {
         Label {
@@ -19,7 +21,7 @@ struct DeviceKindChipView: View {
             if device.kind == .physical {
                 Capsule().fill(Palette.accent.opacity(0.12))
             } else {
-                Capsule().stroke(.tertiary)
+                Capsule().strokeBorder(.tertiary)
             }
         }
         .fixedSize()
@@ -27,7 +29,7 @@ struct DeviceKindChipView: View {
 
     private var title: String {
         switch device.kind {
-        case .physical: device.connection.map { "Physical · \($0.title)" } ?? "Physical"
+        case .physical: device.connection.map { isCompact ? $0.title : "Physical · \($0.title)" } ?? "Physical"
         case .simulator, .emulator: device.kind.title
         }
     }

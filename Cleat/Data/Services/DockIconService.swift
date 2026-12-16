@@ -15,7 +15,7 @@ final class DockIconService {
 
     private func update() {
         let isDark = NSApp.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        guard let icon = NSImage(named: isDark ? "AppIconDark" : "AppIconLight") else { return }
+        guard let icon = NSImage(named: AppIconAsset.name(isDark: isDark)) else { return }
         NSApp.applicationIconImage = icon
     }
 }

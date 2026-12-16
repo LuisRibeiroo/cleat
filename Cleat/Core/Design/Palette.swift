@@ -30,6 +30,10 @@ enum Palette {
     static let good = Color(light: 0x2E9F4F, dark: 0x3DD68C)
     static let warn = Color(light: 0xC98A0B, dark: 0xF5B83D)
     static let bad = Color(light: 0xC8443F, dark: 0xF26D78)
+    // The same states as text over their own tint, darker in Light so it stays readable.
+    static let goodText = Color(light: 0x1F7236, dark: 0x3DD68C)
+    static let warnText = Color(light: 0x855C04, dark: 0xF5B83D)
+    static let badText = Color(light: 0xA8322D, dark: 0xF8939B)
 
     // Platforms: the same weight for both.
     static let ios = Color(light: 0x2F6FD6, dark: 0x6FA8FF)
