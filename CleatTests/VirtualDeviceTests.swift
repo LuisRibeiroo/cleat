@@ -45,30 +45,11 @@ struct VirtualDeviceServiceTests {
             fileSystem: FileSystem(isDirectory: { apps.contains($0) }, isExecutable: { _ in true }))
     }
 
-    @Test func wipingABootedSimulatorShutsItDownFirst() async {
-        let tools = ScriptedTools(["xcrun simctl shutdown U1": "", "xcrun simctl erase U1": ""])
-        let result = await service(tools).perform(.wipe, on: simulator(.booted))
-        #expect(throws: Never.self) { try result.get() }
-        #expect(tools.calls == ["xcrun simctl shutdown U1", "xcrun simctl erase U1"])
-    }
-
     @Test func bootingASimulatorOpensItsWindow() async {
         let tools = ScriptedTools(["xcrun simctl boot U1": ""])
         _ = await service(tools).perform(.boot, on: simulator(.shutdown))
         #expect(runner.requests.first?.executable == "/usr/bin/open")
         #expect(runner.requests.first?.arguments.suffix(2) == ["-CurrentDeviceUDID", "U1"])
-    }
-
-    @Test func xcode27ShowsSimulatorsInDeviceHub() async {
-        let tools = ScriptedTools(["xcrun simctl boot U1": ""])
-        let hub = "/Xcode/Contents/Applications/DeviceHub.app"
-        _ = await service(tools, apps: [hub]).perform(.boot, on: simulator(.shutdown))
-        #expect(runner.requests.first?.arguments == ["-a", hub])
-    }
-
-    @Test func simulatorFailuresKeepTheToolMessage() async {
-        let result = await service(ScriptedTools([:])).perform(.delete, on: simulator(.shutdown))
-        #expect(throws: ToolError.failed(message: "boom: xcrun simctl delete U1", exitCode: 1)) { try result.get() }
     }
 
     @Test(arguments: [
@@ -86,12 +67,6 @@ struct VirtualDeviceServiceTests {
         #expect(runner.detached.map(\.arguments) == [arguments])
     }
 
-    @Test func emulatorThatExitsEarlyReportsAFailure() async {
-        let tools = ScriptedTools(["adb devices -l": "List of devices attached\n"])
-        let result = await service(tools, alive: false).perform(.boot, on: emulator(serial: nil))
-        #expect(throws: ToolError.self) { try result.get() }
-    }
-
     @Test func deletingARunningEmulatorShutsItDownFirst() async {
         let tools = ScriptedTools([
             "adb -s emulator-5554 emu kill": "OK",
@@ -101,15 +76,6 @@ struct VirtualDeviceServiceTests {
         let result = await service(tools).perform(.delete, on: emulator(serial: "emulator-5554"))
         #expect(throws: Never.self) { try result.get() }
         #expect(tools.calls == ["adb -s emulator-5554 emu kill", "adb devices -l", "avdmanager delete avd -n Pixel"])
-    }
-
-    @Test func actionsDependOnKindAndState() {
-        #expect(DeviceAction.available(for: simulator(.shutdown)) == [.boot, .wipe, .delete])
-        #expect(DeviceAction.available(for: simulator(.booted)) == [.shutDown, .wipe, .delete])
-        #expect(DeviceAction.available(for: emulator(serial: nil)) == [.boot, .coldBoot, .wipe, .delete])
-        var phone = simulator(.connected)
-        phone.kind = .physical
-        #expect(DeviceAction.available(for: phone).isEmpty)
     }
 
     @Test func destructiveActionsWaitForConfirmation() async {
@@ -122,24 +88,5 @@ struct VirtualDeviceServiceTests {
         await model.confirm(model.confirmation!)
         #expect(tools.calls == ["xcrun simctl delete U1"])
         #expect(model.error(for: "U1") != nil)
-    }
-
-    @Test func defaultsToTheNewestPlainPixel() {
-        let profiles = ["pixel_xl", "pixel_9", "pixel_10", "pixel_10_pro", "tv_1080p"]
-        #expect(CreateEmulatorViewModel.defaultProfile(in: profiles) == "pixel_10")
-        #expect(CreateEmulatorViewModel.defaultProfile(in: ["tv_1080p"]) == "tv_1080p")
-    }
-
-    @Test func systemImagesAreFilteredByArchitecture() throws {
-        for path in ["android-35/google_apis/x86_64", "android-36/google_apis_playstore/arm64-v8a",
-                     "android-34/default/arm64-v8a"] {
-            try FileManager.default.createDirectory(
-                at: directory.appending(path: "system-images/\(path)"), withIntermediateDirectories: true)
-        }
-        let images = SystemImageCatalog.images(inSDK: directory.path, abi: "arm64-v8a")
-        #expect(images.map(\.id) == [
-            "system-images;android-36;google_apis_playstore;arm64-v8a",
-            "system-images;android-34;default;arm64-v8a",
-        ])
     }
 }

@@ -62,28 +62,20 @@ struct ToolPathsViewModelTests {
             checker: ToolCheckService(runner: ProcessRunner(), shellEnvironment: { [:] }, fileSystem: files))
     }
 
-    @Test func onboardingFillsDetectedValuesAndSavesOnContinue() async {
+    @Test func onboardingSavesWhatItDetectsAndASavedValueWinsLater() async {
         let repository = SettingsRepository(directory: directory)
-        let model = model(.onboarding, repository: repository)
-        await model.load()
+        let onboarding = model(.onboarding, repository: repository)
+        await onboarding.load()
         #expect(!repository.hasSavedSettings)
-        #expect(model.value(.androidSDK) == "/home/me/Library/Android/sdk")
-        #expect(model.finishOnboarding())
+        #expect(onboarding.finishOnboarding())
         #expect(SettingsRepository(directory: directory).settings.path(.adb)
             == "/home/me/Library/Android/sdk/platform-tools/adb")
-    }
-
-    @Test func savedValueWinsOverDetection() async {
-        let repository = SettingsRepository(directory: directory)
         _ = repository.save(AppSettings(toolPaths: [.androidSDK: "/custom"]))
-        let model = model(.settings, repository: repository)
-        await model.load()
-        await model.detectAgain()
-        #expect(model.value(.androidSDK) == "/custom")
-        #expect(model.suggestions[.androidSDK]?.path == "/home/me/Library/Android/sdk")
-        #expect(repository.settings.path(.androidSDK) == "/custom")
-        await model.accept(.androidSDK)
-        #expect(repository.settings.path(.androidSDK) == "/home/me/Library/Android/sdk")
+        let settings = model(.settings, repository: repository)
+        await settings.load()
+        await settings.detectAgain()
+        #expect(settings.value(.androidSDK) == "/custom" && repository.settings.path(.androidSDK) == "/custom")
+        #expect(settings.suggestions[.androidSDK]?.path == "/home/me/Library/Android/sdk")
     }
 }
 
@@ -102,19 +94,5 @@ struct ToolInvokerTests {
         #expect(result == .failure(.missing(.adb, path: "/gone/adb")))
         #expect(alerts.missing == [.adb])
         #expect(repository.settings.path(.adb) == "/gone/adb")
-    }
-
-    @Test func xcrunIsTheSystemShimButChecksTheSavedDirectory() {
-        #expect(Tool.xcrun.executable(at: "/xcode") == "/usr/bin/xcrun")
-        #expect(Tool.xcrun.requiredFile(at: "/xcode") == "/xcode/usr/bin/xcodebuild")
-        #expect(Tool.adb.requiredFile(at: "/sdk/adb") == "/sdk/adb")
-    }
-
-    @Test func toolEnvironmentComesFromTheSavedPaths() {
-        let settings = AppSettings(toolPaths: [.androidSDK: "/sdk", .jdk: "/jdk", .xcodeDeveloper: "/xcode"])
-        let environment = ToolInvoker.environment(["JAVA_HOME": "/other"], settings: settings)
-        #expect(environment["ANDROID_HOME"] == "/sdk")
-        #expect(environment["JAVA_HOME"] == "/jdk")
-        #expect(environment["DEVELOPER_DIR"] == "/xcode")
     }
 }

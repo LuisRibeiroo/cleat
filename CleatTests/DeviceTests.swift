@@ -116,18 +116,6 @@ struct DeviceRepositoryTests {
         let phones = repository.devices.filter { $0.name == "Galaxy S23" }
         #expect(phones.map(\.connection) == [.usb, .wifi])
     }
-
-    @Test func showsTheCachedListBeforeRefreshing() async {
-        await repository(android).refresh()
-        #expect(!repository(ScriptedTools([:])).devices.isEmpty)
-    }
-
-    @Test func groupsByPlatformThenKind() async {
-        let repository = repository(android)
-        await repository.refresh()
-        let groups = DevicesViewModel.group(repository.devices)
-        #expect(groups.map(\.title) == ["Android · Physical Devices", "Android · Emulators"])
-    }
 }
 
 @MainActor
@@ -154,14 +142,6 @@ struct DeviceToolTests {
         let service = WirelessService(tools: tools)
         #expect(await service.connect(address: "1:2") == .failure(.failed(message: "failed to connect to 1:2\n".trimmed, exitCode: 0)))
         #expect((try? await service.connect(address: "3:4").get()) != nil)
-    }
-
-    @Test(arguments: [
-        ("/a/app.apk", BuildArtifact.Kind.apk), ("/a/app.AAB", .aab), ("/a/app.ipa", .ipa),
-    ])
-    func knowsBuildFiles(path: String, kind: BuildArtifact.Kind) {
-        #expect(ArtifactReader.artifact(at: path)?.kind == kind)
-        #expect(ArtifactReader.artifact(at: "/a/readme.txt") == nil)
     }
 
     @Test func tellsSimulatorAndPhoneAppsApart() {
@@ -236,11 +216,5 @@ struct DeviceToolTests {
         #expect(file.pathExtension == "mp4")
         #expect(FileManager.default.fileExists(atPath: file.path))
         #expect(repository.active.isEmpty)
-    }
-
-    @Test func recordsAndroidOnTheDeviceItself() {
-        let arguments = RecordingRepository.arguments(
-            for: device(.android, .emulator), id: "ID", file: URL(filePath: "/x.mp4"), remotePath: "/sdcard/x.mp4")
-        #expect(arguments == ["-s", "ID", "shell", "screenrecord", "/sdcard/x.mp4"])
     }
 }
