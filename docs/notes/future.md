@@ -11,4 +11,4 @@ Not in v1. Kept so v1 design does not block them.
 
 ## An update check
 
-`cleat` or the app could tell that a newer release exists (a request to the GitHub API at most once a day) and print the update line for the way it was installed. Not built: it needs a decision on network access, and an update ends the running Runs (ADR-0006, ADR-0010).
+The app checks for a newer release itself (ADR-0010, "In-app update"). `cleat` could also tell that one exists and print the update line for the way it was installed. Not built.

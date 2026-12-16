@@ -42,4 +42,13 @@ Today Cleat is built by hand with Xcode. To give the `cleat` command to agents a
 
 - Done: `LuisRibeiroo/cleat` (public: `curl` and `releases/latest/download` need it) is on GitHub with release v0.1.0, and the cask lives in the shared tap `LuisRibeiroo/homebrew-tap` (`Casks/cleat.rb`, next to the formulae of other projects).
 - A Developer ID Application certificate would allow notarization and drop the quarantine workaround; not available now.
-- A check for a newer version inside the app or `cleat` is not built (a Run would end on update); `docs/notes/future.md`.
+- The app checks and installs updates itself (section 7). `cleat` has no update check yet; `docs/notes/future.md`.
+
+## 7. Updates inside the app
+
+Decision record: ADR-0010, "In-app update".
+
+- Settings › Updates: **Check for updates automatically** (on by default) and **Check Now**. Off means no check by itself.
+- A newer release adds a badge to the menu bar icon and an "Update to X…" row in the popover; a version is offered once per launch with a confirmation that lists the Runs that will stop.
+- Homebrew installs only get the `brew upgrade --cask cleat` command; the curl and manual installs are replaced by the app.
+- Tests: version and release parsing and the checksum in full; the check, the Homebrew guard and the installer's refusals (checksum, wrong app, wrong version, bad signature, unwritable folder) basic. The swap script was run against fake apps by hand; a full update from a published newer release has not been run.

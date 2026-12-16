@@ -24,6 +24,8 @@ brew install --cask luisribeiroo/tap/cleat
 brew upgrade --cask cleat
 ```
 
+The app also checks for a newer release on launch and once a day, and asks before it installs (a Homebrew copy is only told the `brew upgrade` command). Turn it off in Settings › Updates.
+
 Both put `Cleat.app` in `/Applications` and the `cleat` command for agents on your `PATH`
 (`cleat --version`, then `cleat doctor`). Uninstall: `install.sh --uninstall`, or
 `brew uninstall --cask cleat`. The app is signed ad hoc, not notarized; install it with one
