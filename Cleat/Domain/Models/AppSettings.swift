@@ -17,6 +17,9 @@ struct AppSettings: Codable, Equatable, Sendable {
 
     var appearance = AppearancePreference.system
 
+    /// Looks for a newer release on launch and once a day, and asks before installing it.
+    var autoUpdate = true
+
     /// The floating Cleat: when it shows, and where it sits on each display (by display UUID).
     var quickAccess = QuickAccessVisibility.whileRunning
     var quickAccessSize = HandleSize.large
@@ -47,6 +50,7 @@ struct AppSettings: Codable, Equatable, Sendable {
         logRetentionDays = try values.decodeIfPresent(Int.self, forKey: .logRetentionDays)
             ?? Self.defaultLogRetentionDays
         appearance = try values.decodeIfPresent(AppearancePreference.self, forKey: .appearance) ?? .system
+        autoUpdate = try values.decodeIfPresent(Bool.self, forKey: .autoUpdate) ?? true
         quickAccess = try values.decodeIfPresent(QuickAccessVisibility.self, forKey: .quickAccess) ?? .whileRunning
         quickAccessSize = try values.decodeIfPresent(HandleSize.self, forKey: .quickAccessSize) ?? .large
         dockPlacements = try values.decodeIfPresent([String: DockPlacement].self, forKey: .dockPlacements) ?? [:]
