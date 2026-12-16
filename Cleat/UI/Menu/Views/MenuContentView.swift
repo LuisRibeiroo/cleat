@@ -22,7 +22,7 @@ struct MenuContentView: View {
             }
             .frame(height: min(bodyHeight, LayoutSize.popoverMaxBodyHeight))
             Divider()
-            MenuFooterView(quickAccess: quickAccess)
+            MenuFooterView(quickAccess: quickAccess, updates: model.sources.updates)
         }
         .frame(width: LayoutSize.popoverWidth)
         .nauticalSurface()

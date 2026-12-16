@@ -26,6 +26,7 @@ struct CleatApp: App {
         // The test host must not delete the real Log Files of this Mac.
         if !options.isRunningTests {
             app.startLogRetention()
+            app.startUpdateChecks()
         }
         #if DEBUG
         if options.floodsLogs { app.startLogFlood() }
@@ -71,7 +72,9 @@ struct CleatApp: App {
 
         // Settings in a window, to open it without the menu bar item.
         Window("Settings Preview", id: "settings-preview") {
-            SettingsView(model: app.toolSettings, preferences: app.preferences, commandLine: app.commandLine)
+            SettingsView(
+                model: app.toolSettings, preferences: app.preferences, commandLine: app.commandLine,
+                updates: app.updates)
                 .tint(Palette.accent)
         }
         .defaultLaunchBehavior(LaunchOptions.current.previewsSettings ? .presented : .suppressed)
@@ -80,7 +83,9 @@ struct CleatApp: App {
         #endif
 
         Settings {
-            SettingsView(model: app.toolSettings, preferences: app.preferences, commandLine: app.commandLine)
+            SettingsView(
+                model: app.toolSettings, preferences: app.preferences, commandLine: app.commandLine,
+                updates: app.updates)
                 .tint(Palette.accent)
         }
     }

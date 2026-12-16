@@ -76,7 +76,8 @@ struct QuickHandleView: View {
 
     private var statusColor: Color {
         switch model.status {
-        case .idle: StateStyle.inactive
+        // An update waiting is not a state of a Run: the dot stays as when idle.
+        case .idle, .update: StateStyle.inactive
         case .starting: StateStyle.pending
         case .running: StateStyle.active
         case .failed: StateStyle.failed

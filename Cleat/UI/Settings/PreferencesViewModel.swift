@@ -36,6 +36,11 @@ final class PreferencesViewModel {
         NSApp.appearance = appearance.appearance
     }
 
+    var autoUpdate: Bool {
+        get { settings.settings.autoUpdate }
+        set { save { $0.autoUpdate = newValue } }
+    }
+
     var quickAccess: QuickAccessVisibility {
         get { settings.settings.quickAccess }
         set { save { $0.quickAccess = newValue } }

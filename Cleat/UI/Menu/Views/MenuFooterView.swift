@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MenuFooterView: View {
     @Bindable var quickAccess: QuickAccessViewModel
+    let updates: UpdatesViewModel?
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
@@ -16,6 +17,12 @@ struct MenuFooterView: View {
             }
             .padding(.horizontal, Spacing.small + 2)
             .padding(.vertical, Spacing.small - 1)
+            if let updates, let update = updates.available {
+                MenuUpdateRowView(update: update) {
+                    PopoverWindow.dismiss()
+                    Task { await updates.offerInstall() }
+                }
+            }
             row("Settings…", systemImage: "slider.horizontal.3") {
                 openSettings()
                 NSApp.activate()

@@ -4,6 +4,7 @@ struct SettingsView: View {
     let model: ToolPathsViewModel
     let preferences: PreferencesViewModel
     let commandLine: CommandLineViewModel
+    let updates: UpdatesViewModel
 
     var body: some View {
         ScrollView {
@@ -14,6 +15,7 @@ struct SettingsView: View {
                 LogSettingsSection(model: preferences)
                 CaptureSettingsSection(model: preferences)
                 CommandLineSettingsSection(model: commandLine)
+                UpdateSettingsSection(preferences: preferences, updates: updates)
                 ToolPathsSection(model: model)
                 HStack {
                     Button("Detect again") { Task { await model.detectAgain() } }

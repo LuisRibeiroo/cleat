@@ -8,7 +8,7 @@ final class MenuViewModel {
     /// The Cleat glyph, with a badge for each other state. Each badge has its own shape, so the
     /// state does not depend on color.
     enum Icon: CaseIterable {
-        case idle, starting, running, failed
+        case idle, starting, running, failed, update
 
         /// SF Symbol drawn beside the glyph.
         var badge: String? {
@@ -17,6 +17,7 @@ final class MenuViewModel {
             case .starting: "arrow.triangle.2.circlepath"
             case .running: "play.fill"
             case .failed: "exclamationmark.triangle.fill"
+            case .update: "arrow.down.circle.fill"
             }
         }
 
@@ -26,6 +27,7 @@ final class MenuViewModel {
             case .starting: "Cleat, a Run is starting"
             case .running: "Cleat, a Run is running"
             case .failed: "Cleat, a Run failed"
+            case .update: "Cleat, an update is available"
             }
         }
     }
@@ -39,6 +41,8 @@ final class MenuViewModel {
         let lastRun: LastRunRepository
         let projects: ProjectsViewModel
         let navigation: WindowNavigation
+        /// Nil only where there is nothing to update, as in tests of the menu.
+        var updates: UpdatesViewModel?
     }
 
     let sources: Sources
@@ -65,7 +69,8 @@ final class MenuViewModel {
         let runs = sources.runs.runs
         if runs.contains(where: { $0.isUnseenFailure }) { return .failed }
         if runs.contains(where: { $0.state == .starting }) { return .starting }
-        return runs.contains(where: { $0.state == .running }) ? .running : .idle
+        if runs.contains(where: { $0.state == .running }) { return .running }
+        return sources.updates?.available == nil ? .idle : .update
     }
 
     var activeRuns: [Run] { sources.runs.active }

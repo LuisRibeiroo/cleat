@@ -30,6 +30,7 @@ final class AppEnvironment {
     let menu: MenuViewModel
     let agent: AgentService
     let commandLine: CommandLineViewModel
+    let updates: UpdatesViewModel
 
     init(dataDirectory: URL) {
         settings = SettingsRepository(directory: dataDirectory)
@@ -74,9 +75,11 @@ final class AppEnvironment {
                 deviceLogs: deviceLogs, navigation: navigation),
             recordings: recordings)
 
+        updates = Self.updates(settings: settings, runs: runs, runner: runner)
         menu = MenuViewModel(sources: .init(
             runs: runs, runsModel: runsModel, devices: devices, deviceActions: deviceActions,
-            recordings: recordings, lastRun: lastRun, projects: projectsModel, navigation: navigation))
+            recordings: recordings, lastRun: lastRun, projects: projectsModel, navigation: navigation,
+            updates: updates))
 
         commandLine = CommandLineViewModel(
             installer: .standard(), searchPath: { [shell] in await shell.environment()["PATH"] })
@@ -101,6 +104,28 @@ final class AppEnvironment {
                 try? await Task.sleep(for: .seconds(86_400))
             }
         }
+    }
+
+    /// On launch and once a day while running, as long as Auto update is on.
+    func startUpdateChecks() {
+        Task { [updates] in
+            while !Task.isCancelled {
+                await updates.autoCheck()
+                try? await Task.sleep(for: .seconds(86_400))
+            }
+        }
+    }
+
+    private static func updates(
+        settings: SettingsRepository, runs: RunRepository, runner: any ProcessRunning
+    ) -> UpdatesViewModel {
+        let current = AppVersion(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "")
+            ?? AppVersion("0.0.0")!
+        let repository = UpdateRepository(
+            releases: ReleaseService(current: current),
+            installer: UpdateInstaller(runner: runner, bundleIdentifier: Bundle.main.bundleIdentifier ?? ""),
+            source: InstallSourceDetector().detect())
+        return UpdatesViewModel(repository: repository, settings: settings, runs: runs)
     }
 
     private static func detector(runner: any ProcessRunning, shell: ShellEnvironmentService) -> ToolDetectionService {
