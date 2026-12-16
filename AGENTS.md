@@ -43,8 +43,12 @@ Patterns:
 
 ## Testing
 
-- Full unit tests for critical code: tool output parsers, Run Configuration translation, Run lifecycle, Log Buffer and Log File limits.
-- Smoke tests for everything else: initial state, happy path, basic `Result` contract.
+Only critical flows get full tests. Everything else gets basic tests that show it works.
+
+- **Critical** (every branch, edge case and failure): tool output parsers, Run Configuration translation, Run lifecycle, Log Buffer and Log File limits.
+- **Everything else** (basic): initial state, happy path and at most one failure through the `Result` contract. No edge-case matrices, no tests of titles, sizes, colors or other constants.
+- Outside critical flows, add an edge-case test only to reproduce a real bug.
+- Prefer one test that walks a flow over several that each check one value of it.
 - Run only the tests covering your change. Run the full suite for cross-cutting changes or on request.
 - When a change breaks existing tests, list the affected files and why, and wait for confirmation before editing their assertions.
 
