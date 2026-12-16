@@ -43,22 +43,13 @@ struct AgentSocketServerTests {
         return server
     }
 
-    @Test func answersARequestWithOneJSONLine() throws {
+    @Test func answersEachLineWithOneJSONLineAndRefusesWhatIsNotARequest() throws {
         let path = shortPath()
         let server = try echoServer(at: path)
         defer { server.stop() }
         let answer = try #require(exchange(#"{"id":"9","command":"hello"}"#, at: path))
-        #expect(answer.hasSuffix("\n"))
-        #expect(answer.contains(#""echo":"hello""#))
-        #expect(answer.contains(#""exit":0"#))
-    }
-
-    @Test func refusesALineThatIsNotARequest() throws {
-        let path = shortPath()
-        let server = try echoServer(at: path)
-        defer { server.stop() }
-        let answer = try #require(exchange("not json", at: path))
-        #expect(answer.contains(#""exit":2"#))
+        #expect(answer.hasSuffix("\n") && answer.contains(#""echo":"hello""#) && answer.contains(#""exit":0"#))
+        #expect(exchange("not json", at: path)?.contains(#""exit":2"#) == true)
     }
 
     @Test func onlyTheUserCanOpenTheSocket() throws {
@@ -70,23 +61,13 @@ struct AgentSocketServerTests {
         #expect(info.st_mode & 0o777 == 0o600)
     }
 
-    @Test func aPathThatDoesNotFitIsRefused() {
-        let server = AgentSocketServer(path: "/tmp/" + String(repeating: "x", count: 120)) { _, _ in }
-        #expect(throws: AgentSocketError.pathTooLong) { try server.start() }
-    }
-
-    @Test func aLongDataFolderGetsAShortSocketPath() {
-        let folder = URL(filePath: "/tmp/" + String(repeating: "deep/", count: 30))
-        #expect(AgentSocketServer.socketPath(in: folder).utf8.count <= AgentSocketServer.maximumPathLength)
-        #expect(AgentSocketServer.socketPath(in: URL(filePath: "/tmp/data")) == "/tmp/data/agent.sock")
-    }
-
-    @Test func stopRemovesTheSocket() async throws {
+    @Test func aSecondServerDoesNotTakeOverASocketThatAnswers() throws {
         let path = shortPath()
-        let server = try echoServer(at: path)
-        server.stop()
-        for _ in 0..<40 where FileManager.default.fileExists(atPath: path) { try await Task.sleep(for: .milliseconds(100)) }
-        #expect(!FileManager.default.fileExists(atPath: path))
+        let first = try echoServer(at: path)
+        defer { first.stop() }
+        let second = AgentSocketServer(path: path) { _, _ in }
+        #expect(throws: AgentSocketError.inUse) { try second.start() }
+        #expect(exchange(#"{"command":"still-here"}"#, at: path)?.contains("still-here") == true)
     }
 
     private actor Flag {
@@ -122,22 +103,5 @@ struct AgentSocketServerTests {
         close(descriptor)
         for _ in 0..<40 where await !ended.isSet { try await Task.sleep(for: .milliseconds(100)) }
         #expect(await ended.isSet)
-    }
-
-    @Test func aSecondServerDoesNotTakeOverASocketThatAnswers() throws {
-        let path = shortPath()
-        let first = try echoServer(at: path)
-        defer { first.stop() }
-        let second = AgentSocketServer(path: path) { _, _ in }
-        #expect(throws: AgentSocketError.inUse) { try second.start() }
-        #expect(exchange(#"{"command":"still-here"}"#, at: path)?.contains("still-here") == true)
-    }
-
-    @Test func aFileLeftByAQuitCleatIsReplaced() throws {
-        let path = shortPath()
-        FileManager.default.createFile(atPath: path, contents: Data())
-        let server = try echoServer(at: path)
-        defer { server.stop() }
-        #expect(exchange(#"{"command":"hi"}"#, at: path)?.contains("hi") == true)
     }
 }

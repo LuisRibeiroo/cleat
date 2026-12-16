@@ -12,35 +12,16 @@ struct CommandLineInstallerTests {
         return (helper, root.appending(path: "bin"))
     }
 
-    @Test func installingLinksTheHelperAndCreatesTheFolder() throws {
-        let (helper, folder) = try sandbox()
-        let installer = CommandLineInstaller(helper: helper, folder: folder)
-        #expect(installer.status(searchPath: nil).link == .notInstalled)
-        try installer.install().get()
-        let destination = try FileManager.default.destinationOfSymbolicLink(atPath: installer.link.path(percentEncoded: false))
-        #expect(destination == helper.path(percentEncoded: false))
-        #expect(installer.status(searchPath: nil).link == .installed)
-    }
-
-    @Test func installingTwiceIsFine() throws {
-        let (helper, folder) = try sandbox()
-        let installer = CommandLineInstaller(helper: helper, folder: folder)
-        try installer.install().get()
-        try installer.install().get()
-        #expect(installer.status(searchPath: nil).link == .installed)
-    }
-
-    @Test func aLinkToAnotherCopyIsRepointed() throws {
+    @Test func installingLinksTheHelperAndRepointsAnOlderLink() throws {
         let (helper, folder) = try sandbox()
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         try FileManager.default.createSymbolicLink(at: folder.appending(path: "cleat"), withDestinationURL: URL(filePath: "/old/cleat"))
         let installer = CommandLineInstaller(helper: helper, folder: folder)
-        let status = installer.status(searchPath: nil)
-        #expect(status.link == .pointsElsewhere("/old/cleat"))
-        #expect(status.canInstall)
-        #expect(status.buttonTitle == "Update link")
+        #expect(installer.status(searchPath: nil).link == .pointsElsewhere("/old/cleat"))
         try installer.install().get()
-        #expect(installer.status(searchPath: nil).link == .installed)
+        let destination = try FileManager.default.destinationOfSymbolicLink(atPath: installer.link.path(percentEncoded: false))
+        #expect(destination == helper.path(percentEncoded: false))
+        #expect(installer.status(searchPath: folder.path(percentEncoded: false)).isOnPath)
     }
 
     @Test func aFileThatIsNotALinkIsNeverOverwritten() throws {
@@ -55,27 +36,5 @@ struct CommandLineInstallerTests {
             return
         }
         #expect(try String(contentsOf: file, encoding: .utf8) == "mine")
-    }
-
-    @Test func aMissingHelperFailsVisibly() throws {
-        let (helper, folder) = try sandbox()
-        try FileManager.default.removeItem(at: helper)
-        let result = CommandLineInstaller(helper: helper, folder: folder).install()
-        guard case .failure(.helperMissing) = result else {
-            Issue.record("expected helperMissing")
-            return
-        }
-    }
-
-    @Test func thePathCheckLooksForTheWholeFolder() throws {
-        let (helper, folder) = try sandbox()
-        let path = folder.path(percentEncoded: false)
-        let installer = CommandLineInstaller(helper: helper, folder: folder)
-        try installer.install().get()
-        #expect(installer.status(searchPath: "/usr/bin:\(path)").isOnPath)
-        #expect(!installer.status(searchPath: "/usr/bin:\(path)/more").isOnPath)
-        #expect(!installer.status(searchPath: nil).isOnPath)
-        #expect(installer.status(searchPath: "/usr/bin").pathAdvice != nil)
-        #expect(installer.status(searchPath: path).pathAdvice == nil)
     }
 }

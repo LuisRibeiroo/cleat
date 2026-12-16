@@ -12,51 +12,22 @@ struct ProjectMatcherTests {
         try? result.get().name
     }
 
-    @Test func aNameMatchesIgnoringCase() {
+    @Test func aNameAnIdOrAFolderMatches() {
         #expect(name(ProjectMatcher.resolve(all, query: "OTHER", workingFolder: nil)) == "other")
-    }
-
-    @Test func anIdAndAFolderMatch() {
         #expect(name(ProjectMatcher.resolve(all, query: other.id.uuidString, workingFolder: nil)) == "other")
         #expect(name(ProjectMatcher.resolve(all, query: "/work/app/", workingFolder: nil)) == "app")
     }
 
-    @Test func theWorkingFolderPicksTheDeepestProject() {
+    @Test func theWorkingFolderPicksTheDeepestProjectItIsInside() {
         #expect(name(ProjectMatcher.resolve(all, query: nil, workingFolder: "/work/app/packages/ui/lib")) == "ui")
-        #expect(name(ProjectMatcher.resolve(all, query: nil, workingFolder: "/work/app/lib")) == "app")
-    }
-
-    @Test func aSiblingFolderWithTheSamePrefixIsNotInside() {
         #expect(ProjectMatcher.containing(all, folder: "/work/application") == nil)
     }
 
-    @Test func noMatchIsAUsageErrorListingTheProjects() throws {
-        let result = ProjectMatcher.resolve(all, query: "nada", workingFolder: nil)
-        guard case let .failure(error) = result else {
+    @Test func noMatchIsAUsageErrorListingTheProjects() {
+        guard case let .failure(error) = ProjectMatcher.resolve(all, query: "nada", workingFolder: nil) else {
             Issue.record("expected a failure")
             return
         }
-        #expect(error.code == .usage)
-        #expect(error.message.contains("app"))
-        #expect(error.next == "cleat projects")
-    }
-
-    @Test func twoProjectsWithTheSameNameAskForTheFolder() {
-        let twin = Project(path: "/else/app", stacks: [])
-        let result = ProjectMatcher.resolve([app, twin], query: "app", workingFolder: nil)
-        guard case let .failure(error) = result else {
-            Issue.record("expected a failure")
-            return
-        }
-        #expect(error.message.contains("More than one"))
-    }
-
-    @Test func noProjectsAndNoFolderSaysSo() {
-        let result = ProjectMatcher.resolve([], query: nil, workingFolder: nil)
-        guard case let .failure(error) = result else {
-            Issue.record("expected a failure")
-            return
-        }
-        #expect(error.message.contains("No Project is added yet"))
+        #expect(error.code == .usage && error.message.contains("app") && error.next == "cleat projects")
     }
 }

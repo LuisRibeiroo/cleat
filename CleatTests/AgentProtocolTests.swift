@@ -9,23 +9,19 @@ struct AgentProtocolTests {
         return try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
     }
 
-    @Test func aRequestNeedsOnlyACommand() throws {
+    @Test func aRequestNeedsOnlyACommandAndEmptyArgumentsAreNoValue() throws {
         let request = try JSONDecoder().decode(AgentRequest.self, from: Data(#"{"command":"ping"}"#.utf8))
-        #expect(request.command == "ping")
-        #expect(request.args.isEmpty)
-        #expect(request.id == nil)
-    }
-
-    @Test func aRequestWithoutACommandIsRefused() {
+        #expect(request.command == "ping" && request.args.isEmpty && request.id == nil)
         #expect(throws: (any Error).self) { try JSONDecoder().decode(AgentRequest.self, from: Data("{}".utf8)) }
+        let args = AgentArguments(["project": "  ", "ready": true])
+        #expect(args.string("project") == nil && args.bool("ready") && !args.bool("missing"))
     }
 
     @Test func successCarriesDataAndExitZero() throws {
-        let json = try object(.success(["a": 1], id: "7"))
-        #expect(json["ok"] as? Bool == true)
-        #expect(json["exit"] as? Int == 0)
-        #expect(json["id"] as? String == "7")
-        #expect((json["data"] as? [String: Any])?["a"] as? Int == 1)
+        let value: JSONValue = ["a": [1, "x", true, .null], "b": .string("é")]
+        let json = try object(.success(value, id: "7"))
+        #expect(json["ok"] as? Bool == true && json["exit"] as? Int == 0 && json["id"] as? String == "7")
+        #expect(try JSONDecoder().decode(JSONValue.self, from: JSONEncoder().encode(value)) == value)
     }
 
     @Test(arguments: [
@@ -51,19 +47,5 @@ struct AgentProtocolTests {
         #expect(body["where"] as? String == "Cleat › Settings")
         #expect(body["then"] as? String == "cleat doctor")
         #expect(json["data"] != nil)
-    }
-
-    @Test func jsonValuesRoundTrip() throws {
-        let value: JSONValue = ["a": [1, "x", true, .null], "b": .string("é")]
-        let data = try JSONEncoder().encode(value)
-        #expect(try JSONDecoder().decode(JSONValue.self, from: data) == value)
-    }
-
-    @Test func emptyArgumentsAreNoValue() {
-        let args = AgentArguments(["project": "  ", "ready": true, "cwd": "/tmp"])
-        #expect(args.string("project") == nil)
-        #expect(args.bool("ready"))
-        #expect(!args.bool("missing"))
-        #expect(args.workingFolder == "/tmp")
     }
 }

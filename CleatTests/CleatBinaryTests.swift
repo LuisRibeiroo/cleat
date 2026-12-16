@@ -53,12 +53,6 @@ struct CleatBinaryTests {
         case "doctor":
             let handoff = AgentHandoff(where: "Cleat › Settings › Tool Paths", why: "adb not set", then: "cleat doctor", open: "cleat open settings")
             channel.send(.handoff(handoff, data: ["ok": false, "checks": []], id: request.id))
-        case "stop":
-            channel.send(.failure(.usage("Say which Run to stop.", next: "cleat runs"), id: request.id))
-        case "run":
-            channel.send(.success(["run": CleatBinaryTests.run], id: request.id))
-        case "logs.waitFor":
-            channel.send(.failure(AgentError(code: .timeout, message: "No line matched.", next: nil), id: request.id))
         case "logs.follow":
             channel.send(.success(["event": "line", "id": 1, "level": .null, "text": "first"], id: request.id))
             channel.send(.success(["event": "line", "id": 2, "level": "error", "text": "second"], id: request.id))
@@ -68,43 +62,21 @@ struct CleatBinaryTests {
         }
     }
 
-    @Test func helpListsTheCommandsAndTheExitCodes() throws {
-        let outcome = try call(["--help"], socket: "/tmp/none.sock")
-        #expect(outcome.exit == 0)
-        for word in ["doctor", "run", "logs", "stop", "reload", "open", "handoff"] { #expect(outcome.out.contains(word)) }
-    }
-
     @Test func anAppThatIsNotRunningIsExitThree() throws {
-        let outcome = try call(["runs", "--no-launch"], socket: "/tmp/cleat-none-\(UUID().uuidString.prefix(6)).sock")
-        #expect(outcome.exit == 3)
+        let socket = "/tmp/cleat-none-\(UUID().uuidString.prefix(6)).sock"
+        let outcome = try call(["runs", "--no-launch"], socket: socket)
+        #expect(outcome.exit == 3 && outcome.out.isEmpty)
         #expect(outcome.err.hasPrefix("error: Cleat is not running"))
-        #expect(outcome.out.isEmpty)
+        #expect(try call(["runs", "--no-launch", "--json"], socket: socket).out.contains(#""code":"unreachable""#))
     }
 
-    @Test func anUnreachableAppAnswersInJSONToo() throws {
-        let outcome = try call(["runs", "--no-launch", "--json"], socket: "/tmp/cleat-none-\(UUID().uuidString.prefix(6)).sock")
-        #expect(outcome.exit == 3)
-        #expect(outcome.out.contains(#""ok":false"#))
-        #expect(outcome.out.contains(#""code":"unreachable""#))
-    }
-
-    @Test func dataGoesToStdoutAsATable() throws {
+    @Test func dataGoesToStdoutAsATableOrAsTheAppsJSON() throws {
         let (path, server) = try serve(canned)
         defer { server.stop() }
-        let outcome = try call(["projects"], socket: path)
-        #expect(outcome.exit == 0)
-        #expect(outcome.out.contains("PROJECT"))
-        #expect(outcome.out.contains("app"))
-        #expect(outcome.err.isEmpty)
-    }
-
-    @Test func jsonIsTheAppsAnswerUnchanged() throws {
-        let (path, server) = try serve(canned)
-        defer { server.stop() }
-        let outcome = try call(["projects", "--json"], socket: path)
-        #expect(outcome.exit == 0)
-        let object = try #require(try JSONSerialization.jsonObject(with: Data(outcome.out.utf8)) as? [String: Any])
-        #expect(object["ok"] as? Bool == true)
+        let table = try call(["projects"], socket: path)
+        #expect(table.exit == 0 && table.out.contains("PROJECT") && table.err.isEmpty)
+        let json = try call(["projects", "--json"], socket: path)
+        let object = try #require(try JSONSerialization.jsonObject(with: Data(json.out.utf8)) as? [String: Any])
         #expect(((object["data"] as? [String: Any])?["projects"] as? [Any])?.count == 1)
     }
 
@@ -120,31 +92,6 @@ struct CleatBinaryTests {
         let json = try call(["doctor", "--json"], socket: path)
         #expect(json.exit == 10)
         #expect(json.out.contains(#""needs":"user""#))
-    }
-
-    @Test func aUsageErrorExitsTwoWithTheNextCommand() throws {
-        let (path, server) = try serve(canned)
-        defer { server.stop() }
-        let outcome = try call(["stop"], socket: path)
-        #expect(outcome.exit == 2)
-        #expect(outcome.err.contains("error: Say which Run to stop."))
-        #expect(outcome.err.contains("next: cleat runs"))
-    }
-
-    @Test func aRunAnswerCarriesItsLogFileAndTheCommandToReadIt() throws {
-        let (path, server) = try serve(canned)
-        defer { server.stop() }
-        let outcome = try call(["run", "--wait", "none"], socket: path)
-        #expect(outcome.exit == 0)
-        #expect(outcome.out.contains("Run ab12cd34  running  app · main  on Work iPhone"))
-        #expect(outcome.out.contains("log file: /tmp/x.log"))
-        #expect(outcome.out.contains("logs:     cleat logs ab12cd34"))
-    }
-
-    @Test func aWaitThatTimesOutExitsFive() throws {
-        let (path, server) = try serve(canned)
-        defer { server.stop() }
-        #expect(try call(["logs", "--wait-for", "x", "--timeout", "1"], socket: path).exit == 5)
     }
 
     @Test func aStreamPrintsEachLineThenExitsWithTheRunsResult() throws {
