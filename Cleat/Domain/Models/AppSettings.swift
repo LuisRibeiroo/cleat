@@ -22,6 +22,8 @@ struct AppSettings: Codable, Equatable, Sendable {
 
     /// The floating Cleat: when it shows, and where it sits on each display (by display UUID).
     var quickAccess = QuickAccessVisibility.whileRunning
+    /// The mode before Always, which the menu switch goes back to.
+    private(set) var quickAccessBeforeAlways = QuickAccessVisibility.whileRunning
     var quickAccessSize = HandleSize.large
     var dockPlacements: [String: DockPlacement] = [:]
 
@@ -52,8 +54,16 @@ struct AppSettings: Codable, Equatable, Sendable {
         appearance = try values.decodeIfPresent(AppearancePreference.self, forKey: .appearance) ?? .system
         autoUpdate = try values.decodeIfPresent(Bool.self, forKey: .autoUpdate) ?? true
         quickAccess = try values.decodeIfPresent(QuickAccessVisibility.self, forKey: .quickAccess) ?? .whileRunning
+        quickAccessBeforeAlways = try values.decodeIfPresent(
+            QuickAccessVisibility.self, forKey: .quickAccessBeforeAlways) ?? .whileRunning
         quickAccessSize = try values.decodeIfPresent(HandleSize.self, forKey: .quickAccessSize) ?? .large
         dockPlacements = try values.decodeIfPresent([String: DockPlacement].self, forKey: .dockPlacements) ?? [:]
+    }
+
+    /// Changes when the floating Cleat shows, remembering what the menu switch goes back to.
+    mutating func showQuickAccess(_ mode: QuickAccessVisibility) {
+        if quickAccess != .always { quickAccessBeforeAlways = quickAccess }
+        quickAccess = mode
     }
 
     func path(_ kind: ToolKind) -> String? {

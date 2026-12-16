@@ -40,11 +40,11 @@ final class QuickAccessViewModel {
     var visibility: QuickAccessVisibility { visibilityOverride ?? preferences.quickAccess }
     var isVisible: Bool { visibility.isShown(hasActiveRun: !menu.activeRuns.isEmpty) }
 
-    /// The menu's switch. It shows what is on screen now, and sets the saved choice, which Settings
-    /// can still change to "While a Run is active".
+    /// The menu's switch: on is Always, off goes back to the mode before it. So it can be off
+    /// while the floating Cleat is on screen for an active Run.
     var isSwitchedOn: Bool {
-        get { isVisible }
-        set { preferences.quickAccess = .forSwitch(on: newValue) }
+        get { visibility == .always }
+        set { preferences.quickAccess = newValue ? .always : preferences.quickAccessBeforeAlways }
     }
 
     var activeRuns: [Run] { menu.activeRuns }

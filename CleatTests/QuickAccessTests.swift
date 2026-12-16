@@ -82,12 +82,17 @@ struct QuickAccessModelTests {
             projectID: UUID(), configurationID: "x", title: "simple_fit · main", deviceID: nil, deviceName: nil))
     }
 
-    @Test func theMenuSwitchSetsAlwaysOrOffAndShowsWhatIsOnScreen() {
+    @Test func theMenuSwitchGoesBetweenAlwaysAndTheModeBeforeIt() {
         #expect(!model.isVisible && !model.isSwitchedOn)
         model.isSwitchedOn = true
         #expect(model.preferences.quickAccess == .always && model.isVisible)
         model.isSwitchedOn = false
-        #expect(model.preferences.quickAccess == .off && !model.isVisible)
+        #expect(model.preferences.quickAccess == .whileRunning && !model.isVisible)
+
+        model.preferences.quickAccess = .off
+        model.isSwitchedOn = true
+        model.isSwitchedOn = false
+        #expect(model.preferences.quickAccess == .off)
     }
 
     @Test func theMenuActsOnTheLastRunWhenNoneIsActive() {

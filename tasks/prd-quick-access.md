@@ -40,6 +40,8 @@ Always at the bottom: Open Cleat, Settings…. Reload shows its result ("Reloade
 
 Settings › Floating Cleat: **While a Run is active** (the default), **Always**, **Off**. Next to it, **Size**: Small (0.6), Medium (0.8) and Large (1, the original size, the default); the cleat, cable, plug and dot scale together. By default it is on screen only while a Run is starting or running, so it never sits there for nothing; when the last Run ends it goes away, and the last Run is then reached from the menu bar popover.
 
+The **Floating Cleat** switch of the menu bar popover is on when the mode is **Always**. Turning it off goes back to the mode saved before Always, **While a Run is active** or **Off**.
+
 It shows on the **active display only**, the one with the window that has the focus, and follows it when the focus changes displays (checked once a second, and when the displays change). The menu stays on the display where it was opened.
 
 ## 4. Strategy

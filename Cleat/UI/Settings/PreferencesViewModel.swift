@@ -43,8 +43,10 @@ final class PreferencesViewModel {
 
     var quickAccess: QuickAccessVisibility {
         get { settings.settings.quickAccess }
-        set { save { $0.quickAccess = newValue } }
+        set { save { $0.showQuickAccess(newValue) } }
     }
+
+    var quickAccessBeforeAlways: QuickAccessVisibility { settings.settings.quickAccessBeforeAlways }
 
     var quickAccessSize: HandleSize {
         get { settings.settings.quickAccessSize }
