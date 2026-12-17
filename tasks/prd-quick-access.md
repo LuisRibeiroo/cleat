@@ -14,11 +14,11 @@ A small flat Cleat icon that stays pinned to a screen edge, over every app, so t
 - **Never subject to the system's edge behavior:** while the handle is dragged, the pointer is held 4 pt inside every outer edge of the displays (a side shared with another display can still be crossed), and the panel follows the pointer, so the Dock set to auto-hide never slides in and no hot corner fires because of the handle. The panels also opt out of window tiling (`fullScreenDisallowsTiling`), whatever the system setting is. The logic is `PointerGuard`, a pure function with a full unit test.
 - **Always in front:** the handle sits at the window level just above the overlay level (`PanelLevel.handle`), and the quick menu one above it. At `.floating`, shared with other apps' always-on-top windows (Simulator's "Keep on top", previews), whichever was ordered front last won, and the handle ended up behind them and could not be clicked. Checked with a second app's always-on-top window over the handle (covered before, in front and clickable after) and with another app's full-screen Space (still visible).
 - **Click:** opens the quick menu beside the handle, on the inside edge. Esc or a click elsewhere closes it. A click on an action runs it and keeps the menu open for Hot Reload and Hot Restart, and closes it for the others.
-- **Status:** a dot on the tip of the cable, so it travels with it when the cable runs out: green while a Run is running, amber while starting, red for an unseen failure, gray otherwise.
+- **Status:** a dot on the tip of the cable, so it travels with it when the cable runs out: green while a Run is running, amber while starting, red while a failure is not dismissed, gray otherwise.
 
 ### Quick menu target
 
-1. The Run that is active. With more than one, the most recent; the menu lists the others as a row to switch to. Its header shows the app, the Run Configuration and the Device, the state and how long it has been up.
+1. The Run of the shown tab: active, or failed and not dismissed. By default the newest active one, else the newest failure. Its header shows the app, the Run Configuration and the Device, the state and how long it has been up.
 2. Otherwise the last Run (from the Last Run record): "Run again" and "Show Log".
 3. Otherwise nothing ran yet: "Open Cleat" and "Add a Project".
 
@@ -26,9 +26,16 @@ A small flat Cleat icon that stays pinned to a screen edge, over every app, so t
 |---|---|
 | Active Flutter Run | Hot Reload, Hot Restart, Stop, Show Log |
 | Active command Run | Stop, Show Log |
-| Failed Run, unseen | Show Log, Run again, Dismiss |
+| Failed Run, not dismissed | Show Log, Run again, Dismiss |
 | Last Run, ended | Run again, Show Log |
 | None | Open Cleat |
+
+**Tabs:** with more than one Run that is active or failed, a strip above the header has a tab for each: app icon, app, Device (the Run Configuration when there is none) and state. Up to three share the width; more scroll sideways, with a button on each side that has more.
+
+- A failed Run's tab stays until **Dismiss** or **Run again**. Looking at its log does not remove it.
+- A failed tab is red, with a "!" on its icon and a button to dismiss it; with the pointer over it, **Run again** too, without switching to it. A dot on a scroll button says a failed tab is out of view that way.
+- **Run again** restarts that Run in the same tab. **Dismiss** removes the tab only, and the log stays in the window. When the shown tab goes, the one before it takes its place.
+- An open menu keeps its tab: a Run failing or starting does not switch it away.
 
 **Header icon:** the Project's app icon when it has one (the detected one, or the one the user chose), else the Cleat.
 
@@ -38,7 +45,7 @@ Always at the bottom: Open Cleat, Settings…. Reload shows its result ("Reloade
 
 ## 3. Visibility
 
-Settings › Floating Cleat: **While a Run is active** (the default), **Always**, **Off**. Next to it, **Size**: Small (0.6), Medium (0.8) and Large (1, the original size, the default); the cleat, cable, plug and dot scale together. By default it is on screen only while a Run is starting or running, so it never sits there for nothing; when the last Run ends it goes away, and the last Run is then reached from the menu bar popover.
+Settings › Floating Cleat: **While a Run is active** (the default; a failed Run counts until dismissed), **Always**, **Off**. Next to it, **Size**: Small (0.6), Medium (0.8) and Large (1, the original size, the default); the cleat, cable, plug and dot scale together. By default it is on screen only while a Run is starting or running, so it never sits there for nothing; when the last Run ends, and no failure is left to dismiss, it goes away, and the last Run is then reached from the menu bar popover.
 
 The **Floating Cleat** switch of the menu bar popover is on when the mode is **Always**. Turning it off goes back to the mode saved before Always, **While a Run is active** or **Off**.
 
@@ -51,7 +58,7 @@ It shows on the **active display only**, the one with the window that has the fo
 - **State:** a `QuickAccessViewModel` derived from the existing `MenuViewModel` and `RunsViewModel`. It picks the target (section 2) and exposes the actions; the actions call the commands that exist (`Run.reload`, stop, show log, `runAgain`). No new Run logic.
 - **Docking:** a pure function from a drop point and the display's visible frame to an edge and a vertical fraction. It is the part with a full unit test. Position is saved in settings as edge plus fraction, per display. A change of displays re-places the handle.
 - **Tokens:** Nautical (ADR-0008): petrol tab, sand menu, `StateStyle` for the dot. The glyph is a vector asset from `assets/statusbar-icon-a.svg`, flat, drawn in the tab's ink color with the rope in the "good" green.
-- **Debug (DEBUG builds):** `--quick-access=always|running|off` forces the setting without saving it; `--quick-access-state=hover|menu|pulse` shows the handle with the cable out, the menu open, or the cable going out and back every 3 s, with no pointer; `--tool=begin:<folder>` adds a folder as a Project and starts its first Run Configuration that needs no Device; `--fullscreen-test=<folder>` is the check of section 7.
+- **Debug (DEBUG builds):** `--quick-access=always|running|off` forces the setting without saving it; `--quick-access-state=hover|menu|menu-tab-hover|pulse` shows the handle with the cable out, the menu open (with failed tabs as under the pointer), or the cable going out and back every 3 s, with no pointer; `--tool=begin:<folder>` adds a folder as a Project and starts its first Run Configuration that needs no Device (`beginall` starts every one); `--fullscreen-test=<folder>` is the check of section 7.
 
 ## 5. Out of scope for now
 
@@ -59,7 +66,7 @@ A global keyboard shortcut, per-Project handles, and showing logs inside the men
 
 ## 6. Tests
 
-Full: docking function (edges, bounds, small and many displays). Smoke: target selection (active, failed, last, none), the visibility setting, and the action list per target.
+Full: docking function (edges, bounds, small and many displays). Smoke: target selection (active, failed, last, none), the visibility setting, the action list per target, and the tabs (kept until dismissed, run again in place, scrolling).
 
 ## 7. Checks and open points
 

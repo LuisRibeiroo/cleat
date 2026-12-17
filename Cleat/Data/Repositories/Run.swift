@@ -23,10 +23,19 @@ final class Run: Identifiable {
     private(set) var reloadFailed = false
     /// The user looked at, or dismissed, its failure.
     private(set) var isSeen = false
+    /// The user dismissed its failure. Looking at the log is not dismissing it.
+    private(set) var isDismissed = false
+    /// Set on a restart, so the new Run keeps the place of the one it replaces.
+    var inheritedTabOrder: Date?
+    var tabOrder: Date { inheritedTabOrder ?? startedAt }
 
-    var isUnseenFailure: Bool {
-        guard case .failed = state else { return false }
-        return !isSeen
+    var isUnseenFailure: Bool { hasFailed && !isSeen }
+
+    /// The floating Cleat keeps a tab for it until then.
+    var isUndismissedFailure: Bool { hasFailed && !isDismissed }
+
+    private var hasFailed: Bool {
+        if case .failed = state { true } else { false }
     }
 
     @ObservationIgnored let session: RunSession
@@ -83,6 +92,11 @@ final class Run: Identifiable {
 
     func markSeen() {
         isSeen = true
+    }
+
+    func dismiss() {
+        isSeen = true
+        isDismissed = true
     }
 
     func finish(_ final: RunState) {

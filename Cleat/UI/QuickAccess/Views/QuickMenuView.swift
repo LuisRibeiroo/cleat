@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The quick menu of the floating Cleat: acts on the active Run, else on the last one.
+/// The quick menu of the floating Cleat: acts on the Run of the shown tab, else on the last one.
+/// With more than one active or failed Run it has a tab for each.
 struct QuickMenuView: View {
     let model: QuickAccessViewModel
     /// Tells the panel how tall the menu is.
@@ -8,6 +9,7 @@ struct QuickMenuView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if model.hasTabs { QuickMenuTabStripView(model: model) }
             header
             VStack(alignment: .leading, spacing: Spacing.small) { actions }
                 .padding(Spacing.medium)
@@ -23,6 +25,7 @@ struct QuickMenuView: View {
             await model.loadIcon()
             await model.loadLogHistory()
         }
+        .task(id: model.listedRuns.map(\.id)) { await model.loadTabIcons() }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heightChanged($0) }
     }
 
@@ -30,7 +33,9 @@ struct QuickMenuView: View {
     private var header: some View {
         switch model.target {
         case let .active(run):
-            QuickMenuRunHeaderView(run: run, icon: model.icon)
+            runHeader(run)
+        case let .failed(run) where model.hasTabs:
+            runHeader(run)
         case let .failed(run):
             QuickMenuHeaderView(
                 title: "\(run.title) failed", subtitle: run.state.title, icon: model.icon, dot: StateStyle.failed)
@@ -40,6 +45,12 @@ struct QuickMenuView: View {
         case .none:
             QuickMenuHeaderView(title: "Nothing has run yet", subtitle: "Add a Project, then run it from Cleat")
         }
+    }
+
+    private func runHeader(_ run: Run) -> some View {
+        QuickMenuRunHeaderView(
+            run: run, icon: model.icon,
+            topPadding: model.hasTabs ? LayoutSize.quickMenuTabPadding : Spacing.medium + 2)
     }
 
     @ViewBuilder

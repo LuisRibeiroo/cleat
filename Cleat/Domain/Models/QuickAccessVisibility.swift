@@ -12,9 +12,10 @@ enum QuickAccessVisibility: String, Codable, CaseIterable, Identifiable, Sendabl
         }
     }
 
-    func isShown(hasActiveRun: Bool) -> Bool {
+    /// A failed Run that was not dismissed keeps it on screen like an active one.
+    func isShown(hasActiveRun: Bool, hasFailure: Bool = false) -> Bool {
         switch self {
-        case .whileRunning: hasActiveRun
+        case .whileRunning: hasActiveRun || hasFailure
         case .always: true
         case .off: false
         }

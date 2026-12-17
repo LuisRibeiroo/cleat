@@ -25,11 +25,6 @@ struct QuickMenuRunView: View {
                 Text(message).font(.caption.weight(.medium)).foregroundStyle(StateStyle.active)
             }
             QuickMenuLogView(model: model)
-            if model.activeRuns.count > 1 {
-                QuickMenuRowView(
-                    title: "Switch Run", detail: "\(model.activeRuns.count) active", systemImage: "arrow.left.arrow.right",
-                    action: model.nextRun)
-            }
         }
     }
 }

@@ -2,7 +2,7 @@
 /// Opens what only a row's menu reaches, to verify it on screen: `--tool=<action>:<argument>`
 /// with `wireless`, `install:<path>`, `launch:<device>`, `link:<device>`, `record:<device>`,
 /// `screenshot:<device>`, `applogs:<device>`, `devicelogs:<device>`, `writelogs:<device>`, `files`,
-/// `menu:<file>`, `flutter:<device>`, `leftover:<pid>` or `ready:<file>`.
+/// `menu:<file>`, `flutter:<device>`, `begin:<folder>`, `beginall:<folder>`, `leftover:<pid>` or `ready:<file>`.
 extension AppEnvironment {
     func run(debugTool: String) async {
         let parts = debugTool.split(separator: ":", maxSplits: 1).map(String.init)
@@ -11,7 +11,8 @@ extension AppEnvironment {
         case "wireless": deviceTools.sheet = .wireless
         case "install": deviceTools.openBuild(argument)
         case "menu": await dumpMenu(to: argument)
-        case "begin": await beginFirstConfiguration(ofProjectAt: argument)
+        case "begin": await beginConfigurations(ofProjectAt: argument, limit: 1)
+        case "beginall": await beginConfigurations(ofProjectAt: argument, limit: .max)
         case "leftover": recordLeftover(argument)
         case "ready": writeStartupTime(to: argument)
         case "files":
@@ -43,15 +44,16 @@ extension AppEnvironment {
     }
 
     /// `--tool=begin:<folder>`: adds the folder as a Project and starts its first Run Configuration
-    /// that needs no Device, to see the app with a Run active.
-    private func beginFirstConfiguration(ofProjectAt path: String) async {
+    /// that needs no Device, to see the app with a Run active. `beginall` starts every one, to see
+    /// it with several.
+    private func beginConfigurations(ofProjectAt path: String, limit: Int) async {
         projectsModel.add(path: path)
         try? await Task.sleep(for: .seconds(2))
         guard let project = projectsModel.projects.last else { return }
         await projectsModel.load(project.id)
-        guard let configuration = projectsModel.configurations(for: project.id).first(where: { !$0.needsDevice })
-        else { return }
-        runsModel.begin(configuration, of: project, on: nil)
+        for configuration in projectsModel.configurations(for: project.id).filter({ !$0.needsDevice }).prefix(limit) {
+            runsModel.begin(configuration, of: project, on: nil)
+        }
     }
 }
 #endif

@@ -14,7 +14,7 @@ struct MenuFailedRunCardView: View {
             if let device = run.device { MenuRunDeviceView(device: device) }
             HStack(spacing: Spacing.small - 2) {
                 Button("Show Log", systemImage: "text.alignleft", action: showLog)
-                Button("Dismiss", systemImage: "xmark") { run.markSeen() }
+                Button("Dismiss", systemImage: "xmark") { run.dismiss() }
             }
             .buttonStyle(.bordered)
             .controlSize(.small)

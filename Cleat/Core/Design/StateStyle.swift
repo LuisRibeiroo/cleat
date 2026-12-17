@@ -27,4 +27,11 @@ enum Tint {
     static let border = 0.6
     /// A picture behind a list, faint enough that the rows read over it.
     static let watermark = 0.1
+    /// The tabs of the quick menu, washed over its petrol.
+    static let tab = 0.05
+    static let tabStroke = 0.35
+    static let tabFailed = 0.24
+    static let tabFailedActive = 0.45
+    static let tabFailedStroke = 0.55
+    static let tabButton = 0.18
 }

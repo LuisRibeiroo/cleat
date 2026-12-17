@@ -123,9 +123,57 @@ struct QuickAccessModelTests {
         rememberLastRun()
         #expect(changed.withLock { $0 })
     }
+
+    private func start(_ command: String, of project: Project) -> Run {
+        let step = CommandStep(label: command, line: .shell(command), workingDirectory: folder.path)
+        return environment.runsModel.begin(
+            RunConfiguration(name: command, source: .tasks, kind: .command(step)), of: project, on: nil)
+    }
+
+    /// Waits for something a child process does.
+    private func eventually(_ condition: () -> Bool) async -> Bool {
+        for _ in 0..<200 {
+            if condition() { return true }
+            try? await Task.sleep(for: .milliseconds(25))
+        }
+        return false
+    }
+
+    @Test func aFailedRunKeepsItsTabUntilDismissedAndRunsAgainInPlace() async {
+        model.isSwitchedOn = false
+        let project = Project(path: folder.path)
+        let server = start("sleep 30", of: project)
+        let build = start("exit 3", of: project)
+        #expect(await eventually { build.isUndismissedFailure })
+
+        model.showLog()
+        model.select(build)
+        model.showLog()
+        #expect(model.listedRuns.map(\.id) == [server.id, build.id] && model.status == .failed)
+
+        model.isMenuOpen = true
+        await model.rerun(build)
+        await model.rerun(build)
+        let again = model.listedRuns.last
+        #expect(model.listedRuns.count == 2 && again?.id != build.id && model.shownRun?.id == again?.id)
+
+        #expect(await eventually { again?.isUndismissedFailure == true })
+        await model.stop(server)
+        #expect(!model.hasTabs && model.isVisible)
+        if let again { model.dismiss(again) }
+        #expect(model.listedRuns.isEmpty && !model.isVisible)
+    }
 }
 
 struct QuickMenuContentTests {
+    @Test func aFewTabsShareTheWidthAndMoreScrollToShowTheShownOne() {
+        #expect(RunTabLayout(count: 3).maxOffset == 0)
+        let many = RunTabLayout(count: 6)
+        #expect(many.offset(revealing: 5, from: 0) == many.maxOffset)
+        #expect(many.offset(revealing: 0, from: many.maxOffset) == 0)
+        #expect(many.isAhead(5, offset: 0) && many.isBehind(0, offset: many.maxOffset))
+    }
+
     @Test func elapsedTimeReadsAsMinutesAndSecondsThenHours() {
         let now = Date(timeIntervalSince1970: 10_000)
         #expect(now.addingTimeInterval(-134).elapsedText(now: now) == "2:14")

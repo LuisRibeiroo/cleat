@@ -48,7 +48,7 @@ final class QuickAccessController {
                     try? await Task.sleep(for: .seconds(3))
                 }
             }
-        case "menu", "menu-hover":
+        case "menu", "menu-hover", "menu-tab-hover":
             // Waits for the handle, which may only appear once a Run starts.
             Task {
                 while !model.isVisible { try? await Task.sleep(for: .milliseconds(300)) }

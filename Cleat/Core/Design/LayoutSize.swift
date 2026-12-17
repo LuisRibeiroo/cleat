@@ -43,6 +43,26 @@ enum LayoutSize {
     static let logPreviewRow: CGFloat = 16
     static let quickMenuIcon: CGFloat = 34
     static let quickMenuGap: CGFloat = 8
+    /// This many tabs share the menu's width; more keep `quickMenuTabWidth` and scroll.
+    static let quickMenuTabsShown = 3
+    static let quickMenuTabWidth: CGFloat = 104
+    static let quickMenuTabHeight: CGFloat = 36
+    static let quickMenuTabPadding: CGFloat = 10
+    static let quickMenuTabGap: CGFloat = 6
+    static let quickMenuTabIcon: CGFloat = 18
+    static let quickMenuTabBadge: CGFloat = 11
+    static let quickMenuTabClose: CGFloat = 16
+    static let quickMenuTabAction: CGFloat = 24
+    static let quickMenuTabScroll: CGFloat = 22
+    static let quickMenuTabFade: CGFloat = 56
+    static let quickMenuTabDot: CGFloat = 6
+    /// The ring around the dot of a failure out of view.
+    static let quickMenuTabDotRing: CGFloat = 1.5
+    /// Share of a round button's side taken by its symbol.
+    static let roundButtonSymbolRatio: CGFloat = 0.45
+    /// Shares of an icon tile's side taken by the Cleat drawn in it.
+    static let glyphWidthRatio: CGFloat = 0.65
+    static let glyphHeightRatio: CGFloat = 0.41
     static let statusDot: CGFloat = 9
     static let paneFieldWidth: CGFloat = 240
     static let projectHeaderIcon: CGFloat = 48

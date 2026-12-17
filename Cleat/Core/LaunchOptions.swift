@@ -2,7 +2,7 @@ import AppKit
 
 /// Debug-only launch arguments used to verify the UI without touching real settings:
 /// `--open-window`, `--preview-popover`, `--preview-settings`, `--quick-access=always|running|off`,
-/// `--quick-access-state=hover|menu`, `--fullscreen-test=<file>`, `--appearance=light|dark`, `--data-dir=<folder>`, `--sheet=<name>`,
+/// `--quick-access-state=hover|menu|menu-hover|menu-tab-hover`, `--fullscreen-test=<file>`, `--appearance=light|dark`, `--data-dir=<folder>`, `--sheet=<name>`,
 /// `--section=<name>`, `--settings=<category>`, `--log-flood`,
 /// `--add-project=<folder>`, `--tool=<action>` (see `DebugTool`).
 /// Values are joined with `=` because AppKit treats a bare argument as a file to open,

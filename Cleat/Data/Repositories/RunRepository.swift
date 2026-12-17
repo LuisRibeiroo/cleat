@@ -73,7 +73,9 @@ final class RunRepository {
     func restart(_ run: Run, of project: Project) async -> Run {
         await stop(run)
         runs.removeAll { $0.id == run.id }
-        return start(run.configuration, of: project, on: run.device)
+        let restarted = start(run.configuration, of: project, on: run.device)
+        restarted.inheritedTabOrder = run.tabOrder
+        return restarted
     }
 
     func stopAll() async {
