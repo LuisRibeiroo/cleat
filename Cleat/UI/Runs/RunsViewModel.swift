@@ -177,7 +177,7 @@ final class RunsViewModel {
 
     func showLog(of run: Run) {
         run.markSeen()
-        logs.selectedID = run.stream.id
+        logs.reveal(run.stream.id)
         navigation.section = .logs
     }
 

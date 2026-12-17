@@ -1,6 +1,14 @@
 import Foundation
 import Observation
 
+/// The Project and Device a Log Stream came from, and what tells it apart from the others there.
+struct LogOrigin: Equatable, Sendable {
+    /// `nil` for logs that no Project owns.
+    var projectID: Project.ID?
+    var device: Device?
+    var name: String
+}
+
 /// The sequence of lines from one Log Source (see CONTEXT.md).
 @MainActor
 @Observable
@@ -12,6 +20,10 @@ final class LogStream: Identifiable {
     let title: String
     let detail: String
     let format: LogFormat
+    let origin: LogOrigin?
+    let startedAt = Date.now
+    /// The short name, where its Project and Device are already on screen.
+    var name: String { origin?.name ?? title }
     /// Changes whenever `buffer` does. Observed instead of the buffer itself.
     private(set) var revision = 0
     private(set) var isStopped = false
@@ -24,7 +36,9 @@ final class LogStream: Identifiable {
     /// Ends the Log Source.
     @ObservationIgnored var stopSource: (@MainActor () async -> Void)?
 
-    init(title: String, detail: String, format: LogFormat, capacity: Int, fileFolder: String = "_other") {
+    init(title: String, detail: String, format: LogFormat, capacity: Int, fileFolder: String = "_other",
+         origin: LogOrigin? = nil) {
+        self.origin = origin
         self.fileFolder = fileFolder
         self.title = title
         self.detail = detail

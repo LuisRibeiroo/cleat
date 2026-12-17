@@ -50,7 +50,7 @@ struct MainWindowView: View {
         case .projects:
             ProjectsView(
                 model: app.projectsModel, runs: app.runsModel, composer: app.runComposer, tools: app.deviceTools)
-        case .logs: LogsView(model: app.logsModel, runs: app.runsModel)
+        case .logs: LogsView(model: app.logsModel, runs: app.runsModel, projects: app.projectsModel)
         }
     }
 }

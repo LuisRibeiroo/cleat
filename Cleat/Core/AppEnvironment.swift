@@ -48,9 +48,9 @@ final class AppEnvironment {
         newSimulator = CreateSimulatorViewModel(service: virtualDevices, repository: devices)
         newEmulator = CreateEmulatorViewModel(service: virtualDevices, repository: devices, settings: settings)
         logs = LogRepository(settings: settings)
-        logsModel = LogsViewModel(repository: logs)
         preferences = PreferencesViewModel(settings: settings, logs: logs)
         projects = ProjectRepository(directory: dataDirectory)
+        logsModel = LogsViewModel(repository: logs, projects: projects)
         projectsModel = ProjectsViewModel(
             repository: projects, flutter: FlutterSDKService(tools: tools),
             detection: OptionDetectionService(tools: tools),

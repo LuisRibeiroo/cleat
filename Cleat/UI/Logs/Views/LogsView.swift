@@ -1,50 +1,48 @@
 import SwiftUI
 
+/// Logs by app: the Projects on a rail, then the Device, then the Log Stream.
 struct LogsView: View {
     @Bindable var model: LogsViewModel
     @Bindable var runs: RunsViewModel
+    let projects: ProjectsViewModel
 
     var body: some View {
-        HSplitView {
-            LogSourceListView(model: model)
-                .frame(
-                    minWidth: LayoutSize.streamListMinWidth, idealWidth: LayoutSize.streamListWidth,
-                    maxWidth: LayoutSize.streamListMaxWidth)
-            VStack(spacing: 0) {
-                if let message = model.errorMessage {
-                    Label(message, systemImage: "exclamationmark.triangle.fill")
-                        .foregroundStyle(StateStyle.failed)
-                        .padding(Spacing.small)
-                }
-                viewer.frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            // The list keeps its ideal width; the lines get the rest.
-            .layoutPriority(1)
-        }
-        .nauticalSurface()
-        // A Run's "Show Log" picks a stream from outside the list.
-        .onChange(of: model.selectedID) { _, id in
-            if id != nil { model.tab = .streams }
-        }
-    }
-
-    @ViewBuilder
-    private var viewer: some View {
-        if model.tab == .files {
-            LogFileView(model: model)
-        } else if let stream = model.selected {
-            VStack(spacing: 0) {
-                if let run = runs.run(for: stream) {
-                    RunRowView(run: run, model: runs).padding(Spacing.small)
-                    Divider()
-                }
-                LogViewerView(stream: stream, model: model)
-            }
+        content
+            .nauticalSurface()
+            .onAppear { model.reloadFiles() }
             .sheet(item: $runs.choice) { choice in
                 RunDeviceSheet(choice: choice, model: runs)
             }
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if model.owners.isEmpty {
+            ContentUnavailableView(
+                "No Logs", systemImage: "text.alignleft",
+                description: Text("Add a Project and start a Run, or show a Device's logs."))
         } else {
-            ContentUnavailableView("No Log selected", systemImage: "sidebar.left")
+            HStack(spacing: 0) {
+                LogRailView(model: model, projects: projects)
+                Divider().overlay(Palette.line)
+                detail.frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
         }
+    }
+
+    private var detail: some View {
+        VStack(alignment: .leading, spacing: Spacing.medium) {
+            LogHeaderView(model: model, projects: projects)
+            if let message = model.errorMessage {
+                Label(message, systemImage: "exclamationmark.triangle.fill")
+                    .foregroundStyle(StateStyle.failed)
+            }
+            if model.tab == .files {
+                LogFilesView(model: model)
+            } else {
+                LogStreamsView(model: model, runs: runs)
+            }
+        }
+        .padding(Spacing.medium)
     }
 }

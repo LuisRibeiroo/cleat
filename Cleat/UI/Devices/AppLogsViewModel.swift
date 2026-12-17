@@ -8,6 +8,7 @@ final class AppLogsViewModel {
         var name: String
         var detail: String
         var source: DeviceLogSource
+        var projectID: Project.ID
         var id: DeviceLogSource { source }
     }
 
@@ -41,7 +42,7 @@ final class AppLogsViewModel {
     /// False when there is nothing to show.
     func show() -> Bool {
         guard let selected, selected.isAvailable(on: device) else { return false }
-        logs.open(selected, on: device)
+        logs.open(selected, on: device, of: projectApps.first { $0.source == selected }?.projectID)
         return true
     }
 
@@ -49,7 +50,7 @@ final class AppLogsViewModel {
     /// their builds wrote.
     static func apps(of project: Project, on device: Device) -> [ProjectApp] {
         if project.stacks.contains(.flutter) {
-            return [ProjectApp(name: project.name, detail: "flutter logs", source: .flutter(project))]
+            return [ProjectApp(name: project.name, detail: "flutter logs", source: .flutter(project), projectID: project.id)]
         }
         guard device.platform == .android else { return [] }
         let identifiers = project.androidModules.flatMap { module in
@@ -57,7 +58,8 @@ final class AppLogsViewModel {
                 in: "\(project.path)/\(module.replacingOccurrences(of: ":", with: "/"))/build/outputs/apk")
         }
         return Set(identifiers).sorted().map {
-            ProjectApp(name: project.name, detail: $0, source: .app(id: $0, name: project.name))
+            ProjectApp(
+                name: project.name, detail: $0, source: .app(id: $0, name: project.name), projectID: project.id)
         }
     }
 }

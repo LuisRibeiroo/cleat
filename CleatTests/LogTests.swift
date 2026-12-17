@@ -296,3 +296,43 @@ struct LogFileTests {
         #expect(try String(contentsOf: target, encoding: .utf8) == "hello\n")
     }
 }
+
+@MainActor
+struct LogOwnerTests {
+    @Test func theRailFollowsTheShownStreamAndKeepsItsProjectAcrossClosingAndFiles() async throws {
+        let folder = TemporaryFolder()
+        let projects = ProjectRepository(directory: folder.url)
+        let first = try projects.add(path: TemporaryFolder().path).get()
+        let second = try projects.add(path: TemporaryFolder().path).get()
+        let repository = LogRepository(settings: SettingsRepository(directory: folder.url))
+        let model = LogsViewModel(repository: repository, projects: projects)
+        func open(_ name: String, device: String, of project: Project?) -> LogStream {
+            repository.open(
+                title: name, detail: device, format: .plain,
+                origin: LogOrigin(projectID: project?.id, device: nil, name: name))
+        }
+
+        let older = open("debug", device: "iPhone", of: first)
+        let newer = open("release", device: "iPhone", of: first)
+        #expect(model.owner == .project(first.id))
+        #expect(model.owners == [.project(first.id), .project(second.id)])
+
+        // A Project without logs shows none; one without a Project adds its entry to the rail.
+        model.select(.project(second.id))
+        #expect(model.owner == .project(second.id) && model.selected == nil && model.streamGroups.isEmpty)
+        _ = open("Device logs", device: "Pixel", of: nil)
+        #expect(model.owner == .noProject && model.owners.last == .noProject)
+
+        model.select(.project(first.id))
+        #expect(model.selectedID == newer.id && model.streamGroups.map(\.title) == ["iPhone"])
+        await model.close(newer)
+        #expect(model.owner == .project(first.id) && model.selectedID == older.id)
+
+        // Files stays while moving along the rail, until something asks to show a stream.
+        model.tab = .files
+        model.select(.project(second.id))
+        #expect(model.tab == .files)
+        repository.reveal(older.id)
+        #expect(model.tab == .streams && model.owner == .project(first.id))
+    }
+}

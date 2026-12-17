@@ -20,17 +20,19 @@ final class DeviceLogRepository {
         self.driver = driver
     }
 
-    /// The same source of the same Device is selected, not opened twice.
+    /// The same source of the same Device is selected, not opened twice. `projectID` is the Project
+    /// whose app `source` reads, when there is one.
     @discardableResult
-    func open(_ source: DeviceLogSource, on device: Device) -> LogStream {
+    func open(_ source: DeviceLogSource, on device: Device, of projectID: Project.ID? = nil) -> LogStream {
         let key = Key(device: device.id, source: source)
         if let session = sessions[key], !session.stream.isStopped, logs.stream(session.stream.id) != nil {
-            logs.selectedID = session.stream.id
+            logs.reveal(session.stream.id)
             return session.stream
         }
         let stream = logs.open(
             title: source.title, detail: device.name, format: DeviceLogDriver.format(for: source, on: device),
-            fileFolder: "\(LogFileStore.devicesFolder)/\(LogFileStore.folderName(device.name))")
+            fileFolder: "\(LogFileStore.devicesFolder)/\(LogFileStore.folderName(device.name))",
+            origin: Self.origin(of: source, on: device, projectID: projectID))
         let session = RunSession(stream: stream, runner: runner, records: nil)
         sessions[key] = session
         let task = Task { [driver] in
@@ -44,6 +46,15 @@ final class DeviceLogRepository {
         tasks[key] = task
         stream.stopSource = { [weak self] in await self?.stop(key) }
         return stream
+    }
+
+    private static func origin(of source: DeviceLogSource, on device: Device, projectID: Project.ID?) -> LogOrigin {
+        switch source {
+        case .wholeDevice: LogOrigin(projectID: nil, device: device, name: source.title)
+        // Under its Project the name is already on screen, so the app ID tells it apart.
+        case let .app(id, name): LogOrigin(projectID: projectID, device: device, name: projectID == nil ? name : id)
+        case let .flutter(project): LogOrigin(projectID: project.id, device: device, name: "flutter logs")
+        }
     }
 
     var isStreaming: Bool { sessions.values.contains { !$0.stream.isStopped } }

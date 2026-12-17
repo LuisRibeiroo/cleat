@@ -8,6 +8,9 @@ final class LogRepository {
     private(set) var streams: [LogStream] = []
     /// The stream the Logs section should show.
     var selectedID: LogStream.ID?
+    /// Counts the requests to show a stream, so the Logs section can tell one from a selection
+    /// of its own.
+    private(set) var reveals = 0
 
     private let settings: SettingsRepository
 
@@ -21,12 +24,21 @@ final class LogRepository {
         streams.first { $0.id == selectedID }
     }
 
-    func open(title: String, detail: String, format: LogFormat, fileFolder: String = "_other") -> LogStream {
+    func open(
+        title: String, detail: String, format: LogFormat, fileFolder: String = "_other", origin: LogOrigin? = nil
+    ) -> LogStream {
         let stream = LogStream(
-            title: title, detail: detail, format: format, capacity: capacity, fileFolder: fileFolder)
+            title: title, detail: detail, format: format, capacity: capacity, fileFolder: fileFolder,
+            origin: origin)
         streams.append(stream)
-        selectedID = stream.id
+        reveal(stream.id)
         return stream
+    }
+
+    /// Asks the Logs section to show a Log Stream.
+    func reveal(_ id: LogStream.ID) {
+        selectedID = id
+        reveals += 1
     }
 
     func stream(_ id: LogStream.ID) -> LogStream? {

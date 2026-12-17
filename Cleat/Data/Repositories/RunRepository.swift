@@ -34,7 +34,8 @@ final class RunRepository {
         let isAndroid = if case .android = configuration.kind { true } else { false }
         let stream = logs.open(
             title: "\(project.name) · \(configuration.name)", detail: device?.name ?? "No Device",
-            format: isAndroid ? .logcat : .plain, fileFolder: LogFileStore.folderName(project.name))
+            format: isAndroid ? .logcat : .plain, fileFolder: LogFileStore.folderName(project.name),
+            origin: LogOrigin(projectID: project.id, device: device, name: configuration.name))
         let session = RunSession(stream: stream, runner: runner, records: records)
         let run = Run(
             project: project, configuration: configuration, device: device, session: session,

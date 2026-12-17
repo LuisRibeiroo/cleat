@@ -31,23 +31,7 @@ struct RunRowView: View {
 
     private var actions: some View {
         HStack(spacing: Spacing.small) {
-            if run.isReloading {
-                ProgressView().controlSize(.small)
-            } else if run.canReload {
-                Button("Hot Reload", systemImage: RunSymbol.hotReload) { Task { await run.reload(fullRestart: false) } }
-                    .help("Hot reload")
-                Button("Hot Restart", systemImage: RunSymbol.hotRestart) { Task { await run.reload(fullRestart: true) } }
-                    .help("Hot restart")
-            }
-            if run.state.isActive {
-                Button("Restart", systemImage: RunSymbol.restart) { Task { await model.restart(run) } }
-                    .help("Stop this Run and start it again")
-                Button("Stop", systemImage: RunSymbol.stop) { Task { await model.stop(run) } }
-                    .help("Stop this Run")
-            } else {
-                Button("Run Again", systemImage: RunSymbol.run) { Task { await model.restart(run) } }
-                    .help("Run again")
-            }
+            RunActionsView(run: run, model: model)
             if showsLogButton {
                 Button("Show Log", systemImage: "text.alignleft") { model.showLog(of: run) }
                     .help("Show the Log Stream")

@@ -419,7 +419,7 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [x] Logs section lists open Log Streams (from Runs and from Devices), each selectable.
+- [x] Logs section shows open Log Streams by app: a rail with the Projects in their order (and one entry for logs without a Project), then a card per Device, then a chip per Log Stream of that Device, with the Run actions beside them.
 - [x] Viewer shows lines in a monospaced font, auto-scrolls while at the bottom, and pauses auto-scroll when the user scrolls up (a "Jump to latest" control resumes it).
 - [x] Filter field narrows visible lines by text (case-insensitive); level filter (error / warning / info / debug) when the Log Source provides levels.
 - [x] Error lines are visually distinct by more than color (icon or weight).
@@ -482,7 +482,7 @@ Conventions for every story:
 
 **Acceptance Criteria:**
 
-- [x] Logs section has a "Files" list: grouped by Project / Device, newest first, with size and date.
+- [x] Logs section has a "Files" tab per rail entry, newest first, with size and date; logs without a Project are grouped by Device or removed Project. Log Files of a Project do not record their Device.
 - [x] Opening a Log File shows it in the log viewer (read-only, with filter).
 - [ ] "Reveal in Finder" for each file.
 - [x] Log Files older than the retention (default 7 days, configurable) are deleted on app launch and once a day while running. Folder location configurable.

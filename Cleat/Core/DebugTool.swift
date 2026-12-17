@@ -17,9 +17,7 @@ extension AppEnvironment {
         case "ready": writeStartupTime(to: argument)
         case "files":
             navigation.section = .logs
-            logsModel.tab = .files
-            logsModel.reloadFiles()
-            logsModel.open(logsModel.files.first)
+            logsModel.showNewestFile()
         case let action?:
             await devices.refresh()
             let name = argument.replacingOccurrences(of: "_", with: " ")
