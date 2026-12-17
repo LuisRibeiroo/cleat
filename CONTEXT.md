@@ -48,6 +48,10 @@ _Avoid_: Framework, platform, tech
 A named recipe for starting something in a Project, either derived from its Stack or imported from the editor's launch and task files.
 _Avoid_: Launch config, task, target, scheme
 
+**Extra Arguments**:
+Text the user adds to a Run Configuration, appended to the end of the command it starts (`flutter run`, the Gradle install task, `xcodebuild` or its own command) from the next start or restart.
+_Avoid_: Parameters, flags, options
+
 **Run**:
 One start of a Run Configuration, on a Device when the Stack needs one, from start until stop. Starting a Run Configuration that already has a Run on the same Device (or, without a Device, at all) restarts that Run by default; the user can instead choose to start an additional Run alongside it.
 _Avoid_: Session, job, process

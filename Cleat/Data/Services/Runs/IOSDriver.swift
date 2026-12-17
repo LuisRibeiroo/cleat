@@ -44,7 +44,7 @@ struct IOSDriver: RunDriver {
         let arguments = [
             container, target.container, "-scheme", target.scheme, "-configuration", target.configuration,
             "-destination", "id=\(udid)", "-derivedDataPath", derived.path, "build",
-        ]
+        ] + (try run.extraWords())
         run.stream.note("$ xcodebuild \(arguments.joined(separator: " "))")
         try await run.session.run(await tools.runRequest(.xcodebuild, arguments, in: target.root))
     }

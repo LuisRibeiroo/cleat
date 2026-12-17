@@ -60,7 +60,8 @@ final class AppEnvironment {
         runs = RunRepository(
             logs: logs, runner: runner, records: RunRecordStore(directory: dataDirectory),
             drivers: RunDrivers(
-                tools: tools, commands: commands, buildDirectory: dataDirectory.appending(path: "build")))
+                tools: tools, commands: commands, buildDirectory: dataDirectory.appending(path: "build")),
+            arguments: RunArgumentsRepository(directory: dataDirectory))
         lastRun = LastRunRepository(directory: dataDirectory)
         runsModel = RunsViewModel(
             repository: runs, devices: devices, memory: RunDeviceRepository(directory: dataDirectory),

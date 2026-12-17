@@ -8,7 +8,7 @@ struct MenuRunAgainRowView: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: Spacing.medium - 2) {
-                Image(systemName: "arrow.clockwise").foregroundStyle(Palette.accent).accessibilityHidden(true)
+                Image(systemName: RunSymbol.run).foregroundStyle(Palette.accent).accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Run \(last.title) Again").fontWeight(.semibold).lineLimit(1)
                     if let device = last.deviceName {

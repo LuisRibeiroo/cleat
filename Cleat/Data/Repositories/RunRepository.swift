@@ -13,8 +13,13 @@ final class RunRepository {
     private let runner: any ProcessRunning
     private let records: RunRecordStore
     private let drivers: RunDrivers
+    private let arguments: RunArgumentsRepository
 
-    init(logs: LogRepository, runner: any ProcessRunning, records: RunRecordStore, drivers: RunDrivers) {
+    init(
+        logs: LogRepository, runner: any ProcessRunning, records: RunRecordStore, drivers: RunDrivers,
+        arguments: RunArgumentsRepository
+    ) {
+        self.arguments = arguments
         self.logs = logs
         self.runner = runner
         self.records = records
@@ -31,7 +36,9 @@ final class RunRepository {
             title: "\(project.name) · \(configuration.name)", detail: device?.name ?? "No Device",
             format: isAndroid ? .logcat : .plain, fileFolder: LogFileStore.folderName(project.name))
         let session = RunSession(stream: stream, runner: runner, records: records)
-        let run = Run(project: project, configuration: configuration, device: device, session: session)
+        let run = Run(
+            project: project, configuration: configuration, device: device, session: session,
+            extraArguments: extraArguments(for: configuration, of: project))
         // Closing the Log Stream ends the Run and forgets it.
         stream.stopSource = { [weak self, weak run] in
             guard let self, let run else { return }
@@ -41,6 +48,16 @@ final class RunRepository {
         runs.append(run)
         run.task = Task { await drive(run) }
         return run
+    }
+
+    func extraArguments(for configuration: RunConfiguration, of project: Project) -> String {
+        arguments.arguments(for: configuration, of: project)
+    }
+
+    func setExtraArguments(
+        _ text: String, for configuration: RunConfiguration, of project: Project
+    ) -> Result<Void, StoreError> {
+        arguments.set(text, for: configuration, of: project)
     }
 
     /// SIGTERM to every process of the Run, SIGKILL after 5 s.

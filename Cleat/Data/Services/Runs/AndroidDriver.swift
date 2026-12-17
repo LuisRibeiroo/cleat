@@ -21,9 +21,10 @@ struct AndroidDriver: RunDriver {
 
     private func install(_ run: Run, serial: String, root: String) async throws(RunFailure) {
         let task = ":\(module):install\(variant.prefix(1).uppercased())\(variant.dropFirst())"
-        var request = try await tools.runRequest(.gradle(root: root), [task, "--console=plain"], in: root)
+        let extra = try run.extraWords()
+        var request = try await tools.runRequest(.gradle(root: root), [task, "--console=plain"] + extra, in: root)
         request.environment["ANDROID_SERIAL"] = serial
-        run.stream.note("$ ./gradlew \(task)")
+        run.stream.note("$ ./gradlew \(([task] + extra).joined(separator: " "))")
         try await run.session.run(request)
     }
 

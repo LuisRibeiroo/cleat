@@ -14,6 +14,8 @@ final class RunsViewModel {
 
     var choice: Choice?
     var selectedDeviceID: Device.ID?
+    /// The last failed save of Extra Arguments.
+    private(set) var extraArgumentsError: String?
 
     private let repository: RunRepository
     private let devices: DeviceRepository
@@ -125,6 +127,29 @@ final class RunsViewModel {
             return await restart(existing)
         }
         return begin(configuration, of: project, on: device)
+    }
+
+    func extraArguments(for configuration: RunConfiguration, of project: Project) -> String {
+        repository.extraArguments(for: configuration, of: project)
+    }
+
+    /// Why `text` cannot be used as Extra Arguments.
+    func extraArgumentsProblem(_ text: String) -> String? {
+        text.shellWords == nil ? "Close the open quote, or remove the last backslash." : nil
+    }
+
+    /// Returns whether they were saved.
+    @discardableResult
+    func setExtraArguments(_ text: String, for configuration: RunConfiguration, of project: Project) -> Bool {
+        guard extraArgumentsProblem(text) == nil else { return false }
+        switch repository.setExtraArguments(text, for: configuration, of: project) {
+        case .success:
+            extraArgumentsError = nil
+            return true
+        case let .failure(error):
+            extraArgumentsError = error.message
+            return false
+        }
     }
 
     func stop(_ run: Run) async {

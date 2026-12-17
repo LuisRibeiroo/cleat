@@ -37,17 +37,17 @@ struct MenuRunCardView: View {
     private var actions: some View {
         HStack(spacing: Spacing.small - 2) {
             if run.canReload {
-                Button("Hot Reload", systemImage: "bolt.fill") { Task { await run.reload(fullRestart: false) } }
+                Button("Hot Reload", systemImage: RunSymbol.hotReload) { Task { await run.reload(fullRestart: false) } }
                     .buttonStyle(.borderedProminent)
                     .disabled(run.isReloading)
-                Button("Hot Restart", systemImage: "bolt.circle") { Task { await run.reload(fullRestart: true) } }
+                Button("Hot Restart", systemImage: RunSymbol.hotRestart) { Task { await run.reload(fullRestart: true) } }
                     .disabled(run.isReloading)
             }
             Button("Show Log", systemImage: "text.alignleft", action: showLog)
             .labelStyle(.iconOnly)
             .help("Show Log")
             Spacer()
-            Button("Stop", systemImage: "stop.fill") { Task { await model.sources.runsModel.stop(run) } }
+            Button("Stop", systemImage: RunSymbol.stop) { Task { await model.sources.runsModel.stop(run) } }
                 .tint(StateStyle.failed)
         }
         .buttonStyle(.bordered)

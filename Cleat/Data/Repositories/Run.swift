@@ -9,6 +9,8 @@ final class Run: Identifiable {
     let project: Project
     let configuration: RunConfiguration
     let device: Device?
+    /// As they were when this Run started.
+    let extraArguments: String
     let startedAt = Date.now
     private(set) var endedAt: Date?
     private(set) var state = RunState.starting
@@ -32,7 +34,11 @@ final class Run: Identifiable {
     @ObservationIgnored var isStopRequested = false
     @ObservationIgnored private var daemon: FlutterDaemon?
 
-    init(project: Project, configuration: RunConfiguration, device: Device?, session: RunSession) {
+    init(
+        project: Project, configuration: RunConfiguration, device: Device?, session: RunSession,
+        extraArguments: String = ""
+    ) {
+        self.extraArguments = extraArguments
         self.project = project
         self.configuration = configuration
         self.device = device
@@ -41,6 +47,14 @@ final class Run: Identifiable {
 
     var stream: LogStream { session.stream }
     var title: String { "\(project.name) · \(configuration.name)" }
+
+    /// The Extra Arguments one by one, for a process that no shell reads them for.
+    func extraWords() throws(RunFailure) -> [String] {
+        guard let words = extraArguments.shellWords else {
+            throw RunFailure(message: "The Extra Arguments have an unclosed quote: \(extraArguments)")
+        }
+        return words
+    }
 
     func markRunning() {
         guard state == .starting else { return }

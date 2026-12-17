@@ -8,7 +8,7 @@ struct QuickMenuFailedView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             HStack(spacing: Spacing.small - 2) {
-                Button("Run again", systemImage: "arrow.clockwise") { Task { await model.runAgain() } }
+                Button("Run again", systemImage: RunSymbol.run) { Task { await model.runAgain() } }
                     .buttonStyle(.borderedProminent)
                 Button("Dismiss") { model.dismiss(run) }
                     .buttonStyle(.bordered)

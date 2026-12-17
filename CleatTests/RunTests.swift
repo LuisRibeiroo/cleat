@@ -55,7 +55,8 @@ private struct Harness {
             environment: { ["PATH": "/usr/bin:/bin", "SHELL": "/bin/sh"] })
         runs = RunRepository(
             logs: logs, runner: ProcessRunner(), records: records,
-            drivers: RunDrivers(tools: tools, commands: commands, buildDirectory: data.url))
+            drivers: RunDrivers(tools: tools, commands: commands, buildDirectory: data.url),
+            arguments: RunArgumentsRepository(directory: data.url))
     }
 
     func step(_ script: String, label: String = "s", background: Bool = false) -> CommandStep {
@@ -158,6 +159,23 @@ struct RunLifecycleTests {
         #expect(harness.logs.streams.count == 2)
         await harness.runs.stopAll()
         #expect(harness.runs.active.isEmpty)
+    }
+
+    @Test func extraArgumentsEndTheCommandFromTheNextStartOrRestart() async {
+        let harness = Harness()
+        let configuration = harness.command("echo ran")
+        let first = harness.runs.start(configuration, of: harness.project, on: nil)
+        _ = await harness.finished(first)
+        _ = harness.runs.setExtraArguments(" 'two words' ", for: configuration, of: harness.project)
+        let second = await harness.runs.restart(first, of: harness.project)
+        _ = await harness.finished(second)
+        #expect(texts(second).contains("ran two words"))
+        #expect(RunArgumentsRepository(directory: harness.data.url)
+            .arguments(for: configuration, of: harness.project) == "'two words'")
+        _ = harness.runs.setExtraArguments("", for: configuration, of: harness.project)
+        let third = await harness.runs.restart(second, of: harness.project)
+        _ = await harness.finished(third)
+        #expect(texts(third).contains("ran"))
     }
 
     @Test func closingTheLogStreamStopsAndForgetsTheRun() async {
@@ -285,6 +303,18 @@ struct FlutterRunTests {
 
     private let notFound = #"echo "No supported devices found with name or id matching 'SERIAL'."; exit 1"#
 
+    @Test func extraArgumentsEndFlutterRun() async {
+        let harness = Harness()
+        let launch = FlutterLaunch(workingDirectory: harness.project.path, arguments: ["--from-launch"])
+        let configuration = RunConfiguration(name: "main", source: .stack(.flutter), kind: .flutter(launch))
+        _ = harness.runs.setExtraArguments(#"--dart-define="A=b c""#, for: configuration, of: harness.project)
+        let run = harness.runs.start(configuration, of: harness.project, on: device(.simulator, platform: .ios))
+        _ = await harness.finished(run)
+        #expect(harness.tools.calls == [
+            "flutter run --machine -d SERIAL --debug --from-launch --dart-define=A=b c",
+        ])
+    }
+
     private func finishedRun(_ script: String, connection: Device.Connection) async -> (Run, Harness) {
         let harness = Harness()
         harness.tools.scripts = ["flutter run": script]
@@ -346,6 +376,22 @@ struct NativeRunTests {
         #expect(harness.tools.calls.contains("adb -s SERIAL logcat -v threadtime --pid=4242"))
         await harness.runs.stop(run)
         #expect(run.state == .stopped(exitCode: nil))
+    }
+
+    @Test func extraArgumentsEndTheBuildCommandOfNativeRuns() async {
+        let harness = Harness()
+        harness.tools.scripts = ["installDevDebug": "exit 1", "xcodebuild": "exit 1"]
+        let android = RunConfiguration(
+            name: "app", source: .stack(.android), kind: .android(module: "app", variant: "devDebug"))
+        let ios = RunConfiguration(
+            name: "App", source: .stack(.ios),
+            kind: .ios(root: harness.project.path, container: "App.xcodeproj", scheme: "App", configuration: "Debug"))
+        for (configuration, platform) in [(android, Device.Platform.android), (ios, .ios)] {
+            _ = harness.runs.setExtraArguments("--offline -quiet", for: configuration, of: harness.project)
+            let run = harness.runs.start(configuration, of: harness.project, on: device(.emulator, platform: platform))
+            _ = await harness.finished(run)
+            #expect(harness.tools.calls.last?.hasSuffix(" --offline -quiet") == true)
+        }
     }
 
     @Test func androidFailsWhenAmStartReportsAnError() async {

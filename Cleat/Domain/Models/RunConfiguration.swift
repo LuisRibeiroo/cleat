@@ -16,6 +16,11 @@ struct RunConfiguration: Identifiable, Hashable, Sendable {
 
     var id: String { "\(source)|\(name)" }
 
+    /// Under which the user's choices for it are remembered.
+    func memoryKey(in project: Project) -> String {
+        "\(project.id)|\(id)"
+    }
+
     enum Kind: Hashable, Sendable {
         case flutter(FlutterLaunch)
         case android(module: String, variant: String)
@@ -86,6 +91,19 @@ struct CommandStep: Hashable, Sendable {
     var environment: [String: String] = [:]
     /// A watcher that never exits; later steps do not wait for it.
     var isBackground = false
+
+    /// The step with Extra Arguments at its end: a shell reads them as typed, a process gets
+    /// their `words`.
+    func appending(_ extra: String, words: [String]) -> CommandStep {
+        guard !words.isEmpty else { return self }
+        var step = self
+        switch line {
+        case let .shell(command): step.line = .shell("\(command) \(extra)")
+        case let .process(executable, arguments):
+            step.line = .process(executable: executable, arguments: arguments + words)
+        }
+        return step
+    }
 
     var displayText: String {
         switch line {

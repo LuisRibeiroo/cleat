@@ -12,16 +12,12 @@ final class RunDeviceRepository {
     }
 
     func deviceID(for configuration: RunConfiguration, of project: Project) -> Device.ID? {
-        choices[key(configuration, project)]
+        choices[configuration.memoryKey(in: project)]
     }
 
     func remember(_ device: Device.ID, for configuration: RunConfiguration, of project: Project) {
-        choices[key(configuration, project)] = device
+        choices[configuration.memoryKey(in: project)] = device
         // Forgetting a choice only means picking it again.
         try? store.save(choices)
-    }
-
-    private func key(_ configuration: RunConfiguration, _ project: Project) -> String {
-        "\(project.id)|\(configuration.id)"
     }
 }

@@ -15,6 +15,7 @@ enum LayoutSize {
     static let streamListWidth: CGFloat = 220
     static let streamListMaxWidth: CGFloat = 320
     static let numberFieldWidth: CGFloat = 70
+    static let argumentsEditorWidth: CGFloat = 360
     static let menuBarBadge: CGFloat = 10
     static let popoverWidth: CGFloat = 380
     static let popoverMaxBodyHeight: CGFloat = 520

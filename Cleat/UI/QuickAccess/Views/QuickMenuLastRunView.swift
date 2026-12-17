@@ -6,7 +6,7 @@ struct QuickMenuLastRunView: View {
 
     var body: some View {
         VStack(spacing: Spacing.small) {
-            Button("Run again", systemImage: "arrow.clockwise") { Task { await model.runAgain() } }
+            Button("Run again", systemImage: RunSymbol.run) { Task { await model.runAgain() } }
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .frame(maxWidth: .infinity)

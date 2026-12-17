@@ -9,13 +9,13 @@ struct QuickMenuRunView: View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             HStack(spacing: Spacing.small - 2) {
                 if run.canReload {
-                    Button("Hot Reload", systemImage: "bolt.fill") { Task { await model.reload(run, fullRestart: false) } }
+                    Button("Hot Reload", systemImage: RunSymbol.hotReload) { Task { await model.reload(run, fullRestart: false) } }
                         .buttonStyle(.borderedProminent)
-                    Button("Hot Restart", systemImage: "bolt.circle") { Task { await model.reload(run, fullRestart: true) } }
+                    Button("Hot Restart", systemImage: RunSymbol.hotRestart) { Task { await model.reload(run, fullRestart: true) } }
                         .buttonStyle(.bordered)
                 }
                 Spacer(minLength: 0)
-                Button("Stop", systemImage: "stop.fill") { Task { await model.stop(run) } }
+                Button("Stop", systemImage: RunSymbol.stop) { Task { await model.stop(run) } }
                     .buttonStyle(.bordered)
                     .tint(StateStyle.failed)
             }

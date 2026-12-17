@@ -5,7 +5,7 @@ struct FlutterDriver: RunDriver {
     func drive(_ run: Run) async throws(RunFailure) {
         // `dart.flutterSdkPath` is a setting of the Project, wherever `cwd` points.
         let tool = EditorConfig(root: run.project.path).flutterTool
-        var arguments = launch.commandArguments(deviceID: run.device?.toolID)
+        var arguments = launch.commandArguments(deviceID: run.device?.toolID) + (try run.extraWords())
         var attempt = try await self.attempt(run, tool, arguments)
         if attempt.deviceNotFound, let longer = FlutterDeviceSearch.secondTry(of: arguments, on: run.device) {
             let seconds = FlutterDeviceSearch.longTimeout

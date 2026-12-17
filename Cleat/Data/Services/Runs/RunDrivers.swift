@@ -34,7 +34,8 @@ struct CommandDriver: RunDriver {
 
     func drive(_ run: Run) async throws(RunFailure) {
         // A task that only groups others is done once they are.
-        guard let step else { return run.markRunning() }
+        guard let base = step else { return run.markRunning() }
+        let step = base.appending(run.extraArguments, words: try run.extraWords())
         let request = try await commands.request(for: step)
         run.stream.note("$ \(step.displayText)")
         let process = try run.session.spawn(request)
