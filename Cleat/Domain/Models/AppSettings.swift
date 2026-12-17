@@ -17,6 +17,8 @@ struct AppSettings: Codable, Equatable, Sendable {
 
     var appearance = AppearancePreference.system
 
+    var logDisplay = LogDisplay()
+
     /// Looks for a newer release on launch and once a day, and asks before installing it.
     var autoUpdate = true
 
@@ -52,6 +54,7 @@ struct AppSettings: Codable, Equatable, Sendable {
         logRetentionDays = try values.decodeIfPresent(Int.self, forKey: .logRetentionDays)
             ?? Self.defaultLogRetentionDays
         appearance = try values.decodeIfPresent(AppearancePreference.self, forKey: .appearance) ?? .system
+        logDisplay = try values.decodeIfPresent(LogDisplay.self, forKey: .logDisplay) ?? LogDisplay()
         autoUpdate = try values.decodeIfPresent(Bool.self, forKey: .autoUpdate) ?? true
         quickAccess = try values.decodeIfPresent(QuickAccessVisibility.self, forKey: .quickAccess) ?? .whileRunning
         quickAccessBeforeAlways = try values.decodeIfPresent(

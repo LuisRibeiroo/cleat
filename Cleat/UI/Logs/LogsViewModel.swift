@@ -62,6 +62,31 @@ final class LogsViewModel {
         LogViewport.Filter(text: filterText, minimumLevel: minimumLevel)
     }
 
+    var display: LogDisplay { repository.display }
+    var canShrinkText: Bool { display.fontSize > LogDisplay.fontSizeRange.lowerBound }
+    var canEnlargeText: Bool { display.fontSize < LogDisplay.fontSizeRange.upperBound }
+
+    var wrapsLines: Bool {
+        get { display.wrapsLines }
+        set {
+            var changed = display
+            changed.wrapsLines = newValue
+            save(changed)
+        }
+    }
+
+    /// Larger text with a positive `steps`, smaller with a negative one.
+    func zoom(by steps: Int) {
+        save(display.zoomed(by: steps))
+    }
+
+    private func save(_ display: LogDisplay) {
+        switch repository.setDisplay(display) {
+        case .success: errorMessage = nil
+        case let .failure(error): errorMessage = error.message
+        }
+    }
+
     func close(_ stream: LogStream) async {
         await repository.close(stream.id)
     }

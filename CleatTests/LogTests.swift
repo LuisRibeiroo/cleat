@@ -88,6 +88,35 @@ struct LogViewportTests {
         #expect(viewport[0].id == 3)
     }
 
+    @Test func saysWhichRowsLeftAndArrived() {
+        var buffer = LogBuffer(capacity: capacity(3))
+        var viewport = LogViewport()
+        buffer.append(lines(["x", "x"]))
+        #expect(viewport.update(from: buffer, filter: .init()) == .init(removed: 0, appended: 2))
+        buffer.append(lines(["x", "x"]))
+        #expect(viewport.update(from: buffer, filter: .init()) == .init(removed: 1, appended: 2))
+        #expect(viewport.update(from: buffer, filter: .init()) == .init(removed: 0, appended: 0))
+        // Another filter changes every row.
+        #expect(viewport.update(from: buffer, filter: .init(text: "x")) == nil)
+        buffer.append(lines(["y", "y", "x"]))
+        #expect(viewport.update(from: buffer, filter: .init(text: "x")) == .init(removed: 3, appended: 1))
+        buffer.clear()
+        #expect(viewport.update(from: buffer, filter: .init(text: "x")) == .init(removed: 1, appended: 0))
+        buffer.append(lines(["x"]))
+        #expect(viewport.update(from: buffer, filter: .init(text: "x")) == .init(removed: 0, appended: 1))
+    }
+
+    @Test @MainActor func wrappingAndTextSizeAreKept() {
+        let folder = TemporaryFolder()
+        let model = LogsViewModel(repository: LogRepository(settings: SettingsRepository(directory: folder.url)))
+        #expect(model.wrapsLines && model.display.fontSize == 11)
+        model.wrapsLines = false
+        model.zoom(by: 100)
+        #expect(!model.canEnlargeText && model.canShrinkText)
+        #expect(SettingsRepository(directory: folder.url).settings.logDisplay
+            == LogDisplay(wrapsLines: false, fontSize: LogDisplay.fontSizeRange.upperBound))
+    }
+
     @Test func filtersByMinimumLevel() {
         var buffer = LogBuffer(capacity: 10_000)
         buffer.append(lines(["d"], level: .debug) + lines(["w"], level: .warning) + lines(["e"], level: .error))

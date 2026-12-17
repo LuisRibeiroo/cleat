@@ -43,6 +43,14 @@ final class LogRepository {
 
     var fileRoot: String { settings.settings.logFolder }
 
+    var display: LogDisplay { settings.settings.logDisplay }
+
+    func setDisplay(_ display: LogDisplay) -> Result<Void, StoreError> {
+        var updated = settings.settings
+        updated.logDisplay = display
+        return settings.save(updated)
+    }
+
     func setWriting(_ isWriting: Bool, for stream: LogStream) throws {
         guard isWriting else { return stream.stopWriting() }
         try stream.startWriting(to: LogFileStore.url(root: fileRoot, folder: stream.fileFolder, id: stream.id))

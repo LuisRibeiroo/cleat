@@ -7,6 +7,7 @@ struct LogTableView: NSViewRepresentable {
     let stream: LogStream
     let revision: Int
     let filter: LogViewport.Filter
+    let display: LogDisplay
     @Binding var isFollowing: Bool
 
     func makeCoordinator() -> LogTableCoordinator {
@@ -19,6 +20,7 @@ struct LogTableView: NSViewRepresentable {
 
     func updateNSView(_ scroll: NSScrollView, context: Context) {
         context.coordinator.onFollowChange = { isFollowing = $0 }
-        context.coordinator.update(stream: stream, revision: revision, filter: filter, follow: isFollowing)
+        context.coordinator.update(
+            stream: stream, revision: revision, filter: filter, display: display, follow: isFollowing)
     }
 }

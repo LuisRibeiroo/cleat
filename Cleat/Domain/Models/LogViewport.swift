@@ -35,7 +35,27 @@ struct LogViewport {
         return low < count ? low : nil
     }
 
-    mutating func update(from buffer: LogBuffer, filter newFilter: Filter) {
+    /// What turns the rows shown before an update into the ones shown after it.
+    struct Change: Equatable {
+        /// Rows gone from the top.
+        var removed: Int
+        /// Rows added at the bottom.
+        var appended: Int
+    }
+
+    /// Returns `nil` when the filter changed, so every row may differ.
+    @discardableResult
+    mutating func update(from buffer: LogBuffer, filter newFilter: Filter) -> Change? {
+        let oldCount = count
+        let oldLast = oldCount > 0 ? self[oldCount - 1].id : nil
+        let isSameFilter = newFilter == filter
+        refresh(from: buffer, filter: newFilter)
+        guard isSameFilter else { return nil }
+        let kept = oldLast.map { row(of: $0 + 1) ?? count } ?? 0
+        return Change(removed: oldCount - kept, appended: count - kept)
+    }
+
+    private mutating func refresh(from buffer: LogBuffer, filter newFilter: Filter) {
         if newFilter != filter {
             filter = newFilter
             matches = []

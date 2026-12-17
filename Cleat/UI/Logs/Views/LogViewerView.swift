@@ -23,10 +23,12 @@ struct LogViewerView: View {
                 Divider()
             }
             LogTableView(
-                stream: stream, revision: stream.revision, filter: model.filter,
+                stream: stream, revision: stream.revision, filter: model.filter, display: model.display,
                 isFollowing: $model.isFollowing
             )
             .overlay(alignment: .bottom) { jumpToLatest }
+            Divider()
+            LogDisplayBarView(model: model)
         }
     }
 

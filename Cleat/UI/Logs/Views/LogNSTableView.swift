@@ -1,8 +1,14 @@
 import AppKit
 
-/// Adds "Copy" (⌘C and the context menu) for the selected lines.
+/// Adds "Copy" (⌘C and the context menu) for the selected lines, and says when a resize ends.
 final class LogNSTableView: NSTableView {
     var lineProvider: (Int) -> String? = { _ in nil }
+    var onResizeEnd: () -> Void = {}
+
+    override func viewDidEndLiveResize() {
+        super.viewDidEndLiveResize()
+        onResizeEnd()
+    }
 
     @objc func copy(_ sender: Any?) {
         let text = selectedRowIndexes.compactMap(lineProvider).joined(separator: "\n")
