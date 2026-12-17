@@ -7,12 +7,38 @@ import Observation
 final class PreferencesViewModel {
     private let settings: SettingsRepository
     private let logs: LogRepository
+    private let loginItems: LoginItemService
+    private(set) var loginItem: LoginItemStatus
+    private(set) var loginItemError: String?
     private(set) var saveError: String?
     private(set) var folderError: String?
 
-    init(settings: SettingsRepository, logs: LogRepository) {
+    init(settings: SettingsRepository, logs: LogRepository, loginItems: LoginItemService = LoginItemService()) {
         self.settings = settings
         self.logs = logs
+        self.loginItems = loginItems
+        loginItem = loginItems.status()
+    }
+
+    var opensAtLogin: Bool {
+        get { loginItem != .off }
+        set {
+            do {
+                try loginItems.setEnabled(newValue)
+                loginItemError = nil
+            } catch {
+                loginItemError = "macOS did not change the login item: \(error.localizedDescription)"
+            }
+            refreshLoginItem()
+        }
+    }
+
+    func refreshLoginItem() {
+        loginItem = loginItems.status()
+    }
+
+    func openLoginItems() {
+        loginItems.openSystemSettings()
     }
 
     var bufferMegabytes: Int {
