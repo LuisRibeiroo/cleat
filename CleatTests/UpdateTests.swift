@@ -169,13 +169,24 @@ struct UpdateInstallerTests {
         archive: URL(string: "https://github.com/LuisRibeiroo/cleat/releases/download/v9.9.9/Cleat.zip")!,
         checksum: URL(string: "https://github.com/LuisRibeiroo/cleat/releases/download/v9.9.9/Cleat.zip.sha256")!)
 
-    /// A `Cleat.app` that holds only an Info.plist, zipped.
-    private func zippedApp(identifier: String, version: String) async throws -> Data {
+    /// A `Cleat.app` that holds an Info.plist, and an executable signed ad hoc when asked, zipped.
+    private func zippedApp(identifier: String, version: String, signed: Bool = false) async throws -> Data {
         let folder = TemporaryFolder()
         let contents = folder.url.appending(path: "Cleat.app/Contents")
         try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: true)
-        let info = ["CFBundleIdentifier": identifier, "CFBundleShortVersionString": version]
+        let info = [
+            "CFBundleIdentifier": identifier, "CFBundleShortVersionString": version, "CFBundleExecutable": "Cleat",
+        ]
         try (info as NSDictionary).write(to: contents.appending(path: "Info.plist"))
+        if signed {
+            let binaries = contents.appending(path: "MacOS")
+            try FileManager.default.createDirectory(at: binaries, withIntermediateDirectories: true)
+            try FileManager.default.copyItem(at: URL(filePath: "/usr/bin/true"), to: binaries.appending(path: "Cleat"))
+            let sign = ProcessRequest(
+                executable: "/usr/bin/codesign",
+                arguments: ["--force", "--sign", "-", folder.url.appending(path: "Cleat.app").path])
+            _ = try await ProcessRunner().run(sign, timeout: .seconds(30))
+        }
         let zip = folder.url.appending(path: "Cleat.zip")
         let request = ProcessRequest(
             executable: "/usr/bin/ditto",
@@ -186,7 +197,7 @@ struct UpdateInstallerTests {
 
     private func installer(serving archive: Data, listing: String) -> UpdateInstaller {
         UpdateInstaller(
-            runner: ProcessRunner(), bundleIdentifier: "io.luisribeiroo.cleat",
+            runner: ProcessRunner(), bundleIdentifier: "io.luisribeiroo.cleat", opener: "/usr/bin/true",
             download: { url in url.lastPathComponent == "Cleat.zip" ? archive : Data(listing.utf8) })
     }
 
@@ -201,6 +212,23 @@ struct UpdateInstallerTests {
             .install(update, replacing: target)
         if case let .failure(error) = result { return error }
         return nil
+    }
+
+    /// The app passes its bundle URL, whose path ends in a slash.
+    @Test func theNewAppTakesThePlaceOfTheOld() async throws {
+        let archive = try await zippedApp(identifier: "io.luisribeiroo.cleat", version: "9.9.9", signed: true)
+        let folder = TemporaryFolder()
+        let target = folder.url.appending(path: "Cleat.app", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(
+            at: target.appending(path: "Contents"), withIntermediateDirectories: true)
+        try await installer(serving: archive, listing: "\(digest(archive))  Cleat.zip")
+            .install(update, replacing: target, waitingFor: pid_t.max).get()
+
+        let info = target.appending(path: "Contents/Info.plist")
+        for _ in 0..<50 where !FileManager.default.fileExists(atPath: info.path) {
+            try await Task.sleep(for: .milliseconds(100))
+        }
+        #expect(NSDictionary(contentsOf: info)?["CFBundleShortVersionString"] as? String == "9.9.9")
     }
 
     @Test func nothingIsInstalledWhenTheDownloadIsNotWhatWasPublished() async throws {

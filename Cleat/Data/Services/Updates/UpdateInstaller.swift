@@ -6,6 +6,8 @@ import Foundation
 struct UpdateInstaller: Sendable {
     var runner: any ProcessRunning
     var bundleIdentifier: String
+    /// What the script opens the app with once it is swapped.
+    var opener = "/usr/bin/open"
     var download: @Sendable (URL) async throws -> Data = { url in
         let (data, response) = try await URLSession.shared.data(from: url)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
@@ -14,23 +16,25 @@ struct UpdateInstaller: Sendable {
 
     /// The swap runs after the app quit. The new copy goes next to the old one first, so a
     /// failure leaves the old one in place; the app opens again either way.
-    /// Arguments: the pid to wait for, the app, the unpacked new app, the work folder.
+    /// Arguments: the pid to wait for, the app, the unpacked new app, the work folder, the opener.
     private static let swapScript = """
     n=0
     while kill -0 "$1" 2>/dev/null; do
       n=$((n+1)); if [ "$n" -gt 600 ]; then rm -rf "$4"; exit 1; fi
       sleep 0.2
     done
-    rm -rf "$2.new" "$2.old"
-    if ditto "$3" "$2.new" && mv "$2" "$2.old" && mv "$2.new" "$2"; then
-      rm -rf "$2.old"
-      xattr -dr com.apple.quarantine "$2" 2>/dev/null
+    # A bundle URL's path ends in a slash, which would put the .new and .old copies inside the app.
+    app="${2%/}"
+    rm -rf "$app.new" "$app.old"
+    if ditto "$3" "$app.new" && mv "$app" "$app.old" && mv "$app.new" "$app"; then
+      rm -rf "$app.old"
+      xattr -dr com.apple.quarantine "$app" 2>/dev/null
     else
-      rm -rf "$2.new"
-      if [ -d "$2.old" ] && [ ! -d "$2" ]; then mv "$2.old" "$2"; fi
+      rm -rf "$app.new"
+      if [ -d "$app.old" ] && [ ! -d "$app" ]; then mv "$app.old" "$app"; fi
     fi
     rm -rf "$4"
-    open "$2"
+    "$5" "$app"
     """
 
     func install(
@@ -50,7 +54,7 @@ struct UpdateInstaller: Sendable {
         let request = ProcessRequest(
             executable: "/bin/sh",
             arguments: ["-c", Self.swapScript, "sh", String(pid), app.path(percentEncoded: false),
-                        new.path(percentEncoded: false), work.path(percentEncoded: false)])
+                        new.path(percentEncoded: false), work.path(percentEncoded: false), opener])
         do {
             _ = try runner.spawnDetached(
                 request, logFile: FileManager.default.temporaryDirectory.appending(path: "cleat-update.log").path)
