@@ -15,6 +15,7 @@ struct SidebarView: View {
                         .padding(.horizontal, Spacing.small))
         }
         .scrollContentBackground(.hidden)
+        .safeAreaInset(edge: .bottom, spacing: 0) { SidebarSettingsButtonView() }
         .background(Palette.petrol)
         // Icons take the tint; over the petrol that is the light ink.
         .tint(Palette.onPetrol)
