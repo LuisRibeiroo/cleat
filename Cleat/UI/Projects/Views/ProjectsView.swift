@@ -3,16 +3,13 @@ import SwiftUI
 struct ProjectsView: View {
     @Bindable var model: ProjectsViewModel
     @Bindable var runs: RunsViewModel
+    let composer: RunComposerViewModel
     let tools: DeviceToolsViewModel
 
     var body: some View {
         content
             .sheet(item: $runs.choice) { choice in
                 RunDeviceSheet(choice: choice, model: runs)
-            }
-            .toolbar {
-                Button("Add Project…", systemImage: "folder.badge.plus", action: addProject)
-                    .help("Add a Project folder")
             }
             .dropDestination(for: URL.self) { urls, _ in
                 urls.forEach { model.add(path: $0.path(percentEncoded: false)) }
@@ -31,36 +28,19 @@ struct ProjectsView: View {
                 Button("Add Project…", action: addProject)
             }
         } else {
-            HSplitView {
-                list
-                    .frame(
-                        minWidth: LayoutSize.streamListMinWidth, idealWidth: LayoutSize.streamListWidth,
-                        maxWidth: LayoutSize.streamListMaxWidth)
-                // The list keeps its ideal width; the detail gets the rest.
-                detail.frame(maxWidth: .infinity, maxHeight: .infinity).layoutPriority(1)
+            HStack(spacing: 0) {
+                ProjectRailView(model: model, runs: runs, add: addProject)
+                Divider().overlay(Palette.line)
+                detail.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-    }
-
-    private var list: some View {
-        List(model.projects, selection: $model.selectedID) { project in
-            ProjectRowView(project: project, model: model, isRunning: isRunning(project))
-                .tag(project.id)
-                .contextMenu {
-                    Button("Remove from Cleat") { model.remove(project.id) }
-                }
-        }
-        .nauticalList()
-    }
-
-    private func isRunning(_ project: Project) -> Bool {
-        runs.runs.contains { $0.project.id == project.id && $0.state.isActive }
     }
 
     @ViewBuilder
     private var detail: some View {
         if let project = model.selected {
-            ProjectDetailView(project: project, model: model, runs: runs, tools: tools)
+            ProjectDetailView(project: project, model: model, composer: composer, tools: tools)
+                .id(project.id)
         } else {
             ContentUnavailableView("No Project selected", systemImage: "sidebar.left")
         }

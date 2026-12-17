@@ -35,6 +35,15 @@ enum Palette {
     static let warnText = Color(light: 0x855C04, dark: 0xF5B83D)
     static let badText = Color(light: 0xA8322D, dark: 0xF8939B)
 
+    // Tiles of the Settings categories that no other color stands for.
+    static let violet = Color(light: 0x7C5CD6, dark: 0x8B6FE0)
+    static let slate = Color(light: 0x66757D, dark: 0x5C6E77)
+    static let onTile = Color(light: 0xFFFFFF, dark: 0xFFFFFF)
+    /// Text over an amber badge.
+    static let onWarn = Color(light: 0x1A1200, dark: 0x1A1200)
+    /// The screen drawn behind the preview of the floating Cleat.
+    static let desktop = Color(light: 0x5E8C99, dark: 0x22424D)
+
     // Platforms: the same weight for both.
     static let ios = Color(light: 0x2F6FD6, dark: 0x6FA8FF)
     static let android = Color(light: 0x2E9F4F, dark: 0x58D68D)

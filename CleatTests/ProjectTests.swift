@@ -77,6 +77,17 @@ struct ProjectRepositoryTests {
         #expect(FileManager.default.fileExists(atPath: folder.path + "/README.md"))
     }
 
+    @Test func keepsTheOrderTheUserDragged() throws {
+        let data = TemporaryFolder()
+        let folders = [TemporaryFolder(), TemporaryFolder(), TemporaryFolder()]
+        let repository = ProjectRepository(directory: data.url)
+        let ids = try folders.map { try repository.add(path: $0.path).get().id }
+        repository.move(at: [2], to: 0)
+        #expect(repository.projects.map(\.id) == [ids[2], ids[0], ids[1]])
+        repository.move(at: [0], to: 3)
+        #expect(ProjectRepository(directory: data.url).projects.map(\.id) == ids)
+    }
+
     @Test func rejectsFiles() {
         let folder = TemporaryFolder(["a.txt": ""])
         #expect(throws: StoreError.self) {

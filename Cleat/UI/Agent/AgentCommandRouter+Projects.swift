@@ -52,7 +52,7 @@ extension AgentCommandRouter {
 
     static func json(_ configuration: RunConfiguration) -> JSONValue {
         var mode = JSONValue.null
-        if case let .flutter(launch) = configuration.kind { mode = .string(launch.mode.rawValue) }
+        if case let .flutter(launch) = configuration.kind { mode = .string(launch.effectiveMode.rawValue) }
         return [
             "id": .string(configuration.id), "name": .string(configuration.name),
             "source": .string(configuration.source.agentName), "stack": JSONValue(configuration.source.stack?.rawValue),

@@ -8,6 +8,7 @@ final class PreferencesViewModel {
     private let settings: SettingsRepository
     private let logs: LogRepository
     private(set) var saveError: String?
+    private(set) var folderError: String?
 
     init(settings: SettingsRepository, logs: LogRepository) {
         self.settings = settings
@@ -78,6 +79,11 @@ final class PreferencesViewModel {
             let range = AppSettings.logRetentionRange
             save { $0.logRetentionDays = min(max(newValue, range.lowerBound), range.upperBound) }
         }
+    }
+
+    func showInFinder(_ folder: String) {
+        let opened = NSWorkspace.shared.open(URL(filePath: folder, directoryHint: .isDirectory))
+        folderError = opened ? nil : "There is no folder at \(folder) yet."
     }
 
     private func save(_ change: (inout AppSettings) -> Void) {

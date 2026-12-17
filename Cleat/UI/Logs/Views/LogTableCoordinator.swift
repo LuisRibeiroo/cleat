@@ -34,7 +34,14 @@ final class LogTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDel
         scroll.hasHorizontalScroller = false
         NotificationCenter.default.addObserver(
             self, selector: #selector(userScrolled), name: NSScrollView.didLiveScrollNotification, object: scroll)
+        scroll.contentView.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(linesMoved), name: NSView.boundsDidChangeNotification, object: scroll.contentView)
         return scroll
+    }
+
+    @objc private func linesMoved() {
+        table.refreshHover()
     }
 
     @objc private func userScrolled() {
@@ -57,6 +64,7 @@ final class LogTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDel
             shown = (stream.id, revision)
         }
         if follow, changed || resumed { scrollToEnd() }
+        if changed { table.refreshHover() }
     }
 
     /// Reloads while keeping the selection and, when paused, the line at the top.
@@ -133,6 +141,12 @@ final class LogTableCoordinator: NSObject, NSTableViewDataSource, NSTableViewDel
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
         guard row < viewport.count else { return metrics.rowHeight }
         return metrics.height(of: viewport[row], in: column.width)
+    }
+
+    func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+        let view = LogRowView()
+        view.isHovered = row == table.hoveredRow
+        return view
     }
 
     func tableView(_ tableView: NSTableView, viewFor column: NSTableColumn?, row: Int) -> NSView? {

@@ -6,6 +6,30 @@ extension View {
         scrollContentBackground(.hidden).background(Palette.sand)
     }
 
+    /// The petrol sidebar of the window and of Settings.
+    func nauticalSidebar(width: CGFloat = LayoutSize.sidebarWidth) -> some View {
+        scrollContentBackground(.hidden)
+            .background(Palette.petrol)
+            // Icons take the tint; over the petrol that is the light ink.
+            .tint(Palette.onPetrol)
+            .navigationSplitViewColumnWidth(width)
+    }
+
+    /// A row of that sidebar, washed while it is the selected one.
+    func nauticalSidebarRow(isSelected: Bool) -> some View {
+        listRowBackground(
+            RoundedRectangle(cornerRadius: Radius.control)
+                .fill(isSelected ? Palette.onPetrolSelection : .clear)
+                .padding(.horizontal, Spacing.small))
+    }
+
+    /// One choice among a few: washed and outlined in the accent while it is the one picked.
+    func nauticalChoice(isSelected: Bool, in shape: some InsettableShape, fill: Color = Palette.field) -> some View {
+        background(isSelected ? Palette.accent.opacity(Tint.highlight) : fill, in: shape)
+            .overlay(shape.strokeBorder(isSelected ? Palette.accent : Palette.line))
+            .contentShape(shape)
+    }
+
     /// Any content over the sand.
     func nauticalSurface() -> some View {
         background(Palette.sand)

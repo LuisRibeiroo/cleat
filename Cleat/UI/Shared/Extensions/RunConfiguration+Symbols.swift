@@ -3,6 +3,8 @@ enum RunSymbol {
     static let run = "play.fill"
     static let runAnother = "plus.square.on.square"
     static let stop = "stop.fill"
+    /// Stops the Run and starts it again, building if the Stack builds.
+    static let restart = "arrow.clockwise"
     /// Injects the changed code; the app keeps its state.
     static let hotReload = "bolt.fill"
     /// Starts the app over from its initial state, without building.
@@ -10,14 +12,6 @@ enum RunSymbol {
 }
 
 extension RunConfiguration {
-    /// A hammer where restarting builds the app again; a command is only started again.
-    var restartSymbol: String {
-        switch kind {
-        case .flutter, .android, .ios: "hammer.fill"
-        case .command, .tasksOnly: "arrow.clockwise"
-        }
-    }
-
     /// The command Extra Arguments are added to; `nil` when nothing of its own runs.
     var extraArgumentsTarget: String? {
         switch kind {

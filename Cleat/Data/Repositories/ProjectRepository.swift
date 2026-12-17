@@ -46,6 +46,12 @@ final class ProjectRepository {
         save()
     }
 
+    /// Keeps the order the user dragged the list into.
+    func move(at offsets: IndexSet, to destination: Int) {
+        projects.moveElements(at: offsets, to: destination)
+        save()
+    }
+
     func redetectStacks(_ id: Project.ID) {
         update(id) { $0 = Self.detected($0) }
     }

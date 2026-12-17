@@ -6,8 +6,15 @@ enum LayoutSize {
     static let windowMinWidth: CGFloat = 720
     static let windowMinHeight: CGFloat = 440
     static let sidebarWidth: CGFloat = 200
-    static let settingsWidth: CGFloat = 560
-    static let settingsHeight: CGFloat = 560
+    static let settingsWidth: CGFloat = 760
+    static let settingsHeight: CGFloat = 540
+    static let settingsSidebarWidth: CGFloat = 200
+    static let categoryIcon: CGFloat = 20
+    static let themePreviewWidth: CGFloat = 130
+    static let themePreviewHeight: CGFloat = 82
+    static let screenPreviewHeight: CGFloat = 170
+    static let previewCleat: CGFloat = 84
+    static let choiceCardHeight: CGFloat = 64
     static let sheetWidth: CGFloat = 460
     static let sheetHeight: CGFloat = 320
     static let tallSheetHeight: CGFloat = 460
@@ -16,6 +23,7 @@ enum LayoutSize {
     static let streamListMaxWidth: CGFloat = 320
     static let numberFieldWidth: CGFloat = 70
     static let argumentsEditorWidth: CGFloat = 360
+    static let backdropLogo: CGFloat = 480
     static let menuBarBadge: CGFloat = 10
     static let popoverWidth: CGFloat = 380
     static let popoverMaxBodyHeight: CGFloat = 520
@@ -30,7 +38,6 @@ enum LayoutSize {
     static let menuFadeHeight: CGFloat = 40
     static let projectIcon: CGFloat = 38
     static let paneIcon: CGFloat = 56
-    static let settingsIcon: CGFloat = 96
     static let quickMenuWidth: CGFloat = 340
     static let logPreviewLines = 5
     static let logPreviewRow: CGFloat = 16
@@ -38,7 +45,11 @@ enum LayoutSize {
     static let quickMenuGap: CGFloat = 8
     static let statusDot: CGFloat = 9
     static let paneFieldWidth: CGFloat = 240
-    static let projectHeaderIcon: CGFloat = 64
+    static let projectHeaderIcon: CGFloat = 48
+    static let railWidth: CGFloat = 76
+    static let railIcon: CGFloat = 40
+    static let deviceCardMinWidth: CGFloat = 190
+    static let runsBarMaxHeight: CGFloat = 140
 }
 
 enum Spacing {

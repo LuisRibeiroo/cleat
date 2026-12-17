@@ -14,7 +14,7 @@ struct DeviceListSkeletonView: View {
                 }
             }
         }
-        .nauticalList()
+        .scrollContentBackground(.hidden)
         .redacted(reason: .placeholder)
         .accessibilityLabel("Loading Devices")
     }

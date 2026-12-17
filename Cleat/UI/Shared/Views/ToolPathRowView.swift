@@ -10,7 +10,7 @@ struct ToolPathRowView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.tiny) {
             HStack(spacing: Spacing.small) {
-                Circle().fill(dotColor).frame(width: LayoutSize.statusDot, height: LayoutSize.statusDot)
+                Circle().fill(model.statusColor(for: kind)).frame(width: LayoutSize.statusDot, height: LayoutSize.statusDot)
                     .accessibilityHidden(true)
                 Text(kind.title).fontWeight(.semibold)
             }
@@ -32,16 +32,8 @@ struct ToolPathRowView: View {
         .onAppear { draft = model.value(kind) }
         .onChange(of: model.value(kind)) { _, value in draft = value }
         .onChange(of: isEditing) { _, editing in if !editing { commit() } }
-    }
-
-    /// Green when the tool works, red when it does not, amber while it is missing.
-    private var dotColor: Color {
-        if model.value(kind).isEmpty { return StateStyle.pending }
-        switch model.checks[kind] ?? .unchecked {
-        case .ok: return StateStyle.active
-        case .failed: return StateStyle.failed
-        case .unchecked, .checking: return StateStyle.inactive
-        }
+        // A popover can close while the field still has the focus.
+        .onDisappear(perform: commit)
     }
 
     private func commit() {
@@ -50,8 +42,9 @@ struct ToolPathRowView: View {
 
     private func choose() {
         guard let path = FilePickerService.pick(folder: kind.isFolder, startingAt: model.value(kind)) else { return }
+        // Straight to the model: the panel may have closed the popover holding this row.
         draft = path
-        commit()
+        Task { await model.setValue(kind, path) }
     }
 
     @ViewBuilder

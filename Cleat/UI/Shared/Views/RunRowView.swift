@@ -40,7 +40,7 @@ struct RunRowView: View {
                     .help("Hot restart")
             }
             if run.state.isActive {
-                Button("Restart", systemImage: run.configuration.restartSymbol) { Task { await model.restart(run) } }
+                Button("Restart", systemImage: RunSymbol.restart) { Task { await model.restart(run) } }
                     .help("Stop this Run and start it again")
                 Button("Stop", systemImage: RunSymbol.stop) { Task { await model.stop(run) } }
                     .help("Stop this Run")

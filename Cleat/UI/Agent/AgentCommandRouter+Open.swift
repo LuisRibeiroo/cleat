@@ -13,6 +13,8 @@ extension AgentCommandRouter {
         }
         switch screen {
         case "settings":
+            // The one thing a handoff sends the user to Settings for.
+            sources.navigation.settingsCategory = .toolPaths
             windows.openSettings()
         case "onboarding":
             windows.openWindow()

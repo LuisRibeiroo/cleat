@@ -55,7 +55,7 @@ struct ToolPathsViewModelTests {
     private let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
 
     private func model(_ mode: ToolPathsViewModel.Mode, repository: SettingsRepository) -> ToolPathsViewModel {
-        let files = fileSystem(folders: ["/home/me/Library/Android/sdk"],
+        let files = fileSystem(folders: ["/home/me/Library/Android/sdk", "/home/me/Library/Android/sdk/platform-tools"],
                                executables: ["/home/me/Library/Android/sdk/platform-tools/adb"])
         return ToolPathsViewModel(
             mode: mode, repository: repository, detector: detector(files: files),
@@ -76,6 +76,15 @@ struct ToolPathsViewModelTests {
         await settings.detectAgain()
         #expect(settings.value(.androidSDK) == "/custom" && repository.settings.path(.androidSDK) == "/custom")
         #expect(settings.suggestions[.androidSDK]?.path == "/home/me/Library/Android/sdk")
+    }
+
+    @Test func countsUnsetAndBrokenToolsAsProblems() async {
+        let repository = SettingsRepository(directory: directory)
+        _ = repository.save(AppSettings(toolPaths: [.androidSDK: "/home/me/Library/Android/sdk", .flutter: "/nowhere"]))
+        let settings = model(.settings, repository: repository)
+        await settings.load()
+        #expect(!settings.problems.contains(.androidSDK))
+        #expect(settings.problems.contains(.flutter) && settings.problems.contains(.bundletool))
     }
 }
 

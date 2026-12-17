@@ -73,8 +73,25 @@ final class RunsViewModel {
     }
 
     var compatibleDevices: [Device] {
-        guard let configuration = choice?.configuration else { return [] }
-        return devices.byRecentUse(devices.devices.filter { $0.isReady && configuration.supports($0) })
+        choice.map { readyDevices(for: $0.configuration) } ?? []
+    }
+
+    /// The Devices a Run Configuration can start on now, the most recently used first.
+    func readyDevices(for configuration: RunConfiguration) -> [Device] {
+        devices.byRecentUse(devices.devices.filter { $0.isReady && configuration.supports($0) })
+    }
+
+    /// The Virtual Devices that would take it once booted.
+    func bootableDevices(for configuration: RunConfiguration) -> [Device] {
+        devices.byRecentUse(devices.devices.filter {
+            configuration.supports($0) && DeviceAction.available(for: $0).contains(.boot)
+        })
+    }
+
+    var allDevices: [Device] { devices.devices }
+
+    func refreshDevices() async {
+        await devices.refresh()
     }
 
     /// The Run that the chosen Device would restart.
@@ -85,10 +102,12 @@ final class RunsViewModel {
 
     /// Installing again replaces the app under an older Run of the same Project.
     var replacementWarning: String? {
-        guard let choice, let selectedDeviceID,
-              repository.active.contains(where: {
-                  $0.project.id == choice.project.id && $0.device?.id == selectedDeviceID
-              })
+        guard let choice, let selectedDeviceID else { return nil }
+        return replacementWarning(of: choice.project, on: selectedDeviceID)
+    }
+
+    func replacementWarning(of project: Project, on device: Device.ID) -> String? {
+        guard repository.active.contains(where: { $0.project.id == project.id && $0.device?.id == device })
         else { return nil }
         return "A new Run on this Device installs over the app. The older Run's hot reload and logs will target an app that is no longer there."
     }

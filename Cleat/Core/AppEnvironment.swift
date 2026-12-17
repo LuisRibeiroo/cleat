@@ -23,6 +23,7 @@ final class AppEnvironment {
     let navigation = WindowNavigation()
     let runs: RunRepository
     let runsModel: RunsViewModel
+    let runComposer: RunComposerViewModel
     let recordings: RecordingRepository
     let deviceLogs: DeviceLogRepository
     let deviceTools: DeviceToolsViewModel
@@ -66,6 +67,9 @@ final class AppEnvironment {
         runsModel = RunsViewModel(
             repository: runs, devices: devices, memory: RunDeviceRepository(directory: dataDirectory),
             logs: logs, navigation: navigation, lastRun: lastRun)
+
+        runComposer = RunComposerViewModel(
+            projects: projectsModel, runs: runsModel, deviceActions: deviceActions, lastRun: lastRun)
 
         recordings = RecordingRepository(tools: tools, runner: runner)
         deviceLogs = DeviceLogRepository(logs: logs, runner: runner, driver: DeviceLogDriver(tools: tools))

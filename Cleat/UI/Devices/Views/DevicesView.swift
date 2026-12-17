@@ -17,7 +17,7 @@ struct DevicesView: View {
 
     var body: some View {
         content
-            .nauticalSurface()
+            .background { LogoBackdropView() }
             .searchable(text: $model.searchText, placement: .toolbar, prompt: "Search Devices")
             .toolbar { toolbar }
             .task {
@@ -109,7 +109,8 @@ struct DevicesView: View {
                 }
             }
         }
-        .nauticalList()
+        // No surface of its own: the logo behind it shows through.
+        .scrollContentBackground(.hidden)
         .overlay {
             if model.rows.isEmpty && !model.isEmpty {
                 ContentUnavailableView.search(text: model.searchText)

@@ -48,6 +48,37 @@ struct RunConfiguration: Identifiable, Hashable, Sendable {
         }
     }
 
+    /// A Flutter recipe derived from the Stack also builds in profile and release: the same files,
+    /// another mode. The editor files say their own mode, so theirs are left alone.
+    var modeVariants: [RunConfiguration] {
+        guard source == .stack(.flutter), case let .flutter(launch) = kind, launch.writtenMode == nil
+        else { return [self] }
+        return [self] + [FlutterLaunch.Mode.profile, .release].map { mode in
+            var other = launch
+            other.mode = mode
+            var variant = self
+            variant.name = "\(name) · \(mode.rawValue)"
+            variant.kind = .flutter(other)
+            return variant
+        }
+    }
+
+    /// What the Run types, as far as it is known before it starts.
+    func commandPreview(extraArguments: String) -> String {
+        let command = switch kind {
+        case let .flutter(launch):
+            (["flutter"] + launch.commandArguments(deviceID: nil).filter { $0 != "--machine" })
+                .joined(separator: " ")
+        case let .android(module, variant):
+            "gradlew :\(module):install\(variant.prefix(1).uppercased())\(variant.dropFirst())"
+        case let .ios(_, _, scheme, configuration):
+            "xcodebuild -scheme \(scheme.contains(" ") ? scheme.shellQuoted : scheme) -configuration \(configuration)"
+        case let .command(step): step.displayText
+        case .tasksOnly: ""
+        }
+        return [command, extraArguments].filter { !$0.isEmpty }.joined(separator: " ")
+    }
+
     static func unavailable(_ name: String, source: Source, reason: String) -> RunConfiguration {
         RunConfiguration(name: name, source: source, kind: .tasksOnly, unavailableReason: reason)
     }
@@ -68,12 +99,32 @@ struct FlutterLaunch: Hashable, Sendable {
         case debug, profile, release
     }
 
+    /// The mode written among its own arguments, as `launch.json` entries often do with `--profile`.
+    var writtenMode: Mode? {
+        let written = toolArguments + arguments
+        return [Mode.release, .profile, .debug].first { written.contains("--\($0.rawValue)") }
+    }
+
+    var effectiveMode: Mode { writtenMode ?? mode }
+
+    /// The flavor it builds, whether set as such or written among its arguments.
+    var effectiveFlavor: String? {
+        let written = toolArguments + arguments
+        for (index, word) in written.enumerated() {
+            if word == "--flavor", index + 1 < written.count { return written[index + 1] }
+            if word.hasPrefix("--flavor=") { return String(word.dropFirst("--flavor=".count)) }
+        }
+        return flavor
+    }
+
     func commandArguments(deviceID chosen: String?) -> [String] {
         var result = ["run", "--machine"]
         if let device = deviceID ?? chosen { result += ["-d", device] }
         if let flavor { result += ["--flavor", flavor] }
         if let target { result += ["-t", target] }
-        return result + ["--\(mode.rawValue)"] + toolArguments + arguments
+        // Flutter rejects two build modes, so a written one takes the place of ours.
+        let modeFlag = writtenMode == nil ? ["--\(mode.rawValue)"] : []
+        return result + modeFlag + toolArguments + arguments
     }
 }
 

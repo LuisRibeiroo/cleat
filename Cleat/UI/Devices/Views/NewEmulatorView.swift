@@ -3,14 +3,13 @@ import SwiftUI
 struct NewEmulatorView: View {
     @Bindable var model: CreateEmulatorViewModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         PaneScrollView {
             if model.needsJDK {
                 PaneSectionView(title: "JDK needed") {
                     Text("`avdmanager` needs a JDK. Set the JDK Tool Path first.")
-                    Button("Open Settings") { openSettings() }
+                    ToolSettingsButtonView()
                 }
             } else {
                 fields

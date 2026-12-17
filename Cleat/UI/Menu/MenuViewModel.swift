@@ -113,7 +113,7 @@ final class MenuViewModel {
         await sources.projects.load(last.projectID)
         sources.navigation.section = .projects
         guard let project = sources.projects.projects.first(where: { $0.id == last.projectID }),
-              let configuration = sources.projects.configurations(for: project.id)
+              let configuration = sources.projects.composableConfigurations(for: project.id)
                 .first(where: { $0.id == last.configurationID })
         else { return false }
         sources.projects.selectedID = project.id

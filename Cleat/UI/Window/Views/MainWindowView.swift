@@ -14,6 +14,7 @@ struct MainWindowView: View {
         .frame(minWidth: LayoutSize.windowMinWidth, minHeight: LayoutSize.windowMinHeight)
         .tint(Palette.accent)
         .containerBackground(Palette.sand, for: .window)
+        .environment(app.navigation)
     }
 
     private var content: some View {
@@ -46,7 +47,9 @@ struct MainWindowView: View {
             DevicesView(
                 model: app.devicesModel, actions: app.deviceActions,
                 newSimulator: app.newSimulator, newEmulator: app.newEmulator, tools: app.deviceTools)
-        case .projects: ProjectsView(model: app.projectsModel, runs: app.runsModel, tools: app.deviceTools)
+        case .projects:
+            ProjectsView(
+                model: app.projectsModel, runs: app.runsModel, composer: app.runComposer, tools: app.deviceTools)
         case .logs: LogsView(model: app.logsModel, runs: app.runsModel)
         }
     }

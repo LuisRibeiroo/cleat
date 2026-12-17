@@ -60,6 +60,10 @@ final class ProjectsViewModel {
         if selectedID == id { selectedID = repository.projects.first?.id }
     }
 
+    func move(at offsets: IndexSet, to destination: Int) {
+        repository.move(at: offsets, to: destination)
+    }
+
     /// Looks for the Project's app icon once; `redetect` looks again.
     func loadIcon(for project: Project) async {
         guard !iconsChecked.contains(project.id) else { return }
@@ -138,6 +142,11 @@ final class ProjectsViewModel {
 
     func configurations(for id: Project.ID) -> [RunConfiguration] {
         loaded[id] ?? []
+    }
+
+    /// Those, plus the profile and release of the derived Flutter ones.
+    func composableConfigurations(for id: Project.ID) -> [RunConfiguration] {
+        configurations(for: id).flatMap(\.modeVariants)
     }
 
     func sdk(for id: Project.ID) -> Command<FlutterSDK, ToolError>? {

@@ -9,6 +9,10 @@ struct CleatApp: App {
 
     init() {
         let options = LaunchOptions.current
+        #if !DEBUG
+        // Before anything else: a second copy must not touch the data or the socket.
+        if !options.isRunningTests { SingleInstance.claimOrExit(directory: options.dataDirectory) }
+        #endif
         app = AppEnvironment(dataDirectory: options.dataDirectory)
         AppDelegate.runs = app.runs
         AppDelegate.recordings = app.recordings
@@ -22,6 +26,9 @@ struct CleatApp: App {
             app.agent.windows = AgentWindowActions(
                 openWindow: { [quickAccess] in quickAccess.openWindow() },
                 openSettings: { [quickAccess] in quickAccess.openSettings() })
+            #if !DEBUG
+            SingleInstance.onSecondLaunch { [quickAccess] in quickAccess.openWindow() }
+            #endif
         }
         // The test host must not delete the real Log Files of this Mac.
         if !options.isRunningTests {
@@ -73,8 +80,8 @@ struct CleatApp: App {
         // Settings in a window, to open it without the menu bar item.
         Window("Settings Preview", id: "settings-preview") {
             SettingsView(
-                model: app.toolSettings, preferences: app.preferences, commandLine: app.commandLine,
-                updates: app.updates)
+                navigation: app.navigation, model: app.toolSettings, preferences: app.preferences,
+                commandLine: app.commandLine, updates: app.updates)
                 .tint(Palette.accent)
         }
         .defaultLaunchBehavior(LaunchOptions.current.previewsSettings ? .presented : .suppressed)
@@ -84,8 +91,8 @@ struct CleatApp: App {
 
         Settings {
             SettingsView(
-                model: app.toolSettings, preferences: app.preferences, commandLine: app.commandLine,
-                updates: app.updates)
+                navigation: app.navigation, model: app.toolSettings, preferences: app.preferences,
+                commandLine: app.commandLine, updates: app.updates)
                 .tint(Palette.accent)
         }
     }

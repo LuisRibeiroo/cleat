@@ -3,7 +3,6 @@ import SwiftUI
 struct InstallView: View {
     @State var model: InstallViewModel
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         PaneScrollView {
@@ -13,7 +12,7 @@ struct InstallView: View {
             }
             if let reason = model.unavailableReason {
                 Label(reason, systemImage: "exclamationmark.triangle")
-                Button("Open Settings…") { openSettings() }
+                ToolSettingsButtonView(title: "Open Settings…")
             }
             status
         }

@@ -1,6 +1,8 @@
 import CoreGraphics
 
 enum Radius {
+    /// The colored square behind a symbol.
+    static let tile: CGFloat = 5
     static let control: CGFloat = 8
     static let card: CGFloat = 12
     static let popover: CGFloat = 16

@@ -1,32 +1,33 @@
 import SwiftUI
 
+/// Settings: its categories on the left, the chosen one on the right.
 struct SettingsView: View {
+    let navigation: WindowNavigation
     let model: ToolPathsViewModel
     let preferences: PreferencesViewModel
     let commandLine: CommandLineViewModel
     let updates: UpdatesViewModel
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: Spacing.large) {
-                PaneHeaderView(title: "Settings", iconSize: LayoutSize.settingsIcon)
-                AppearanceSettingsSection(model: preferences)
-                QuickAccessSettingsSection(model: preferences)
-                LogSettingsSection(model: preferences)
-                CaptureSettingsSection(model: preferences)
-                CommandLineSettingsSection(model: commandLine)
-                UpdateSettingsSection(preferences: preferences, updates: updates)
-                ToolPathsSection(model: model)
-                HStack {
-                    Button("Detect again") { Task { await model.detectAgain() } }
-                        .disabled(model.isDetecting)
-                    if model.isDetecting { ProgressView().controlSize(.small) }
-                }
-            }
-            .padding(Spacing.large)
+        NavigationSplitView {
+            SettingsSidebarView(navigation: navigation, toolProblems: model.problems.count)
+        } detail: {
+            pane.navigationTitle(navigation.settingsCategory.title)
         }
-        .nauticalSurface()
         .frame(width: LayoutSize.settingsWidth, height: LayoutSize.settingsHeight)
         .task { await model.load() }
+    }
+
+    @ViewBuilder
+    private var pane: some View {
+        switch navigation.settingsCategory {
+        case .general: GeneralSettingsView(model: preferences)
+        case .floatingCleat: FloatingCleatSettingsView(model: preferences)
+        case .logs: LogSettingsView(model: preferences)
+        case .capture: CaptureSettingsView(model: preferences)
+        case .toolPaths: ToolPathsSettingsView(model: model)
+        case .commandLine: PaneScrollView { CommandLineSettingsSection(model: commandLine) }
+        case .updates: PaneScrollView { UpdateSettingsSection(preferences: preferences, updates: updates) }
+        }
     }
 }

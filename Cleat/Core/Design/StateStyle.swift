@@ -25,4 +25,6 @@ enum Tint {
     static let band = 0.18
     static let highlight = 0.14
     static let border = 0.6
+    /// A picture behind a list, faint enough that the rows read over it.
+    static let watermark = 0.1
 }

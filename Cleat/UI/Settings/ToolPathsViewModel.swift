@@ -41,6 +41,17 @@ final class ToolPathsViewModel {
 
     func value(_ kind: ToolKind) -> String { values[kind] ?? "" }
 
+    /// The tools that are not set or do not work.
+    var problems: [ToolKind] {
+        ToolKind.allCases.filter { kind in
+            if value(kind).isEmpty { return true }
+            if case .failed = checks[kind] { return true }
+            return false
+        }
+    }
+
+    var isChecking: Bool { checks.values.contains(.checking) }
+
     func load() async {
         saveError = repository.loadError?.message
         switch mode {
