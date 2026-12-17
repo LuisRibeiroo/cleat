@@ -9,22 +9,20 @@ struct LogSourceListView: View {
         List(selection: $model.source) {
             ForEach(model.streamGroups) { group in
                 Section {
+                    header(group.title, systemImage: "dot.radiowaves.left.and.right")
                     ForEach(group.streams) { stream in
                         LogStreamRowView(stream: stream) { Task { await model.close(stream) } }
                             .tag(LogsViewModel.Source.stream(stream.id))
                     }
-                } header: {
-                    Label(group.title, systemImage: "dot.radiowaves.left.and.right")
                 }
             }
             ForEach(model.fileGroups) { group in
                 Section {
+                    header(group.title, systemImage: "doc.text")
                     ForEach(group.files) { file in
                         LogFileRowView(file: file) { model.reveal(file.url) }
                             .tag(LogsViewModel.Source.file(file.url))
                     }
-                } header: {
-                    Label(group.title, systemImage: "doc.text")
                 }
             }
         }
@@ -37,5 +35,16 @@ struct LogSourceListView: View {
             }
         }
         .onAppear { model.reloadFiles() }
+    }
+
+    /// A row rather than a `Section` header: the list pins its first header above the title bar's
+    /// separator, apart from the other groups.
+    private func header(_ title: String, systemImage: String) -> some View {
+        Label(title, systemImage: systemImage)
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .selectionDisabled()
+            .accessibilityAddTraits(.isHeader)
     }
 }
