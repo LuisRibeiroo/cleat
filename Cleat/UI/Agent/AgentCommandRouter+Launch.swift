@@ -13,12 +13,12 @@ extension AgentCommandRouter {
     func run(_ args: AgentArguments) async -> AgentResult {
         if let problem = Self.waitProblem(args) { return .error(problem) }
         let found: Project
-        switch project(args) {
+        switch await project(args) {
         case let .failure(error): return .error(error)
         case let .success(project): found = project
         }
-        let complete = await sources.projects.prepare(found.id)
-        let configurations = sources.projects.configurations(for: found.id)
+        let complete = await sources.projects.prepare(found)
+        let configurations = sources.projects.configurations(for: found)
         let configuration: RunConfiguration
         switch ConfigurationMatcher.resolve(configurations, query: args.string("config")) {
         case var .failure(error):

@@ -3,15 +3,34 @@ import Foundation
 /// What a Project's `.vscode` folder says.
 struct EditorConfig {
     var root: String
+    /// Where a file comes from when `root` has none. The editor's files are often not versioned, so
+    /// a worktree lacks them; the folder the user added is where they are.
+    var fallback: String?
 
-    var launch: [String: Any]? { JSONC.dictionary(atPath: "\(root)/.vscode/launch.json") }
-    var tasks: [String: Any]? { JSONC.dictionary(atPath: "\(root)/.vscode/tasks.json") }
-    private var settings: [String: Any]? { JSONC.dictionary(atPath: "\(root)/.vscode/settings.json") }
+    init(root: String, fallback: String? = nil) {
+        self.root = root
+        self.fallback = fallback == root ? nil : fallback
+    }
+
+    /// The editor files of a Project, from its checkout and, failing that, the folder added.
+    init(project: Project) {
+        self.init(root: project.root, fallback: project.isLinkedCheckout ? project.path : nil)
+    }
+
+    var launch: [String: Any]? { JSONC.dictionary(atPath: path(of: "launch.json")) }
+    var tasks: [String: Any]? { JSONC.dictionary(atPath: path(of: "tasks.json")) }
+    private var settings: [String: Any]? { JSONC.dictionary(atPath: path(of: "settings.json")) }
 
     var presentFiles: [String] {
         ["launch.json", "tasks.json", "settings.json"].filter {
-            FileManager.default.fileExists(atPath: "\(root)/.vscode/\($0)")
+            FileManager.default.fileExists(atPath: path(of: $0))
         }
+    }
+
+    private func path(of file: String) -> String {
+        let own = "\(root)/.vscode/\(file)"
+        guard let fallback, !FileManager.default.fileExists(atPath: own) else { return own }
+        return "\(fallback)/.vscode/\(file)"
     }
 
     /// `dart.flutterSdkPath`, absolute.

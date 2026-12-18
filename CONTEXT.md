@@ -52,8 +52,12 @@ _Avoid_: Launch config, task, target, scheme
 Text the user adds to a Run Configuration, appended to the end of the command it starts (`flutter run`, the Gradle install task, `xcodebuild` or its own command) from the next start or restart.
 _Avoid_: Parameters, flags, options
 
+**Worktree**:
+One checkout of a Project's repository, as git lists it: the folder the Project was added from, or another made with `git worktree`, wherever it is on disk. The user picks which one a Run starts from. Cleat only uses the ones that exist; it does not create, move or remove them, nor switch a branch.
+_Avoid_: Branch (a branch with no Worktree is not offered), Checkout, Copy
+
 **Run**:
-One start of a Run Configuration, on a Device when the Stack needs one, from start until stop. Starting a Run Configuration that already has a Run on the same Device (or, without a Device, at all) restarts that Run by default; the user can instead choose to start an additional Run alongside it.
+One start of a Run Configuration, on a Device when the Stack needs one, from start until stop. Starting a Run Configuration that already has a Run on the same Device (or, without a Device, at all) from the same Worktree restarts that Run by default; the user can instead choose to start an additional Run alongside it.
 _Avoid_: Session, job, process
 
 ### Logs

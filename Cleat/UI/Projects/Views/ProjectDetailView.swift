@@ -11,6 +11,7 @@ struct ProjectDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.medium) {
                 ProjectHeaderView(project: project, model: model, tools: tools)
+                WorktreePickerView(project: project, model: model)
                 detections
                 if let choices = composer.composer(for: project) {
                     RunComposerView(project: project, choices: choices, model: composer)
@@ -19,19 +20,20 @@ struct ProjectDetailView: View {
                 CommandsCardView(project: project, configurations: configurations, runs: composer.runs)
                 UnavailableCardView(configurations: configurations)
                 FinishedRunsCardView(project: project, runs: composer.runs)
-                if project.stacks.isEmpty && EditorConfig(root: project.path).presentFiles.isEmpty { nothingFound }
+                if project.stacks.isEmpty && EditorConfig(project: project).presentFiles.isEmpty { nothingFound }
             }
             .padding(Spacing.large)
         }
         .nauticalSurface()
         .safeAreaInset(edge: .bottom, spacing: 0) { ActiveRunsBarView(project: project, runs: composer.runs) }
         .task(id: project.id) {
+            await model.refreshWorktrees(project.id)
             await model.load(project.id)
             await composer.runs.refreshDevices()
         }
     }
 
-    private var configurations: [RunConfiguration] { model.configurations(for: project.id) }
+    private var configurations: [RunConfiguration] { model.configurations(for: project) }
 
     @ViewBuilder
     private var detections: some View {

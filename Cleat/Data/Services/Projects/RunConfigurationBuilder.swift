@@ -7,8 +7,8 @@ enum RunConfigurationBuilder {
     private static let fallbackConfiguration = "Debug"
 
     static func configurations(for project: Project, environment: [String: String]) -> [RunConfiguration] {
-        let editor = EditorConfig(root: project.path)
-        let resolver = VariableResolver(workspace: project.path, environment: environment)
+        let editor = EditorConfig(project: project)
+        let resolver = VariableResolver(workspace: project.root, environment: environment)
         let tasks = TaskTranslator(file: editor.tasks, resolver: resolver)
         let launch = LaunchTranslator(resolver: resolver, tasks: tasks).configurations(file: editor.launch)
         let derived = project.stacks.flatMap { stack in
@@ -32,12 +32,12 @@ enum RunConfigurationBuilder {
 
     /// One per `lib/main*.dart`, times the flavors.
     private static func flutter(_ project: Project, extraArguments: [String]) -> [RunConfiguration] {
-        let files = (try? FileManager.default.contentsOfDirectory(atPath: "\(project.path)/lib")) ?? []
+        let files = (try? FileManager.default.contentsOfDirectory(atPath: "\(project.root)/lib")) ?? []
         let entries = files.filter { $0.hasPrefix("main") && $0.hasSuffix(".dart") }.sorted()
         let flavors = flavors(of: project)
         return entries.flatMap { file in
             (flavors.isEmpty ? [nil] : flavors.map(Optional.some)).map { flavor in
-                var launch = FlutterLaunch(workingDirectory: project.path)
+                var launch = FlutterLaunch(workingDirectory: project.root)
                 launch.target = "lib/\(file)"
                 launch.flavor = flavor
                 launch.toolArguments = extraArguments
@@ -73,7 +73,7 @@ enum RunConfigurationBuilder {
     }
 
     private static func ios(_ project: Project) -> [RunConfiguration] {
-        guard let container = StackDetector.iosContainer(at: project.path),
+        guard let container = StackDetector.iosContainer(at: project.root),
               let found = project.iosSchemes?.values else { return [] }
         // The first scheme and `Debug` come first, as the default (US-019).
         let configurations = found.configurations.isEmpty
@@ -83,7 +83,7 @@ enum RunConfigurationBuilder {
             configurations.map { configuration in
                 RunConfiguration(
                     name: "\(scheme) · \(configuration)", source: .stack(.ios),
-                    kind: .ios(root: project.path, container: container, scheme: scheme, configuration: configuration))
+                    kind: .ios(root: project.root, container: container, scheme: scheme, configuration: configuration))
             }
         }
     }

@@ -57,6 +57,7 @@ Names follow CONTEXT.md: Project, Run Configuration, Run, Device, Log Stream, Lo
 
 - `cleat projects` lists Projects: id, name, path, stacks.
 - `--project <name|id|path>` on every command that needs one. Without it, the Project whose folder contains the working folder; with none, exit code 2 listing the Projects.
+- `--worktree <branch|folder>` on `configs` and `run`: which Worktree of the Project to run from (US-036 of `prd-cleat-v1.md`). Without it, the Worktree that holds the working folder, wherever it is on disk, else the folder added. An unknown one is exit code 2 listing the Worktrees.
 - `cleat projects add <path>` adds a Project (Q1, settled: allowed). The user handing the agent the folder is the explicit act. It answers with the Project's id, name and stacks, and a path that is not a folder is exit code 2.
 
 ### 4.4 Choose the kind of Run (item 4)

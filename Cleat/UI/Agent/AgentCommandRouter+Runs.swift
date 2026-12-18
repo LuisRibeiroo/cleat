@@ -83,6 +83,7 @@ extension AgentCommandRouter {
     static func json(_ run: Run) -> JSONValue {
         [
             "id": .string(run.id.uuidString), "project": .string(run.project.name),
+            "worktree": JSONValue(run.project.branchName),
             "config": .string(run.configuration.name),
             "device": run.device.map { ["id": .string($0.id), "name": .string($0.name)] } ?? .null,
             "state": .string(run.state.agentName), "detail": .string(run.state.title),

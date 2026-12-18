@@ -9,7 +9,7 @@ final class RunsViewModel {
         let project: Project
         let configuration: RunConfiguration
 
-        var id: String { "\(project.id)|\(configuration.id)" }
+        var id: String { "\(project.checkoutKey)|\(configuration.id)" }
     }
 
     var choice: Choice?
@@ -45,7 +45,7 @@ final class RunsViewModel {
     /// The newest active Run of a Run Configuration, optionally on one Device.
     func activeRun(_ configuration: RunConfiguration, of project: Project, on device: Device.ID? = nil) -> Run? {
         repository.active.last { run in
-            run.project.id == project.id && run.configuration.id == configuration.id
+            run.project.checkoutKey == project.checkoutKey && run.configuration.id == configuration.id
                 && (device == nil || run.device?.id == device)
         }
     }
@@ -193,7 +193,8 @@ final class RunsViewModel {
     func begin(_ configuration: RunConfiguration, of project: Project, on device: Device?) -> Run {
         lastRun.remember(.init(
             projectID: project.id, configurationID: configuration.id,
-            title: "\(project.name) · \(configuration.name)", deviceID: device?.id, deviceName: device?.name))
+            title: project.title(running: configuration), deviceID: device?.id, deviceName: device?.name,
+            checkout: project.linkedPath))
         if let device { devices.markUsed(device.id) }
         let run = repository.start(configuration, of: project, on: device)
         navigation.section = .logs

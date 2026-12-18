@@ -15,6 +15,7 @@ Facts `--help` cannot say:
 - A first build can take minutes. `cleat run` waits 300 s (`--timeout` changes it); exit `5` means the Run is still starting and keeps going, so poll `cleat status <run>` until `running`.
 - When `cleat` is not found, it is not linked yet: hand back to the user to press Install in Cleat › Settings › Command line (that screen also shows the full path to call).
 - A Run belongs to the app and ends when Cleat quits; closing the command leaves it running.
-- Running the same Run Configuration on the same Device restarts its Run; `--new` starts another next to it. A restart gives the Run a new id.
+- A Project may have several Worktrees (`git worktree`). The folder you run in picks its Worktree, even outside the Project folder; `--worktree <branch|folder>` on `run` and `configs` chooses one.
+- Running the same Run Configuration on the same Device from the same Worktree restarts its Run; `--new` starts another next to it. A restart gives the Run a new id.
 - Hot reload (`cleat reload <run>`, `--full` for hot restart) works only on a Flutter Run that is running; other Runs use `cleat restart`.
 - Lines carry no time, and plain command output has no level: filter those with `--grep`.

@@ -59,9 +59,13 @@ final class AgentCommandRouter {
         }
     }
 
-    func project(_ args: AgentArguments) -> Result<Project, AgentError> {
-        ProjectMatcher.resolve(
-            sources.projectRepository.projects, query: args.string("project"), workingFolder: args.workingFolder)
+    /// The Project, run from the worktree the command names or is in. Git is asked first, because
+    /// the worktrees of a Project may be anywhere on disk.
+    func project(_ args: AgentArguments) async -> Result<Project, AgentError> {
+        await sources.projects.refreshAllWorktrees()
+        return ProjectMatcher.resolve(
+            sources.projectRepository.projects, query: args.string("project"), workingFolder: args.workingFolder,
+            worktree: args.string("worktree"), worktrees: sources.projects.worktrees.found)
     }
 }
 

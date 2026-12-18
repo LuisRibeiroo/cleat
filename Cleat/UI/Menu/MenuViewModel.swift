@@ -110,13 +110,14 @@ final class MenuViewModel {
     /// or to say why nothing happened.
     func runAgain() async -> Bool {
         guard let last = lastRun else { return true }
-        await sources.projects.load(last.projectID)
         sources.navigation.section = .projects
-        guard let project = sources.projects.projects.first(where: { $0.id == last.projectID }),
-              let configuration = sources.projects.composableConfigurations(for: project.id)
-                .first(where: { $0.id == last.configurationID })
+        // Its worktree may be gone by now, and then there is nothing to run again.
+        guard let project = await sources.projects.project(last.projectID, checkout: last.checkout) else { return false }
+        await sources.projects.load(project)
+        guard let configuration = sources.projects.composableConfigurations(for: project)
+            .first(where: { $0.id == last.configurationID })
         else { return false }
-        sources.projects.selectedID = project.id
+        sources.projects.show(project)
         await sources.devices.refresh()
         let device = sources.devices.devices.first { $0.id == last.deviceID && $0.isReady }
         if configuration.needsDevice && device == nil {

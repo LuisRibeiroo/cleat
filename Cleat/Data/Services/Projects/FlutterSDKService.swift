@@ -10,9 +10,9 @@ struct FlutterSDK: Equatable, Sendable {
 struct FlutterSDKService {
     let tools: any ToolInvoking
 
-    func sdk(forProjectAt path: String) async -> Result<FlutterSDK, ToolError> {
-        let tool = EditorConfig(root: path).flutterTool
-        let result = await tools.run(tool, ["--version", "--machine"], in: path, timeout: .seconds(120))
+    func sdk(for project: Project) async -> Result<FlutterSDK, ToolError> {
+        let tool = EditorConfig(project: project).flutterTool
+        let result = await tools.run(tool, ["--version", "--machine"], in: project.root, timeout: .seconds(120))
         return result.flatMap { output in
             Result { () throws(ToolError) in try Self.parse(output.text) }
         }

@@ -18,7 +18,7 @@ struct RunConfiguration: Identifiable, Hashable, Sendable {
 
     /// Under which the user's choices for it are remembered.
     func memoryKey(in project: Project) -> String {
-        "\(project.id)|\(id)"
+        "\(project.checkoutKey)|\(id)"
     }
 
     enum Kind: Hashable, Sendable {

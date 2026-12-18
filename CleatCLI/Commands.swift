@@ -52,10 +52,15 @@ struct ConfigsCommand: ParsableCommand {
 
     @Option(name: .long, help: "The Project, by name, id or folder. Default: the one holding this folder.")
     var project: String?
+    @Option(name: .long, help: "The worktree of the Project, by branch or folder. Default: the one holding this folder, else the folder added.")
+    var worktree: String?
     @OptionGroup var global: GlobalOptions
 
     func run() throws {
-        try global.run("configs.list", project.map { ["project": $0] } ?? [:], render: Render.configs)
+        var arguments: [String: Any] = [:]
+        if let project { arguments["project"] = project }
+        if let worktree { arguments["worktree"] = worktree }
+        try global.run("configs.list", arguments, render: Render.configs)
     }
 }
 
@@ -108,6 +113,8 @@ struct RunCommand: ParsableCommand {
 
     @Option(name: .long, help: "The Project, by name, id or folder. Default: the one holding this folder.")
     var project: String?
+    @Option(name: .long, help: "The worktree of the Project, by branch or folder. Default: the one holding this folder, else the folder added.")
+    var worktree: String?
     @Option(name: .long, help: "The Run Configuration, by name or id. Default: the only one that can run.")
     var config: String?
     @Option(name: .long, help: "The Device, by id or name, or last for the one used before. Needed when the Run Configuration needs one.")
@@ -123,6 +130,7 @@ struct RunCommand: ParsableCommand {
     func run() throws {
         var arguments: [String: Any] = ["new": new, "boot": boot, "wait": wait]
         if let project { arguments["project"] = project }
+        if let worktree { arguments["worktree"] = worktree }
         if let config { arguments["config"] = config }
         if let device { arguments["device"] = device }
         try global.run("run", arguments, waiting: 300, render: Render.run)

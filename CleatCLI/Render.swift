@@ -76,7 +76,8 @@ enum Render {
     static func runBlock(_ run: [String: Any]) -> String {
         let id = text(run["id"]).prefix(8).lowercased()
         let device = text((run["device"] as? [String: Any])?["name"], empty: "no Device")
-        var lines = ["Run \(id)  \(text(run["state"]))  \(text(run["project"])) · \(text(run["config"]))  on \(device)"]
+        let branch = text(run["worktree"]).isEmpty ? "" : " [\(text(run["worktree"]))]"
+        var lines = ["Run \(id)  \(text(run["state"]))  \(text(run["project"])) · \(text(run["config"]))\(branch)  on \(device)"]
         if run["canReload"] as? Bool == true { lines.append("  reload:   cleat reload \(id)") }
         lines.append("  log file: \(text(run["logFile"], empty: "-"))")
         lines.append("  logs:     \(text(run["logs"]))")

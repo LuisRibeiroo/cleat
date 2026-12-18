@@ -55,7 +55,7 @@ final class Run: Identifiable {
     }
 
     var stream: LogStream { session.stream }
-    var title: String { "\(project.name) · \(configuration.name)" }
+    var title: String { project.title(running: configuration) }
 
     /// The Extra Arguments one by one, for a process that no shell reads them for.
     func extraWords() throws(RunFailure) -> [String] {

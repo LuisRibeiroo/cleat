@@ -11,6 +11,13 @@ final class LastRunRepository {
         var title: String
         var deviceID: Device.ID?
         var deviceName: String?
+        /// The folder of the worktree it ran from, when it was not the one the user added.
+        var checkout: String?
+
+        /// The same Run Configuration of the same Project, from the same worktree.
+        func isSameRecipe(as other: LastRun) -> Bool {
+            projectID == other.projectID && configurationID == other.configurationID && checkout == other.checkout
+        }
     }
 
     private static let limit = 20
@@ -31,7 +38,7 @@ final class LastRunRepository {
 
     func remember(_ run: LastRun) {
         last = run
-        let others = recent.filter { $0.projectID != run.projectID || $0.configurationID != run.configurationID }
+        let others = recent.filter { !$0.isSameRecipe(as: run) }
         recent = Array(([run] + others).prefix(Self.limit))
         // Losing them only loses shortcuts.
         try? store.save(run)

@@ -19,8 +19,8 @@ struct DeviceLogDriver {
         guard let id = device.toolID else { throw RunFailure(message: "\(device.name) is not running.") }
         switch (source, device.platform, device.kind) {
         case let (.flutter(project), _, _):
-            let tool = EditorConfig(root: project.path).flutterTool
-            try await follow(tool, ["logs", "-d", id], in: project.path, session: session)
+            let tool = EditorConfig(project: project).flutterTool
+            try await follow(tool, ["logs", "-d", id], in: project.root, session: session)
         case (.wholeDevice, .android, _):
             try await follow(.adb, ["-s", id, "logcat", "-v", "threadtime"], session: session)
         case let (.app(package, _), .android, _):

@@ -9,7 +9,7 @@ struct AndroidDriver: RunDriver {
 
     func drive(_ run: Run) async throws(RunFailure) {
         guard let serial = run.device?.toolID else { throw RunFailure(message: "An Android Run needs a Device.") }
-        let root = run.project.path
+        let root = run.project.root
         try await install(run, serial: serial, root: root)
         let folder = "\(root)/\(module.replacingOccurrences(of: ":", with: "/"))/build/outputs/apk"
         let package = try Self.applicationID(in: folder, variant: variant)

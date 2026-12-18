@@ -135,6 +135,7 @@ final class QuickAccessViewModel {
         case let .last(last):
             return menu.sources.runs.runs.last {
                 $0.project.id == last.projectID && $0.configuration.id == last.configurationID
+                    && $0.project.linkedPath == last.checkout
             }
         case .none:
             return nil

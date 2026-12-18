@@ -38,14 +38,14 @@ struct ProjectHeaderView: View {
     private var subtitle: String {
         let sdk = model.sdk(for: project.id)
         let flutter = sdk?.value.map { "Flutter \($0.version)" } ?? (sdk?.isRunning == true ? "Asking Flutter…" : nil)
-        return [(project.path as NSString).abbreviatingWithTildeInPath, flutter]
+        return [(project.root as NSString).abbreviatingWithTildeInPath, flutter]
             .compactMap { $0 }.joined(separator: " · ")
     }
 
     private var help: String {
-        let files = EditorConfig(root: project.path).presentFiles
+        let files = EditorConfig(project: project).presentFiles
         let lines = [
-            project.path, model.sdk(for: project.id)?.value.map { "Flutter SDK: \($0.root)" },
+            project.root, model.sdk(for: project.id)?.value.map { "Flutter SDK: \($0.root)" },
             files.isEmpty ? nil : "Editor files: \(files.joined(separator: ", "))",
             detected("iOS schemes", at: project.iosSchemes?.detectedAt),
             detected("Android variants", at: project.androidVariants?.detectedAt),

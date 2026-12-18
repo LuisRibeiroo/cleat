@@ -507,6 +507,24 @@ Conventions for every story:
 - [x] Builds cleanly.
 - [ ] Visually verified on macOS 26+ in Light and Dark appearance.
 
+#### US-036: Run from a Worktree
+
+**Description:** As the user, I want to run a Project from any of its Worktrees, wherever they are on disk, so I can try a branch without leaving Cleat.
+
+**Acceptance Criteria:**
+
+- [x] Cleat asks git (`git worktree list --porcelain`) for the Worktrees of a Project, so those inside the Project, in an editor's folder (`~/.cursor/worktrees`) or anywhere else are all found. It does not scan folders.
+- [x] With two or more Worktrees, the Project screen shows a "Worktree" choice with each branch (a detached one by its commit), above the Run choices. With one, nothing is shown.
+- [x] Picking one reads its Run Configurations, editor files and Flutter SDK from its folder; a Run starts there. Cleat never switches branches, nor creates, moves or removes a Worktree.
+- [x] A Worktree that is gone (pruned, folder deleted) is not offered; a Project folder that is a subfolder of the repository is found inside every Worktree that has it.
+- [x] Extra Arguments, the last Device and "Run again" are kept per Worktree. The folder the user added keeps what was saved before.
+- [x] A Run of one Worktree is never restarted by starting the same Run Configuration in another; both can run side by side. The Run's name ends with its branch.
+- [x] The `.vscode` files come from the Worktree, else from the folder added. Files git ignores that the folder added has and the Worktree lacks (`.env`, `google-services.json`…) are listed as a warning.
+- [x] `cleat` finds the Project and Worktree of the working folder, wherever the Worktree is; `--worktree <branch|folder>` chooses one on `run` and `configs`.
+- [x] Builds cleanly.
+- [x] Visually verified on macOS 26+ in Dark appearance.
+- [ ] Visually verified on macOS 26+ in Light appearance.
+
 ## 4. Functional requirements
 
 - FR-1: The app must run as an unsandboxed menu bar agent app on macOS 26+, with one window containing Devices, Projects and Logs.
@@ -523,7 +541,7 @@ Conventions for every story:
 - FR-12: The app must build Run Configurations from detected Stacks, from `tasks.json`, and from `launch.json` (translated to commands, ADR-0005), and must list unsupported entries with a reason.
 - FR-13: The app must cache iOS schemes and Android variants per Project, detecting Android variants in the background.
 - FR-14: The app must run Flutter commands in the Project folder and honor `dart.flutterSdkPath`.
-- FR-15: Starting a Run Configuration that already has a Run on the same Device (or with no Device) must restart it by default; starting an additional Run must be a secondary action.
+- FR-15: Starting a Run Configuration that already has a Run on the same Device (or with no Device) from the same Worktree must restart it by default; starting an additional Run must be a secondary action.
 - FR-16: Stopping a Run must send SIGTERM to its process group, then SIGKILL after 5 s.
 - FR-17: Flutter Runs must use `flutter run --machine` and expose hot reload and hot restart.
 - FR-18: On quit, the app must confirm, stop all Runs, and leave Virtual Devices running; after a crash it must offer to stop leftover Runs.
@@ -531,6 +549,7 @@ Conventions for every story:
 - FR-20: Each Log Stream must have its own Log Buffer, default 50 MB, configurable, dropping oldest lines first.
 - FR-21: Each Log Stream must be switchable to a Log File under `~/Library/Logs/Cleat/`, exportable on demand, and listed in-app; Log Files older than the retention (default 7 days) must be deleted.
 - FR-22: The menu must show active Runs (with stop and Flutter reload/restart), Run again, Device boot/shut down, active recordings, open window, settings, quit.
+- FR-23: The app must find a Project's Worktrees through git, run it from the one the user picks, and keep what is remembered per Run Configuration apart for each Worktree.
 
 ## 5. Non-goals (out of scope for v1)
 
@@ -543,6 +562,7 @@ Conventions for every story:
 - Scanning disk folders for Projects.
 - Distribution: Mac App Store, notarized DMG, auto-update (ADR-0003). Now requested, without them: install and update by curl or Homebrew, see `prd-install.md` and ADR-0010.
 - CLI or MCP server for agents (launchdot has one). Now requested: see `prd-cli.md`.
+- Creating, moving or removing Worktrees, and switching a branch in a folder (US-036).
 - Keeping Runs alive after quit or re-attaching to them (ADR-0006).
 - Merging two Connections of the same handset into one Device.
 

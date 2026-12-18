@@ -36,9 +36,8 @@ final class RunComposerViewModel {
 
     func composer(for project: Project) -> RunComposer? {
         RunComposer(
-            configurations: projects.composableConfigurations(for: project.id),
-            selected: pickedConfigurations[project.id]
-                ?? lastRun.recent.first { $0.projectID == project.id }?.configurationID)
+            configurations: projects.composableConfigurations(for: project),
+            selected: pickedConfigurations[project.id] ?? recentRuns(of: project).first?.configurationID)
     }
 
     func select(_ id: RunConfiguration.ID, in project: Project) {
@@ -110,9 +109,14 @@ final class RunComposerViewModel {
 
     // MARK: Recents
 
+    /// What ran from the folder in use: a worktree has its own history.
+    private func recentRuns(of project: Project) -> [LastRunRepository.LastRun] {
+        lastRun.recent.filter { $0.projectID == project.id && $0.checkout == project.linkedPath }
+    }
+
     func recents(of project: Project) -> [Recent] {
-        let known = projects.composableConfigurations(for: project.id).filter(\.isComposable)
-        let found = lastRun.recent.filter { $0.projectID == project.id }.compactMap { record in
+        let known = projects.composableConfigurations(for: project).filter(\.isComposable)
+        let found = recentRuns(of: project).compactMap { record in
             known.first { $0.id == record.configurationID }
                 .map { Recent(configuration: $0, deviceID: record.deviceID, deviceName: record.deviceName) }
         }

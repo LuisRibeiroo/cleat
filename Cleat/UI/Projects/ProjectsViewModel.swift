@@ -7,15 +7,17 @@ import Observation
 final class ProjectsViewModel {
     var selectedID: Project.ID?
     private(set) var addError: String?
-    private var sdkCommands: [Project.ID: Command<FlutterSDK, ToolError>] = [:]
+    /// By `Project.checkoutKey`: the SDK and the Run Configurations come from the folder it runs from.
+    private var sdkCommands: [String: Command<FlutterSDK, ToolError>] = [:]
     private var schemeCommands: [Project.ID: Command<Void, ToolError>] = [:]
     private var variantCommands: [Project.ID: Command<Void, ToolError>] = [:]
-    private var loaded: [Project.ID: [RunConfiguration]] = [:]
+    private var loaded: [String: [RunConfiguration]] = [:]
     /// App icons found on disk. A Project without one has no entry.
     private(set) var icons: [Project.ID: NSImage] = [:]
     private var iconsChecked: Set<Project.ID> = []
 
     private let repository: ProjectRepository
+    let worktrees: WorktreeRepository
     private let flutter: FlutterSDKService
     private let detection: OptionDetectionService
     private let environment: @Sendable () async -> [String: String]
@@ -24,11 +26,12 @@ final class ProjectsViewModel {
     private(set) var iconError: String?
 
     init(repository: ProjectRepository, flutter: FlutterSDKService, detection: OptionDetectionService,
-         icons: ProjectIconService = ProjectIconService(),
+         icons: ProjectIconService = ProjectIconService(), worktrees: WorktreeRepository = WorktreeRepository(),
          environment: @escaping @Sendable () async -> [String: String]) {
         iconService = icons
         customIcons = CustomProjectIconService(directory: repository.directory.appending(path: "ProjectIcons"))
         self.repository = repository
+        self.worktrees = worktrees
         self.flutter = flutter
         self.detection = detection
         self.environment = environment
@@ -36,7 +39,12 @@ final class ProjectsViewModel {
     }
 
     var projects: [Project] { repository.projects }
-    var selected: Project? { selectedID.flatMap(repository.project) }
+    var selected: Project? { selectedID.flatMap(project) }
+
+    /// The Project as it runs now: from the worktree picked, else the folder added.
+    func project(_ id: Project.ID) -> Project? {
+        repository.project(id).map(worktrees.resolve)
+    }
     var errorMessage: String? { addError ?? iconError ?? repository.saveError?.message }
 
     func add(path: String) {
@@ -44,7 +52,10 @@ final class ProjectsViewModel {
         case let .success(project):
             addError = nil
             selectedID = project.id
-            Task { await detectOptions(project.id, onlyMissing: true) }
+            Task {
+                await worktrees.refresh(project)
+                if let resolved = self.project(project.id) { await detectOptions(resolved, onlyMissing: true) }
+            }
         case let .failure(error):
             addError = error.message
         }
@@ -53,8 +64,9 @@ final class ProjectsViewModel {
     func remove(_ id: Project.ID) {
         if let project = repository.project(id) { customIcons.remove(project) }
         repository.remove(id)
-        sdkCommands[id] = nil
-        loaded[id] = nil
+        let ofProject = { (key: String) in key.hasPrefix(id.uuidString) }
+        sdkCommands = sdkCommands.filter { !ofProject($0.key) }
+        loaded = loaded.filter { !ofProject($0.key) }
         icons[id] = nil
         iconsChecked.remove(id)
         if selectedID == id { selectedID = repository.projects.first?.id }
@@ -99,10 +111,11 @@ final class ProjectsViewModel {
     func redetect(_ id: Project.ID) async {
         iconsChecked.remove(id)
         repository.redetectStacks(id)
-        sdkCommands[id] = nil
-        if let project = repository.project(id) { await loadIcon(for: project) }
-        await load(id)
-        await detectOptions(id, onlyMissing: false)
+        guard let project = project(id) else { return }
+        sdkCommands[project.checkoutKey] = nil
+        await loadIcon(for: project)
+        await load(project)
+        await detectOptions(project, onlyMissing: false)
     }
 
     /// The Run Configurations of a Project with the slow detections done, for a caller that cannot
@@ -111,11 +124,11 @@ final class ProjectsViewModel {
     /// The detections (Xcode schemes, Gradle variants) can take minutes, so this waits for them only
     /// up to `limit`. They go on in the background and are saved when done. Returns whether they
     /// finished, so the caller can say the list may be incomplete.
-    func prepare(_ id: Project.ID, limit: Duration = .seconds(20)) async -> Bool {
-        await load(id)
+    func prepare(_ project: Project, limit: Duration = .seconds(20)) async -> Bool {
+        await load(project)
         var finished = false
         Task { [self] in
-            await detectOptions(id, onlyMissing: true)
+            await detectOptions(project, onlyMissing: true)
             finished = true
         }
         let deadline = ContinuousClock.now + limit
@@ -128,20 +141,70 @@ final class ProjectsViewModel {
         [schemeCommands[id]?.error?.localizedDescription, variantCommands[id]?.error?.localizedDescription].compactMap { $0 }
     }
 
+    // MARK: Worktrees
+
+    /// Asks git again which worktrees the Project has.
+    func refreshWorktrees(_ id: Project.ID) async {
+        guard let project = repository.project(id) else { return }
+        await worktrees.refresh(project)
+    }
+
+    /// Asks it for every Project, side by side, for a caller that must find the worktree a folder is in.
+    func refreshAllWorktrees() async {
+        let asking = repository.projects.map { project in Task { await worktrees.refresh(project) } }
+        for task in asking { await task.value }
+    }
+
+    /// The Project run from the worktree at `folder`, or from the folder added when `folder` is `nil`,
+    /// after asking git again. `nil` when that worktree is gone.
+    func project(_ id: Project.ID, checkout folder: String?) async -> Project? {
+        guard let base = repository.project(id) else { return nil }
+        await worktrees.refresh(base)
+        guard let folder else { return worktrees.project(base, at: base.path) ?? base }
+        return worktrees.project(base, at: folder)
+    }
+
+    /// What the folder the user added has and this worktree has not (see `WorktreeGaps`).
+    func missingFiles(of project: Project) -> [String] {
+        project.isLinkedCheckout ? WorktreeGaps.missing(in: project.root, from: project.path) : []
+    }
+
+    /// Selects the Project, and the worktree it is run from.
+    func show(_ project: Project) {
+        selectedID = project.id
+        if let checkout = project.checkout { worktrees.pick(checkout, for: project.id) }
+    }
+
+    /// Runs the Project from `worktree` from now on, and reads what it holds.
+    func pick(_ worktree: Worktree, for id: Project.ID) async {
+        worktrees.pick(worktree, for: id)
+        await load(id)
+    }
+
+    // MARK: Run Configurations
+
     /// Reads the editor files and the resolved Flutter SDK of a Project.
     func load(_ id: Project.ID) async {
-        await refreshConfigurations(id)
-        guard let project = repository.project(id), project.stacks.contains(.flutter),
-              sdkCommands[id] == nil else { return }
+        guard let project = project(id) else { return }
+        await load(project)
+    }
+
+    func load(_ project: Project) async {
+        await refreshConfigurations(project)
+        guard project.stacks.contains(.flutter), sdkCommands[project.checkoutKey] == nil else { return }
         let command = Command<FlutterSDK, ToolError> { [flutter] in
-            await flutter.sdk(forProjectAt: project.path)
+            await flutter.sdk(for: project)
         }
-        sdkCommands[id] = command
+        sdkCommands[project.checkoutKey] = command
         await command.execute()
     }
 
     func configurations(for id: Project.ID) -> [RunConfiguration] {
-        loaded[id] ?? []
+        project(id).map(configurations) ?? []
+    }
+
+    func configurations(for project: Project) -> [RunConfiguration] {
+        loaded[project.checkoutKey] ?? []
     }
 
     /// Those, plus the profile and release of the derived Flutter ones.
@@ -149,8 +212,12 @@ final class ProjectsViewModel {
         configurations(for: id).flatMap(\.modeVariants)
     }
 
+    func composableConfigurations(for project: Project) -> [RunConfiguration] {
+        configurations(for: project).flatMap(\.modeVariants)
+    }
+
     func sdk(for id: Project.ID) -> Command<FlutterSDK, ToolError>? {
-        sdkCommands[id]
+        project(id).flatMap { sdkCommands[$0.checkoutKey] }
     }
 
     func schemeDetection(for id: Project.ID) -> Command<Void, ToolError>? {
@@ -161,21 +228,24 @@ final class ProjectsViewModel {
         variantCommands[id]
     }
 
-    private func refreshConfigurations(_ id: Project.ID) async {
+    /// Builds again from the files of the folder it runs from, with the options detected so far.
+    private func refreshConfigurations(_ project: Project) async {
         let environment = await environment()
-        guard let project = repository.project(id) else { return }
-        loaded[id] = RunConfigurationBuilder.configurations(for: project, environment: environment)
+        guard let current = repository.project(project.id)?.using(project.checkout) else { return }
+        loaded[project.checkoutKey] = RunConfigurationBuilder.configurations(for: current, environment: environment)
     }
 
-    /// Runs the slow detections in the background, side by side.
-    private func detectOptions(_ id: Project.ID, onlyMissing: Bool) async {
-        await refreshConfigurations(id)
-        async let schemes: Void = detectSchemes(id, onlyMissing: onlyMissing)
-        async let variants: Void = detectVariants(id, onlyMissing: onlyMissing)
+    /// Runs the slow detections in the background, side by side. They look at the folder the user
+    /// added; the worktrees of a repository share its schemes and variants.
+    private func detectOptions(_ project: Project, onlyMissing: Bool) async {
+        await refreshConfigurations(project)
+        async let schemes: Void = detectSchemes(project, onlyMissing: onlyMissing)
+        async let variants: Void = detectVariants(project, onlyMissing: onlyMissing)
         _ = await (schemes, variants)
     }
 
-    private func detectSchemes(_ id: Project.ID, onlyMissing: Bool) async {
+    private func detectSchemes(_ checkout: Project, onlyMissing: Bool) async {
+        let id = checkout.id
         guard let project = repository.project(id), !(onlyMissing && project.iosSchemes != nil),
               schemeCommands[id]?.isRunning != true else { return }
         let isFlutter = project.stacks.contains(.flutter)
@@ -185,7 +255,7 @@ final class ProjectsViewModel {
         let command = Command<Void, ToolError> { [detection, repository, weak self] in
             await detection.iosSchemes(at: root).asyncFlatMap { schemes in
                 repository.update(id) { $0.iosSchemes = DetectedOptions(values: schemes, detectedAt: .now) }
-                await self?.refreshConfigurations(id)
+                await self?.refreshConfigurations(checkout)
                 return .success(())
             }
         }
@@ -193,7 +263,8 @@ final class ProjectsViewModel {
         await command.execute()
     }
 
-    private func detectVariants(_ id: Project.ID, onlyMissing: Bool) async {
+    private func detectVariants(_ checkout: Project, onlyMissing: Bool) async {
+        let id = checkout.id
         guard let project = repository.project(id), !(onlyMissing && project.androidVariants != nil),
               !project.androidModules.isEmpty, variantCommands[id]?.isRunning != true else { return }
         let root = project.stacks.contains(.flutter) ? "\(project.path)/android" : project.path
@@ -206,7 +277,7 @@ final class ProjectsViewModel {
                 }
             }
             repository.update(id) { $0.androidVariants = DetectedOptions(values: found, detectedAt: .now) }
-            await self?.refreshConfigurations(id)
+            await self?.refreshConfigurations(checkout)
             return .success(())
         }
         variantCommands[id] = command

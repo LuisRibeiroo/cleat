@@ -4,7 +4,7 @@ extension AgentCommandRouter {
     /// Checks what the agent needs before the first Run. A required check that only the user can
     /// fix comes back as a handoff, with every check in `data`.
     func doctor(_ args: AgentArguments) async -> AgentResult {
-        let current = try? project(args).get()
+        let current = try? await project(args).get()
         var checks = [DoctorCheck(name: "Cleat", ok: true, isRequired: true, detail: "running", fix: nil, handoff: nil)]
         checks += DoctorChecks.tools(
             sources.settings.settings, project: current, exists: { FileManager.default.fileExists(atPath: $0) })

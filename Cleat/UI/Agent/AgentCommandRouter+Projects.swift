@@ -24,12 +24,12 @@ extension AgentCommandRouter {
     }
 
     func configsList(_ args: AgentArguments) async -> AgentResult {
-        switch project(args) {
+        switch await project(args) {
         case let .failure(error):
             return .error(error)
         case let .success(project):
-            let complete = await sources.projects.prepare(project.id)
-            let configs = sources.projects.configurations(for: project.id)
+            let complete = await sources.projects.prepare(project)
+            let configs = sources.projects.configurations(for: project)
             var notes: [JSONValue] = []
             if !complete { notes.append(.string(Self.incompleteNote)) }
             return .data([
@@ -47,6 +47,7 @@ extension AgentCommandRouter {
         [
             "id": .string(project.id.uuidString), "name": .string(project.name), "path": .string(project.path),
             "stacks": .array(project.stacks.map { .string($0.rawValue) }),
+            "worktree": project.checkout.map { ["branch": .string($0.name), "path": .string($0.path)] } ?? .null,
         ]
     }
 
