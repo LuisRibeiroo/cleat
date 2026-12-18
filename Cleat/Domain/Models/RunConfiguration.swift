@@ -63,6 +63,27 @@ struct RunConfiguration: Identifiable, Hashable, Sendable {
         }
     }
 
+    /// The same recipe attached to the app already running, in the mode it was built in. Only a
+    /// derived Flutter recipe has one: the editor files say for themselves whether they attach.
+    var attachVariant: RunConfiguration? {
+        guard source == .stack(.flutter), case var .flutter(launch) = kind, !launch.attaches else { return nil }
+        launch.attaches = true
+        var variant = self
+        variant.name = "\(name) · attach"
+        variant.kind = .flutter(launch)
+        return variant
+    }
+
+    /// Everything the Project screen composes from one recipe: its modes, then attaching to it.
+    var composableVariants: [RunConfiguration] {
+        modeVariants + [attachVariant].compactMap { $0 }
+    }
+
+    /// Whether it connects to an app that is already running.
+    var attaches: Bool {
+        if case let .flutter(launch) = kind { launch.attaches } else { false }
+    }
+
     /// What the Run types, as far as it is known before it starts.
     func commandPreview(extraArguments: String) -> String {
         let command = switch kind {
@@ -94,6 +115,11 @@ struct FlutterLaunch: Hashable, Sendable {
     var environment: [String: String] = [:]
     /// Fixed by `launch.json`; otherwise the user picks.
     var deviceID: String?
+    /// Connects to an app that is already running (`flutter attach`) instead of building one.
+    var attaches = false
+    /// Where the running app's Dart VM Service listens. Without it Flutter looks for the app on
+    /// the Device.
+    var debugURL: String?
 
     enum Mode: String, Hashable, Sendable {
         case debug, profile, release
@@ -118,10 +144,12 @@ struct FlutterLaunch: Hashable, Sendable {
     }
 
     func commandArguments(deviceID chosen: String?) -> [String] {
-        var result = ["run", "--machine"]
+        var result = [attaches ? "attach" : "run", "--machine"]
         if let device = deviceID ?? chosen { result += ["-d", device] }
-        if let flavor { result += ["--flavor", flavor] }
+        // An app that is already built has its flavor.
+        if let flavor, !attaches { result += ["--flavor", flavor] }
         if let target { result += ["-t", target] }
+        if let debugURL, attaches { result += ["--debug-url", debugURL] }
         // Flutter rejects two build modes, so a written one takes the place of ours.
         let modeFlag = writtenMode == nil ? ["--\(mode.rawValue)"] : []
         return result + modeFlag + toolArguments + arguments

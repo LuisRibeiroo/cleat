@@ -102,7 +102,7 @@ final class RunsViewModel {
 
     /// Installing again replaces the app under an older Run of the same Project.
     var replacementWarning: String? {
-        guard let choice, let selectedDeviceID else { return nil }
+        guard let choice, let selectedDeviceID, !choice.configuration.attaches else { return nil }
         return replacementWarning(of: choice.project, on: selectedDeviceID)
     }
 

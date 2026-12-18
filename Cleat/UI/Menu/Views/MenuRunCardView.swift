@@ -48,7 +48,8 @@ struct MenuRunCardView: View {
             .labelStyle(.iconOnly)
             .help("Show Log")
             Spacer()
-            Button("Stop", systemImage: RunSymbol.stop) { Task { await model.sources.runsModel.stop(run) } }
+            Button(run.stopTitle, systemImage: run.stopSymbol) { Task { await model.sources.runsModel.stop(run) } }
+                .help(run.stopHelp)
                 .tint(StateStyle.failed)
         }
         .buttonStyle(.hoverBordered)

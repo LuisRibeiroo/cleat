@@ -84,7 +84,7 @@ extension RunConfiguration {
 
     private var modeValue: String {
         switch kind {
-        case let .flutter(launch): launch.effectiveMode.rawValue.capitalized
+        case let .flutter(launch): launch.attaches ? "Attach" : launch.effectiveMode.rawValue.capitalized
         case let .android(_, variant): Self.split(variant: variant).buildType
         case let .ios(_, _, _, configuration): configuration
         case .command, .tasksOnly: ""

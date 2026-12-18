@@ -34,19 +34,28 @@ struct LaunchTranslator {
     }
 
     private func kind(_ entry: [String: Any], name: String) throws(Untranslatable) -> RunConfiguration.Kind {
-        guard entry["request"] as? String != "attach" else {
+        let attaching = entry["request"] as? String == "attach"
+        // Only Flutter attaches without a debugger: `flutter attach` hot reloads and reads the log.
+        guard !attaching || entry["type"] as? String == "dart" else {
             throw Untranslatable(reason: "Attaching to a running program needs a debugger.")
         }
         switch entry["type"] as? String {
-        case "dart": return .flutter(try flutter(entry))
+        case "dart": return .flutter(try flutter(entry, attaching: attaching))
         case "node", "pwa-node": return .command(try node(entry, name: name))
         case "python", "debugpy": return .command(try python(entry, name: name))
         case let type: throw Untranslatable(reason: "Type “\(type ?? "none")” is not supported.")
         }
     }
 
-    private func flutter(_ entry: [String: Any]) throws(Untranslatable) -> FlutterLaunch {
+    /// What the Dart extension asks the user for when it attaches: Flutter finds the app instead.
+    private static let promptForServiceURI = "${command:dart.promptForVmService}"
+
+    private func flutter(_ entry: [String: Any], attaching: Bool) throws(Untranslatable) -> FlutterLaunch {
         var launch = FlutterLaunch(workingDirectory: try resolver.folder(entry["cwd"] as? String))
+        launch.attaches = attaching
+        if attaching, entry["vmServiceUri"] as? String != Self.promptForServiceURI {
+            launch.debugURL = try optional(entry["vmServiceUri"])
+        }
         launch.target = try optional(entry["program"])
         // Without a `cwd`, the Dart extension runs in the package that holds the program.
         if (entry["cwd"] as? String)?.isEmpty ?? true { moveToPackage(&launch) }

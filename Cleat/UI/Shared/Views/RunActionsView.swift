@@ -22,13 +22,15 @@ struct RunActionsView: View {
                     .help("Hot restart")
             }
             if run.state.isActive {
-                Button("Restart", systemImage: RunSymbol.restart) { Task { await model.restart(run) } }
-                    .help("Stop this Run and start it again")
-                Button("Stop", systemImage: RunSymbol.stop) { Task { await model.stop(run) } }
-                    .help("Stop this Run")
+                Button(run.configuration.restartTitle, systemImage: RunSymbol.restart) { Task { await model.restart(run) } }
+                    .help(run.configuration.attaches ? "Detach and attach again" : "Stop this Run and start it again")
+                Button(run.stopTitle, systemImage: run.stopSymbol) { Task { await model.stop(run) } }
+                    .help(run.stopHelp)
             } else {
-                Button("Run Again", systemImage: RunSymbol.run) { Task { await model.restart(run) } }
-                    .help("Run again")
+                Button(run.configuration.attaches ? "Attach Again" : "Run Again", systemImage: run.configuration.startSymbol) {
+                    Task { await model.restart(run) }
+                }
+                .help(run.configuration.attaches ? "Attach again" : "Run again")
             }
         }
         .motion(Motion.list, value: run.isReloading)

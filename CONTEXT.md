@@ -56,8 +56,12 @@ _Avoid_: Parameters, flags, options
 One checkout of a Project's repository, as git lists it: the folder the Project was added from, or another made with `git worktree`, wherever it is on disk. The user picks which one a Run starts from. Cleat only uses the ones that exist; it does not create, move or remove them, nor switch a branch.
 _Avoid_: Branch (a branch with no Worktree is not offered), Checkout, Copy
 
+**Attach**:
+A Run Configuration that connects to an app already running on a Device instead of building and starting one, as `flutter attach` does. Its Run has hot reload, hot restart and logs like any Flutter Run. Stopping it detaches: the app keeps running. Only Flutter has one.
+_Avoid_: Connect, debug (Cleat has no debugger)
+
 **Run**:
-One start of a Run Configuration, on a Device when the Stack needs one, from start until stop. Starting a Run Configuration that already has a Run on the same Device (or, without a Device, at all) from the same Worktree restarts that Run by default; the user can instead choose to start an additional Run alongside it.
+One start of a Run Configuration, on a Device when the Stack needs one, from start until stop (for an Attach, until detach). Starting a Run Configuration that already has a Run on the same Device (or, without a Device, at all) from the same Worktree restarts that Run by default; the user can instead choose to start an additional Run alongside it.
 _Avoid_: Session, job, process
 
 ### Logs

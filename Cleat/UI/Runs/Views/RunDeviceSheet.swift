@@ -7,7 +7,7 @@ struct RunDeviceSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.medium) {
-            Text("Run \(choice.configuration.name)").font(.headline)
+            Text("\(choice.configuration.startTitle) \(choice.configuration.name)").font(.headline)
             devices
             if let warning = model.replacementWarning {
                 Label(warning, systemImage: "exclamationmark.triangle")
@@ -45,11 +45,13 @@ struct RunDeviceSheet: View {
                 .keyboardShortcut(.cancelAction)
             Spacer()
             if model.runOnSelectedDevice != nil {
-                Button("Start New Run") { Task { await model.confirm(asNew: true) } }
-                Button("Restart") { Task { await model.confirm(asNew: false) } }
+                if !choice.configuration.attaches {
+                    Button("Start New Run") { Task { await model.confirm(asNew: true) } }
+                }
+                Button(choice.configuration.restartTitle) { Task { await model.confirm(asNew: false) } }
                     .keyboardShortcut(.defaultAction)
             } else {
-                Button("Run") { Task { await model.confirm(asNew: true) } }
+                Button(choice.configuration.startTitle) { Task { await model.confirm(asNew: true) } }
                     .keyboardShortcut(.defaultAction)
                     .disabled(model.compatibleDevices.isEmpty)
             }

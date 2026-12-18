@@ -57,6 +57,14 @@ struct RunComposerTests {
         }
     }
 
+    @Test func attachIsOneMoreModeOfTheSameApp() throws {
+        let derived = launch("main", [], source: .stack(.flutter))
+        let composer = try #require(RunComposer(configurations: derived.composableVariants, selected: nil))
+        #expect(composer.values(.mode) == ["Debug", "Profile", "Release", "Attach"])
+        let id = composer.picking("Attach", on: .mode)
+        #expect(RunComposer(configurations: derived.composableVariants, selected: id)?.selected.name == "main · attach")
+    }
+
     @Test func androidVariantsSplitIntoModeAndFlavorAndCommandsStayOutside() throws {
         let command = RunConfiguration(name: "gen", source: .tasks, kind: .tasksOnly)
         let composer = try #require(RunComposer(

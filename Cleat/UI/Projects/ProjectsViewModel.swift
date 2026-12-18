@@ -207,13 +207,13 @@ final class ProjectsViewModel {
         loaded[project.checkoutKey] ?? []
     }
 
-    /// Those, plus the profile and release of the derived Flutter ones.
+    /// Those, plus the profile, release and attach of the derived Flutter ones.
     func composableConfigurations(for id: Project.ID) -> [RunConfiguration] {
-        configurations(for: id).flatMap(\.modeVariants)
+        configurations(for: id).flatMap(\.composableVariants)
     }
 
     func composableConfigurations(for project: Project) -> [RunConfiguration] {
-        configurations(for: project).flatMap(\.modeVariants)
+        configurations(for: project).flatMap(\.composableVariants)
     }
 
     func sdk(for id: Project.ID) -> Command<FlutterSDK, ToolError>? {

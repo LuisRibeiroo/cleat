@@ -301,6 +301,51 @@ struct FlutterRunTests {
         #expect(!run.canReload)
     }
 
+    /// `flutter attach --machine`: waits for the app, then speaks as `flutter run` does.
+    private let attachDaemon = #"""
+        echo 'Waiting for a connection from Flutter on Test Device...'
+        echo '[{"event":"app.start","params":{"appId":"a1","launchMode":"attach"}}]'
+        echo '[{"event":"app.log","params":{"appId":"a1","log":"flutter: hi"}}]'
+        echo '[{"event":"app.started","params":{"appId":"a1"}}]'
+        read command
+        echo '[{"id":1,"result":{"code":0,"message":"ok"}}]'
+        sleep 30
+        """#
+
+    private func attachConfiguration(_ harness: Harness) -> RunConfiguration {
+        var launch = FlutterLaunch(workingDirectory: harness.project.path)
+        launch.attaches = true
+        return RunConfiguration(name: "main · attach", source: .stack(.flutter), kind: .flutter(launch))
+    }
+
+    @Test func anAttachedRunReloadsReadsTheLogAndLetsGoOnStop() async {
+        let harness = Harness()
+        harness.tools.scripts = ["flutter attach": attachDaemon]
+        let run = harness.runs.start(
+            attachConfiguration(harness), of: harness.project, on: device(.simulator, platform: .ios))
+        #expect(await eventually { run.canReload })
+        #expect(run.state == .running)
+        #expect(harness.tools.calls.first == "flutter attach --machine -d SERIAL --debug")
+
+        await run.reload(fullRestart: false)
+        #expect(run.reloadMessage?.hasPrefix("Reloaded in") == true)
+
+        await harness.runs.stop(run)
+        #expect(run.state == .stopped(exitCode: nil))
+        #expect(texts(run).contains("Waiting for a connection from Flutter on Test Device..."))
+        #expect(texts(run).contains("flutter: hi"))
+        #expect(!run.canReload)
+    }
+
+    @Test func anAttachThatFindsNoAppFailsWithItsReason() async {
+        let harness = Harness()
+        harness.tools.scripts = ["flutter attach": "echo 'No Flutter app is running.'; exit 1"]
+        let run = harness.runs.start(
+            attachConfiguration(harness), of: harness.project, on: device(.simulator, platform: .ios))
+        #expect(await harness.finished(run) == .failed(message: "sh exited with code 1.", exitCode: 1))
+        #expect(texts(run).contains("No Flutter app is running."))
+    }
+
     private let notFound = #"echo "No supported devices found with name or id matching 'SERIAL'."; exit 1"#
 
     @Test func extraArgumentsEndFlutterRun() async {

@@ -16,7 +16,8 @@ struct QuickMenuRunView: View {
                         .buttonStyle(.hoverBordered)
                 }
                 Spacer(minLength: 0)
-                Button("Stop", systemImage: RunSymbol.stop) { Task { await model.stop(run) } }
+                Button(run.stopTitle, systemImage: run.stopSymbol) { Task { await model.stop(run) } }
+                    .help(run.stopHelp)
                     .buttonStyle(.hoverBordered)
                     .tint(StateStyle.failed)
             }

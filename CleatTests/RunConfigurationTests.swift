@@ -215,3 +215,50 @@ struct OptionParserTests {
         #expect(OptionDetectionService.parseVariants(text) == ["debug", "devRelease"])
     }
 }
+
+struct AttachTranslationTests {
+    @Test func aDartAttachEntryBecomesFlutterAttach() throws {
+        let found = launch("""
+        {"configurations": [
+          {"name": "a", "type": "dart", "request": "attach", "program": "lib/main_dev.dart",
+           "vmServiceUri": "http://127.0.0.1:1/x=/", "flutterMode": "profile", "args": ["--dart-define=K=${env:TOKEN}"]},
+          {"name": "p", "type": "dart", "request": "attach", "vmServiceUri": "${command:dart.promptForVmService}"}
+        ]}
+        """)
+        let attached = try #require(flutter(found.first))
+        #expect(attached.attaches)
+        #expect(attached.commandArguments(deviceID: "d1") == [
+            "attach", "--machine", "-d", "d1", "-t", "lib/main_dev.dart", "--debug-url", "http://127.0.0.1:1/x=/",
+            "--profile", "--dart-define=K=abc",
+        ])
+        #expect(found.first?.needsDevice == true)
+        #expect(flutter(found.last)?.commandArguments(deviceID: nil) == ["attach", "--machine", "--debug"])
+    }
+
+    @Test func otherTypesAndUnknownVariablesStayUnavailable() {
+        let found = launch("""
+        {"configurations": [
+          {"name": "n", "type": "node", "request": "attach", "port": 9229},
+          {"name": "v", "type": "dart", "request": "attach", "vmServiceUri": "${input:uri}"}
+        ]}
+        """)
+        #expect(found.allSatisfy { $0.unavailableReason?.isEmpty == false })
+    }
+
+    @Test func aDerivedFlutterRecipeOffersAttachWithoutItsFlavor() throws {
+        var recipe = FlutterLaunch(workingDirectory: "/w")
+        recipe.flavor = "dev"
+        let derived = RunConfiguration(name: "main · dev", source: .stack(.flutter), kind: .flutter(recipe))
+        let attach = try #require(derived.attachVariant)
+        #expect(attach.name == "main · dev · attach")
+        #expect(attach.id != derived.id)
+        #expect(flutter(attach)?.commandArguments(deviceID: nil) == ["attach", "--machine", "--debug"])
+        #expect(attach.commandPreview(extraArguments: "-v") == "flutter attach --debug -v")
+        #expect(attach.attachVariant == nil)
+        #expect(derived.composableVariants.map(\.name) == [
+            "main · dev", "main · dev · profile", "main · dev · release", "main · dev · attach",
+        ])
+        let editor = RunConfiguration(name: "e", source: .launch, kind: .flutter(recipe))
+        #expect(editor.attachVariant == nil)
+    }
+}

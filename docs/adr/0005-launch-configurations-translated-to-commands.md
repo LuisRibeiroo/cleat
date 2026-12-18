@@ -12,7 +12,8 @@
 
 - `preLaunchTask` runs its `tasks.json` task first.
 - `${workspaceFolder}`, `${env:NAME}` and `osx` overrides are resolved.
-- Entries with `request: attach`, `${command:…}` / `${input:…}` variables, unknown `type`s, and `compounds` are shown as not runnable, with the reason. They are never silently dropped.
+- `dart` entries with `request: attach` become `flutter attach` (ADR-0011); `vmServiceUri` is passed as `--debug-url`, and the Dart extension's `${command:dart.promptForVmService}` is left out so Flutter finds the app itself.
+- Entries with any other `request: attach`, `${command:…}` / `${input:…}` variables, unknown `type`s, and `compounds` are shown as not runnable, with the reason. They are never silently dropped.
 
 ## Consequences
 

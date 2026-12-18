@@ -18,4 +18,5 @@ Facts `--help` cannot say:
 - A Project may have several Worktrees (`git worktree`). The folder you run in picks its Worktree, even outside the Project folder; `--worktree <branch|folder>` on `run` and `configs` chooses one.
 - Running the same Run Configuration on the same Device from the same Worktree restarts its Run; `--new` starts another next to it. A restart gives the Run a new id.
 - Hot reload (`cleat reload <run>`, `--full` for hot restart) works only on a Flutter Run that is running; other Runs use `cleat restart`.
+- To use a Flutter app that is already running, run the configuration named `<name> · attach` (`cleat configs`): it hot reloads and reads logs like any Flutter Run. `cleat stop` detaches and leaves the app running; the Run stays `starting` until an app is found.
 - Lines carry no time, and plain command output has no level: filter those with `--grep`.

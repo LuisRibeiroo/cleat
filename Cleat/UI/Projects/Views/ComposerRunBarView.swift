@@ -31,12 +31,15 @@ struct ComposerRunBarView: View {
     @ViewBuilder
     private var buttons: some View {
         if model.runToRestart(configuration, of: project) != nil {
-            Button("Start New Run", systemImage: RunSymbol.runAnother) { run(asNew: true) }
-                .help("Start another Run alongside")
-            Button("Restart", systemImage: RunSymbol.restart) { run(asNew: false) }
+            // The app takes one attach at a time.
+            if !configuration.attaches {
+                Button("Start New Run", systemImage: RunSymbol.runAnother) { run(asNew: true) }
+                    .help("Start another Run alongside")
+            }
+            Button(configuration.restartTitle, systemImage: RunSymbol.restart) { run(asNew: false) }
                 .buttonStyle(.hoverProminent)
         } else {
-            Button("Run", systemImage: RunSymbol.run) { run(asNew: false) }
+            Button(configuration.startTitle, systemImage: configuration.startSymbol) { run(asNew: false) }
                 .buttonStyle(.hoverProminent)
                 .disabled(!model.canRun(configuration, of: project))
         }

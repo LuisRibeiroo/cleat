@@ -20,6 +20,7 @@ extension RunComposer {
     func note(ofMode mode: String) -> String {
         switch mode {
         case "Debug": value(.platform) == "Flutter" ? "Hot reload" : "For debugging"
+        case "Attach": "Connect to the app that is running"
         case "Profile": "Measure performance"
         case "Release": "Final build"
         default: ""
@@ -29,6 +30,7 @@ extension RunComposer {
     func symbol(ofMode mode: String) -> String {
         switch mode {
         case "Debug": "bolt.fill"
+        case "Attach": "link"
         case "Profile": "gauge.with.needle"
         case "Release": "shippingbox"
         default: "hammer"

@@ -11,10 +11,10 @@ struct RecentRunsCardView: View {
             ProjectCardView(title: "Run again with one click") {
                 FlowLayout {
                     ForEach(recents) { recent in
-                        Button(recent.configuration.name, systemImage: RunSymbol.run) {
+                        Button(recent.configuration.name, systemImage: recent.configuration.startSymbol) {
                             Task { await model.runAgain(recent, of: project) }
                         }
-                        .help(recent.deviceName.map { "Run on \($0)" } ?? "Run")
+                        .help(recent.deviceName.map { "\(recent.configuration.startTitle) on \($0)" } ?? recent.configuration.startTitle)
                     }
                 }
             }
