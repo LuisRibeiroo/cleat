@@ -5,6 +5,11 @@ struct CaptureNoticeBanner: View {
     let model: DeviceToolsViewModel
 
     var body: some View {
+        Group { banner }.motion(Motion.list, value: model.notice == nil)
+    }
+
+    @ViewBuilder
+    private var banner: some View {
         if let notice = model.notice {
             HStack(spacing: Spacing.medium) {
                 Image(systemName: notice.file == nil ? "exclamationmark.triangle.fill" : "checkmark.circle.fill")
@@ -17,11 +22,12 @@ struct CaptureNoticeBanner: View {
                 }
                 Button("Dismiss", systemImage: "xmark") { model.notice = nil }
                     .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.hoverBorderless)
                     .help("Dismiss")
             }
             .padding(Spacing.medium)
             .background(.quaternary)
+            .transition(Motion.banner)
         }
     }
 }

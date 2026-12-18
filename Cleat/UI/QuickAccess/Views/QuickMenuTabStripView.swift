@@ -19,9 +19,11 @@ struct QuickMenuTabStripView: View {
                         select: { model.select(run) },
                         rerun: { Task { await model.rerun(run) } },
                         dismiss: { model.dismiss(run) })
+                    .transition(Motion.item)
                 }
             }
             .padding(.horizontal, LayoutSize.quickMenuTabPadding)
+            .motion(Motion.list, value: runs.map(\.id))
         }
         .scrollIndicators(.never)
         .scrollPosition($position)

@@ -28,10 +28,9 @@ struct MenuStateCardView<Trailing: View, Content: View>: View {
 
     private var band: some View {
         HStack(spacing: Spacing.small) {
-            Circle().fill(tone.fill)
-                .frame(width: LayoutSize.menuBandDot, height: LayoutSize.menuBandDot)
-                .accessibilityHidden(true)
+            StatusDotView(tone: tone, size: LayoutSize.menuBandDot)
             Text(title).font(.body.weight(.bold))
+                .contentTransition(.opacity)
             Spacer()
             trailing.font(.body.weight(.semibold).monospacedDigit())
         }
@@ -39,5 +38,6 @@ struct MenuStateCardView<Trailing: View, Content: View>: View {
         .padding(.horizontal, Spacing.medium)
         .padding(.vertical, Spacing.small)
         .background(tone.fill.opacity(Tint.band))
+        .animation(Motion.state, value: tone)
     }
 }

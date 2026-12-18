@@ -57,7 +57,7 @@ struct LogViewerView: View {
     private var jumpToLatest: some View {
         if !model.isFollowing {
             Button("Jump to latest", systemImage: "arrow.down") { model.isFollowing = true }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.hoverProminent)
                 .padding(Spacing.medium)
         }
     }

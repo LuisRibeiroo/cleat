@@ -17,6 +17,7 @@ struct DevicesView: View {
 
     var body: some View {
         content
+            .animation(Motion.state, value: model.isEmpty)
             .background { LogoBackdropView() }
             .searchable(text: $model.searchText, placement: .toolbar, prompt: "Search Devices")
             .toolbar { toolbar }
@@ -81,7 +82,7 @@ struct DevicesView: View {
     private var content: some View {
         if model.isEmpty && model.failures.isEmpty {
             if model.isRefreshing {
-                DeviceListSkeletonView()
+                DeviceListSkeletonView().transition(.opacity)
             } else {
                 ContentUnavailableView(
                     "No Devices",
@@ -90,7 +91,7 @@ struct DevicesView: View {
                 )
             }
         } else {
-            list
+            list.transition(.opacity)
         }
     }
 

@@ -575,7 +575,7 @@ Conventions for every story:
 - Nautical (ADR-0008): standard SwiftUI controls and `NavigationSplitView`, with a solid petrol sidebar, sand content and paper cards. The same style in the window and in the menu bar popover (a `MenuBarExtra` in window style). Quiet and dense, with one accent.
 - Popover: the header has the app icon of the active appearance, the version and a summary. A Run card says its state on a band in the state's color; a Device that is up or on its way tints its whole row. Every item washes in the accent under the pointer and does its action on a click anywhere on it: a Device row does what its button does (a Physical Device opens the Devices section), a Run card opens its log, a recording row stops it, and the Boot row opens the list. The body scrolls with no scroll bar, with a fade while there is more below.
 - Information-dense rows (density 8/10): compact list rows, secondary text for metadata.
-- Motion minimal (2/10): only state changes (row progress, reload result). No decorative animation. Respect Reduce Motion: replace transitions with crossfade or none.
+- Motion minimal (2/10): only state changes (row progress, reload result). No decorative animation. Respect Reduce Motion: replace transitions with crossfade or none. Extended on 2026-12-18 with Apple's Motion guidelines: see `docs/design-system.md#motion`.
 - Anti-patterns to avoid: custom-drawn controls replacing native ones; oversized "hero" typography; color as the only state indicator; emoji as icons; light-only or dark-only design.
 
 **Color palette**

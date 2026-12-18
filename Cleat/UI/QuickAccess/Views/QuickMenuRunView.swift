@@ -10,21 +10,24 @@ struct QuickMenuRunView: View {
             HStack(spacing: Spacing.small - 2) {
                 if run.canReload {
                     Button("Hot Reload", systemImage: RunSymbol.hotReload) { Task { await model.reload(run, fullRestart: false) } }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.hoverProminent)
+                        .feedbackBounce(on: run.reloadMessage)
                     Button("Hot Restart", systemImage: RunSymbol.hotRestart) { Task { await model.reload(run, fullRestart: true) } }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.hoverBordered)
                 }
                 Spacer(minLength: 0)
                 Button("Stop", systemImage: RunSymbol.stop) { Task { await model.stop(run) } }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.hoverBordered)
                     .tint(StateStyle.failed)
             }
             .controlSize(.regular)
             .disabled(run.isReloading)
             if let message = run.reloadMessage {
                 Text(message).font(.caption.weight(.medium)).foregroundStyle(StateStyle.active)
+                    .transition(.opacity)
             }
             QuickMenuLogView(model: model)
         }
+        .motion(Motion.list, value: run.reloadMessage)
     }
 }

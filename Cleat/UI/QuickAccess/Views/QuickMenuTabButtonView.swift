@@ -18,7 +18,7 @@ struct QuickMenuTabButtonView: View {
                 .background(fill, in: Circle())
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverPlain(in: Circle()))
         .help(title)
         .accessibilityLabel(title)
     }

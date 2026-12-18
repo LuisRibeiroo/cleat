@@ -22,7 +22,7 @@ struct OnboardingView: View {
                 }
                 Spacer()
                 Button("Continue") { model.finishOnboarding() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.hoverProminent)
                     .disabled(model.isDetecting)
             }
             .padding(Spacing.medium)

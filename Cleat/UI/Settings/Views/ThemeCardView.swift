@@ -13,7 +13,7 @@ struct ThemeCardView: View {
                 Text(preference.title).font(.callout.weight(isSelected ? .semibold : .regular))
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverPlain(in: RoundedRectangle(cornerRadius: Radius.card)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 

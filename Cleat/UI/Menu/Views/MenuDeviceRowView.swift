@@ -30,6 +30,7 @@ struct MenuDeviceRowView: View {
         .background(
             status.tone == .inactive ? .clear : status.tone.fill.opacity(Tint.row),
             in: RoundedRectangle(cornerRadius: Radius.control + 2))
+        .animation(Motion.state, value: status.tone)
         .onRowTap(perform: tapRow)
         .padding(.horizontal, inset)
         .padding(.vertical, 2)
@@ -55,10 +56,9 @@ struct MenuDeviceRowView: View {
 
     private func statusLine(_ status: (title: String, tone: StatusTone)) -> some View {
         HStack(spacing: Spacing.tiny + 1) {
-            Circle().fill(status.tone.fill)
-                .frame(width: LayoutSize.menuStateDot, height: LayoutSize.menuStateDot)
-                .accessibilityHidden(true)
+            StatusDotView(tone: status.tone, size: LayoutSize.menuStateDot)
             Text(status.title).font(.callout.weight(.bold)).foregroundStyle(status.tone.text)
+                .contentTransition(.opacity)
             if let version = device.osVersion {
                 Text("· \(version)").font(.caption).foregroundStyle(.secondary)
             }
@@ -71,7 +71,7 @@ struct MenuDeviceRowView: View {
         if let action = device.menuAction {
             let isBoot = action == .boot
             Button(isBoot ? "Boot" : "Shut Down", systemImage: isBoot ? "power" : "stop.fill") { perform(action) }
-                .buttonStyle(.bordered).controlSize(.small).disabled(isBusy)
+                .buttonStyle(.hoverBordered).controlSize(.small).disabled(isBusy)
         }
     }
 }

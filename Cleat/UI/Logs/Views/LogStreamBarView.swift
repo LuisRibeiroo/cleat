@@ -31,7 +31,7 @@ struct LogStreamBarView: View {
                 Text(message).font(.caption).foregroundStyle(.secondary).lineLimit(1).help(message)
             }
             RunActionsView(run: run, model: runs, highlightsReload: true)
-                .buttonStyle(.bordered)
+                .buttonStyle(.hoverBordered)
                 .labelStyle(.iconOnly)
         }
     }

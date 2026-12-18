@@ -38,7 +38,8 @@ struct MenuRunCardView: View {
         HStack(spacing: Spacing.small - 2) {
             if run.canReload {
                 Button("Hot Reload", systemImage: RunSymbol.hotReload) { Task { await run.reload(fullRestart: false) } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.hoverProminent)
+                    .feedbackBounce(on: run.reloadMessage)
                     .disabled(run.isReloading)
                 Button("Hot Restart", systemImage: RunSymbol.hotRestart) { Task { await run.reload(fullRestart: true) } }
                     .disabled(run.isReloading)
@@ -50,7 +51,7 @@ struct MenuRunCardView: View {
             Button("Stop", systemImage: RunSymbol.stop) { Task { await model.sources.runsModel.stop(run) } }
                 .tint(StateStyle.failed)
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.hoverBordered)
         .controlSize(.small)
     }
 }

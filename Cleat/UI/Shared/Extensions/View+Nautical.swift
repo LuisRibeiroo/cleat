@@ -20,13 +20,15 @@ extension View {
         listRowBackground(
             RoundedRectangle(cornerRadius: Radius.control)
                 .fill(isSelected ? Palette.onPetrolSelection : .clear)
-                .padding(.horizontal, Spacing.small))
+                .padding(.horizontal, Spacing.small)
+                .animation(Motion.state, value: isSelected))
     }
 
     /// One choice among a few: washed and outlined in the accent while it is the one picked.
     func nauticalChoice(isSelected: Bool, in shape: some InsettableShape, fill: Color = Palette.field) -> some View {
         background(isSelected ? Palette.accent.opacity(Tint.highlight) : fill, in: shape)
             .overlay(shape.strokeBorder(isSelected ? Palette.accent : Palette.line))
+            .animation(Motion.state, value: isSelected)
             .contentShape(shape)
     }
 

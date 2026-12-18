@@ -49,7 +49,7 @@ struct LogStreamsView: View {
             Text("Start a Run, or show the app's logs from a Device. Turn on “Write to File” to keep them.")
         } actions: {
             if !model.ownerFiles.isEmpty {
-                Button("Show Log Files") { model.tab = .files }
+                Button("Show Log Files") { model.tab = .files }.buttonStyle(.hoverAutomatic)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

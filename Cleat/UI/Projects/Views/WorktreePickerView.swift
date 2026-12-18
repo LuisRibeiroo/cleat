@@ -36,7 +36,7 @@ struct WorktreePickerView: View {
             Text("Worktree").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             Spacer()
             Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refreshWorktrees(project.id) } }
-                .labelStyle(.iconOnly).buttonStyle(.borderless)
+                .labelStyle(.iconOnly).buttonStyle(.hoverBorderless)
                 .help("Ask git again which worktrees there are")
         }
     }

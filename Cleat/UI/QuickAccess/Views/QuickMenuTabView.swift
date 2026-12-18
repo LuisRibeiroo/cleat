@@ -29,18 +29,22 @@ struct QuickMenuTabView: View {
     var body: some View {
         ZStack(alignment: .trailing) {
             Button(action: select) { label }
-                .buttonStyle(.plain)
+                .buttonStyle(.hoverPlain(in: RoundedRectangle(cornerRadius: Radius.control)))
                 .help(run.title)
                 .accessibilityLabel("\(run.project.name), \(place), \(run.state.title)")
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             if showsActions {
-                actions
+                actions.transition(.opacity)
             } else if isFailed {
                 QuickMenuTabButtonView(
                     title: "Dismiss", systemImage: "xmark", size: LayoutSize.quickMenuTabClose, action: dismiss)
                     .padding(.trailing, Spacing.tiny + 1)
+                    .transition(.opacity)
             }
         }
+        .animation(Motion.hover, value: showsActions)
+        .animation(Motion.state, value: isSelected)
+        .animation(Motion.state, value: isFailed)
         .onAlwaysActiveHover { isHovering = $0 }
     }
 

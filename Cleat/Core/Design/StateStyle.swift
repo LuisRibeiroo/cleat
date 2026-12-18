@@ -24,6 +24,8 @@ enum Tint {
     static let row = 0.13
     static let band = 0.18
     static let highlight = 0.14
+    /// How much a bordered button lightens (Dark) or darkens (Light) under the pointer.
+    static let hoverLift = 0.08
     static let border = 0.6
     /// A picture behind a list, faint enough that the rows read over it.
     static let watermark = 0.1

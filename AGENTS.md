@@ -5,6 +5,7 @@ Cleat: personal macOS menu bar app, Swift 6 + SwiftUI.
 ## Read before working
 
 - [`CONTEXT.md`](CONTEXT.md): glossary. Read before naming a type, a symbol or UI text, and use its terms.
+- [`docs/design-system.md`](docs/design-system.md): tokens, building blocks and motion rules. Read before writing or changing a View, and before adding any animation.
 - [`tasks/prd-master.md`](tasks/prd-master.md): index of PRDs, screens and open questions. Read before building a feature; for UI, also read the PRD's design considerations.
 - [`docs/adr/`](docs/adr/): settled decisions. Read before touching tool lookup, process spawning, logs, Run lifecycle or distribution.
 - [`.claude/skills/cleat`](.claude/skills/cleat/SKILL.md): `cleat` command to run an app on a Device, read its logs and reload it; start with `cleat doctor`. Link the folder into `~/.claude/skills` for use in other projects.
@@ -38,6 +39,7 @@ Patterns:
 
 - One `View` per file. Feature views in `UI/<Feature>/Views/`; views used by more than one feature in `UI/Shared/Views/`. A screen's root file holds only its root view.
 - Native SwiftUI controls and SF Symbols.
+- Durations, curves and transitions come from `Motion`. Movement respects Reduce Motion (`motion`, `Motion.resolve`).
 - Colors, fonts, spacing, radii and sizes come from system semantic styles, or from a token defined once in `Core/Design/`. Never write them as literals in a View.
 - A loading page or section is a skeleton: the final layout with placeholder data and `.redacted(reason: .placeholder)`. `ProgressView` only inline, on the button or item in progress.
 

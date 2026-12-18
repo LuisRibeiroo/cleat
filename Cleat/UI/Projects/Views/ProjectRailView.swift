@@ -35,7 +35,7 @@ struct ProjectRailView: View {
                         .stroke(Palette.line, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverPlain(in: RoundedRectangle(cornerRadius: Radius.control)))
         .padding(.bottom, Spacing.medium)
         .help("Add Project…")
         .accessibilityLabel("Add Project…")

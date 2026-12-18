@@ -8,7 +8,7 @@ struct ToolTileView: View {
 
     var body: some View {
         Button { isEditing = true } label: { tile }
-            .buttonStyle(.plain)
+            .buttonStyle(.hoverPlain(in: RoundedRectangle(cornerRadius: Radius.control)))
             .popover(isPresented: $isEditing) {
                 ToolPathRowView(kind: kind, model: model)
                     .frame(width: LayoutSize.argumentsEditorWidth)

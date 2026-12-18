@@ -12,6 +12,7 @@ struct LogFileView: View {
                         .textSelection(.enabled)
                     Spacer()
                     Button("Reveal in Finder") { model.reveal(file.url) }.controlSize(.small)
+                        .buttonStyle(.hoverAutomatic)
                 }
                 .padding(Spacing.small)
                 Divider()

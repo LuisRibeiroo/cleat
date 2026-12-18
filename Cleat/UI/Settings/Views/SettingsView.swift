@@ -12,7 +12,7 @@ struct SettingsView: View {
         NavigationSplitView {
             SettingsSidebarView(navigation: navigation, toolProblems: model.problems.count)
         } detail: {
-            pane.navigationTitle(navigation.settingsCategory.title)
+            pane.buttonStyle(.hoverAutomatic).navigationTitle(navigation.settingsCategory.title)
         }
         .frame(width: LayoutSize.settingsWidth, height: LayoutSize.settingsHeight)
         .task { await model.load() }

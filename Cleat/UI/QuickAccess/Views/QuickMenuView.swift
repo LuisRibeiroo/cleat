@@ -64,26 +64,30 @@ struct QuickMenuView: View {
                 model.openWindow()
                 model.isMenuOpen = false
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.hoverProminent)
             .controlSize(.large)
+        }
+    }
+
+    /// A text button with room around it for the wash; it also closes the menu.
+    private func footerButton(_ title: String, action: @escaping () -> Void) -> some View {
+        Button {
+            action()
+            model.isMenuOpen = false
+        } label: {
+            Text(title).padding(.horizontal, Spacing.tiny).padding(.vertical, Spacing.tiny)
         }
     }
 
     private var footer: some View {
         HStack {
-            Button("Open Cleat") {
-                model.openWindow()
-                model.isMenuOpen = false
-            }
+            footerButton("Open Cleat") { model.openWindow() }
             Spacer()
-            Button("Settings…") {
-                model.openSettings()
-                model.isMenuOpen = false
-            }
+            footerButton("Settings…") { model.openSettings() }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverPlain())
         .font(.callout)
-        .padding(.horizontal, Spacing.medium + Spacing.tiny)
+        .padding(.horizontal, Spacing.medium)
         .padding(.vertical, Spacing.small + 2)
     }
 }

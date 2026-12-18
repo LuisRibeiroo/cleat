@@ -34,10 +34,10 @@ struct ComposerRunBarView: View {
             Button("Start New Run", systemImage: RunSymbol.runAnother) { run(asNew: true) }
                 .help("Start another Run alongside")
             Button("Restart", systemImage: RunSymbol.restart) { run(asNew: false) }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.hoverProminent)
         } else {
             Button("Run", systemImage: RunSymbol.run) { run(asNew: false) }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.hoverProminent)
                 .disabled(!model.canRun(configuration, of: project))
         }
     }

@@ -14,7 +14,7 @@ struct MenuRecordingRowView: View {
             elapsed
             Spacer()
             Button("Stop", systemImage: "stop.fill", action: stop)
-                .buttonStyle(.bordered)
+                .buttonStyle(.hoverBordered)
                 .controlSize(.small)
                 .disabled(recording.isSaving)
                 .help("Stop Recording")

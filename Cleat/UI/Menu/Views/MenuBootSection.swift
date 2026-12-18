@@ -5,6 +5,7 @@ struct MenuBootSection: View {
     let model: MenuViewModel
     let openCleat: () -> Void
     @State private var isExpanded: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(model: MenuViewModel, openCleat: @escaping () -> Void, startsExpanded: Bool = false) {
         self.model = model
@@ -15,7 +16,7 @@ struct MenuBootSection: View {
     var body: some View {
         VStack(spacing: 0) {
             MenuBootRowView(count: model.bootableDevices.count, isExpanded: isExpanded) {
-                withAnimation(Motion.expand) { isExpanded.toggle() }
+                withAnimation(Motion.resolve(Motion.expand, reduced: reduceMotion)) { isExpanded.toggle() }
             }
             if isExpanded {
                 VStack(spacing: 0) {

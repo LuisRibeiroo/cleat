@@ -15,6 +15,7 @@ struct MenuDevicesSection: View {
         }
         ForEach(model.runningDevices) { device in
             MenuDeviceRowView(device: device, model: model, openCleat: openCleat)
+                .transition(Motion.item)
         }
         if !model.bootableDevices.isEmpty {
             MenuBootSection(model: model, openCleat: openCleat)

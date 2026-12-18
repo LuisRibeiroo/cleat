@@ -36,7 +36,7 @@ struct QuickMenuLogPreviewView: View {
         .buttonStyle(.plain)
         .nauticalCard()
         .onAlwaysActiveHover { isHovering = $0 }
-        .animation(.easeOut(duration: 0.15), value: isHovering)
+        .animation(Motion.hover, value: isHovering)
         .accessibilityLabel("Show full log")
         .accessibilityValue(lines.last?.text ?? "")
     }

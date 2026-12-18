@@ -23,6 +23,7 @@ private struct HoverHighlight: ViewModifier {
     func body(content: Content) -> some View {
         content
             .background(isHovered ? wash : .clear, in: RoundedRectangle(cornerRadius: radius))
+            .animation(Motion.hover, value: isHovered)
             .onAlwaysActiveHover { isHovered = $0 }
     }
 }

@@ -16,7 +16,7 @@ struct MenuFailedRunCardView: View {
                 Button("Show Log", systemImage: "text.alignleft", action: showLog)
                 Button("Dismiss", systemImage: "xmark") { run.dismiss() }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.hoverBordered)
             .controlSize(.small)
         }
     }

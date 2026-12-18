@@ -11,12 +11,12 @@ struct LogStreamChipView: View {
     var body: some View {
         HStack(spacing: Spacing.small) {
             Button(action: select) { title }
-                .buttonStyle(.plain)
+                .buttonStyle(.hoverPlain(in: Capsule()))
                 .accessibilityAddTraits(isSelected ? .isSelected : [])
             if canClose {
                 Button("Close", systemImage: "xmark", action: close)
                     .labelStyle(.iconOnly)
-                    .buttonStyle(.borderless)
+                    .buttonStyle(.hoverBorderless)
                     .help(closeTitle)
             }
         }

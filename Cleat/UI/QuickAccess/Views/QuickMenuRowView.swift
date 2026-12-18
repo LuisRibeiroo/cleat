@@ -20,7 +20,7 @@ struct QuickMenuRowView: View {
             .padding(.vertical, Spacing.small + 1)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverPlain(in: RoundedRectangle(cornerRadius: Radius.card)))
         .nauticalCard()
     }
 }

@@ -28,7 +28,7 @@ struct ChoiceCardView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
             .nauticalChoice(isSelected: isSelected, in: RoundedRectangle(cornerRadius: Radius.card), fill: fill)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverPlain(in: RoundedRectangle(cornerRadius: Radius.card)))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

@@ -5,18 +5,22 @@ struct RunRowView: View {
     let run: Run
     let model: RunsViewModel
     var showsLogButton = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: Spacing.small) {
             Image(systemName: run.state.symbol)
                 .foregroundStyle(run.state.style)
+                .contentTransition(.symbolEffect(.replace))
+                .symbolEffect(.pulse, isActive: run.state == .starting && !reduceMotion)
+                .animation(Motion.state, value: run.state)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(run.configuration.name).lineLimit(1)
                 details.font(.caption).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
-            actions.buttonStyle(.borderless).labelStyle(.iconOnly)
+            actions.buttonStyle(.hoverBorderless).labelStyle(.iconOnly)
         }
     }
 

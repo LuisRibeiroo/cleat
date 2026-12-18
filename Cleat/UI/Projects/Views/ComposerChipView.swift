@@ -18,7 +18,7 @@ struct ComposerChipView: View {
             .padding(.vertical, Spacing.small - 2)
             .nauticalChoice(isSelected: isSelected, in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverPlain(in: Capsule()))
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }

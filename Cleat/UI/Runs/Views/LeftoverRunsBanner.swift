@@ -5,6 +5,11 @@ struct LeftoverRunsBanner: View {
     let model: RunsViewModel
 
     var body: some View {
+        Group { banner }.motion(Motion.list, value: model.leftovers.isEmpty)
+    }
+
+    @ViewBuilder
+    private var banner: some View {
         if !model.leftovers.isEmpty {
             HStack(spacing: Spacing.medium) {
                 Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(StateStyle.pending)
@@ -17,8 +22,10 @@ struct LeftoverRunsBanner: View {
                 Button("Stop Them") { Task { await model.stopLeftovers() } }
                 Button("Ignore") { model.ignoreLeftovers() }
             }
+            .buttonStyle(.hoverAutomatic)
             .padding(Spacing.medium)
             .background(.quaternary)
+            .transition(Motion.banner)
         }
     }
 

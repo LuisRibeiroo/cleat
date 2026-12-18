@@ -9,9 +9,9 @@ struct QuickMenuFailedView: View {
         VStack(alignment: .leading, spacing: Spacing.small) {
             HStack(spacing: Spacing.small - 2) {
                 Button("Run again", systemImage: RunSymbol.run) { Task { await model.rerun(run) } }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.hoverProminent)
                 Button("Dismiss") { model.dismiss(run) }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.hoverBordered)
             }
             .buttonSizing(.flexible)
             QuickMenuLogView(model: model)

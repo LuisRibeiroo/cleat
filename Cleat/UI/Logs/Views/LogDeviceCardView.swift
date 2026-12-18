@@ -23,7 +23,7 @@ struct LogDeviceCardView: View {
             .padding(Spacing.small + 2)
             .nauticalChoice(isSelected: isSelected, in: RoundedRectangle(cornerRadius: Radius.card))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.hoverPlain(in: RoundedRectangle(cornerRadius: Radius.card)))
         .help(title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
     }

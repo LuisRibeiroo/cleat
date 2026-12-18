@@ -7,6 +7,7 @@ struct MenuBodyView: View {
     let openCleat: () -> Void
     @State private var height: CGFloat = 0
     @State private var hasMoreBelow = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         ScrollView {
@@ -31,6 +32,6 @@ struct MenuBodyView: View {
 
     /// The first size is taken at once; later ones move with the section that caused them.
     private func resize(to new: CGFloat) {
-        withAnimation(height == 0 ? nil : Motion.expand) { height = new }
+        withAnimation(height == 0 ? nil : Motion.resolve(Motion.expand, reduced: reduceMotion)) { height = new }
     }
 }

@@ -35,7 +35,7 @@ struct MenuHeaderView: View {
                 Image(systemName: "arrow.up.right").accessibilityHidden(true)
             }
         }
-        .buttonStyle(.bordered)
+        .buttonStyle(.hoverBordered)
         .controlSize(.small)
         .tint(.white)
         .foregroundStyle(.white)

@@ -13,6 +13,7 @@ struct ProjectHeaderView: View {
                 title
                 Spacer(minLength: Spacing.small)
                 Button("Deep Link…", systemImage: "link") { tools.sheet = .deepLink(nil, project) }
+                    .buttonStyle(.hoverAutomatic)
                 more
             }
             if let error = model.iconError ?? model.sdk(for: project.id)?.error?.localizedDescription {

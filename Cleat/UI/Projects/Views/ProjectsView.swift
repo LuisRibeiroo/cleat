@@ -25,7 +25,7 @@ struct ProjectsView: View {
             } description: {
                 Text(model.errorMessage ?? "Add a Project folder, or drop one here, to run its apps.")
             } actions: {
-                Button("Add Project…", action: addProject)
+                Button("Add Project…", action: addProject).buttonStyle(.hoverAutomatic)
             }
         } else {
             HStack(spacing: 0) {

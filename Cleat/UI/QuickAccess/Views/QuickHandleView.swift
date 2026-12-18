@@ -13,7 +13,7 @@ struct QuickHandleView: View {
 
     /// Out: quick at first, then settling. Back: the same path, a little faster.
     private var cableAnimation: Animation {
-        model.isHovering ? .easeOut(duration: 0.3) : .easeIn(duration: 0.22)
+        model.isHovering ? Motion.cableOut : Motion.cableIn
     }
 
     private struct Tilt {
