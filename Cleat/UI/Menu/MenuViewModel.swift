@@ -100,6 +100,11 @@ final class MenuViewModel {
         await sources.deviceActions.request(action, on: device)
     }
 
+    /// False when the window did not come forward; the row then says why.
+    func show(_ device: Device) async -> Bool {
+        await sources.deviceActions.show(device)
+    }
+
     func stopRecording(_ recording: Recording) async {
         await sources.recordings.stop(recording)
     }

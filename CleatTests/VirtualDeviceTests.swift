@@ -78,6 +78,33 @@ struct VirtualDeviceServiceTests {
         #expect(tools.calls == ["adb -s emulator-5554 emu kill", "adb devices -l", "avdmanager delete avd -n Pixel"])
     }
 
+    @Test func showingARunningEmulatorActivatesTheProcessThatOwnsItsSerial() async throws {
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        for (file, text) in [
+            "pid_11.ini": "port.serial=5556\n",
+            "pid_22.ini": "port.serial=5554\ncmdline=\"qemu\" \"-avd\" \"Pixel\"\n",
+            "pid_33.ini": "port.serial=5558\ncmdline=\"qemu\" \"-qt-hide-window\"\n",
+            "notes.txt": "port.serial=5554\n",
+        ] {
+            try text.write(to: directory.appending(path: file), atomically: true, encoding: .utf8)
+        }
+        var activated: [pid_t] = []
+        var service = service(ScriptedTools([:]))
+        service.emulatorWindow = EmulatorWindow(directory: directory) { activated.append($0); return true }
+
+        let shown = await service.show(emulator(serial: "emulator-5554"))
+        #expect(throws: Never.self) { try shown.get() }
+        for serial in ["emulator-5558", "emulator-5560", nil] {
+            let failed = await service.show(emulator(serial: serial))
+            #expect(throws: ToolError.self) { try failed.get() }
+        }
+        #expect(activated == [22])
+
+        service.emulatorWindow.activate = { _ in false }
+        let refused = await service.show(emulator(serial: "emulator-5554"))
+        #expect(throws: ToolError.self) { try refused.get() }
+    }
+
     @Test func destructiveActionsWaitForConfirmation() async {
         let tools = ScriptedTools([:])
         let repository = DeviceRepository(sources: [], directory: directory)

@@ -15,6 +15,7 @@ struct VirtualDeviceService {
     var bootTimeout: Duration = .seconds(120)
     var isAlive: @Sendable (pid_t) -> Bool = { kill($0, 0) == 0 }
     var fileSystem = FileSystem.real
+    var emulatorWindow = EmulatorWindow()
 
     func perform(_ action: DeviceAction, on device: Device) async -> Result<Void, ToolError> {
         switch device.kind {
@@ -22,6 +23,14 @@ struct VirtualDeviceService {
         case .emulator: await emulator(action, device)
         case .physical: .failure(.launch("Physical Devices cannot be booted or wiped."))
         }
+    }
+
+    /// Brings the window of a Virtual Device that is up to the front.
+    func show(_ device: Device) async -> Result<Void, ToolError> {
+        guard device.kind != .physical, let id = device.toolID else {
+            return .failure(.launch("This Device has no window to show."))
+        }
+        return device.kind == .simulator ? await showSimulator(id) : emulatorWindow.show(serial: id)
     }
 
     // MARK: Simulators
@@ -57,7 +66,7 @@ struct VirtualDeviceService {
     private func showSimulator(_ udid: String) async -> Result<Void, ToolError> {
         await tools.request(.xcrun, [], in: nil).asyncFlatMap { request in
             guard let arguments = openArguments(udid, developer: request.environment["DEVELOPER_DIR"] ?? "") else {
-                return .failure(.launch("The Simulator booted, but no app to show it was found in Xcode."))
+                return .failure(.launch("No app to show the Simulator was found in Xcode."))
             }
             do throws(ProcessError) {
                 let output = try await runner.run(

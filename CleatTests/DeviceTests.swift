@@ -231,10 +231,17 @@ struct DeviceMenuTests {
         phone.state = .offline
         #expect(phone.menuStatus(progress: nil) == ("Offline", .inactive))
         #expect(phone.menuAction == nil)
+        #expect(phone.menuRowTap == .openCleat)
 
         let simulator = Device(
             id: "S", toolID: "S", name: "iPhone 17", platform: .ios, kind: .simulator,
             state: .shutdown, osVersion: "iOS 27.0")
         #expect(simulator.menuAction == .boot)
+        #expect(simulator.menuRowTap == .boot)
+
+        var running = simulator
+        running.state = .booted
+        #expect(running.menuAction == .shutDown)
+        #expect(running.menuRowTap == .showWindow)
     }
 }

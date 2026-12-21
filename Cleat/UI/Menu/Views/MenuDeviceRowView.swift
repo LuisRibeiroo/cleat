@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// A Device of the popover: its platform, kind and state, and Shut Down or Boot. The whole row
-/// takes the color of a Device that is up or on its way, and clicking it does what its button
-/// does. A Device with no button opens in Cleat.
+/// takes the color of a Device that is up or on its way. Clicking it boots a Virtual Device
+/// that is down and shows the window of one that is up; a Device with no button opens in Cleat.
 struct MenuDeviceRowView: View {
     let device: Device
     let model: MenuViewModel
@@ -42,9 +42,14 @@ struct MenuDeviceRowView: View {
 
     private func tapRow() {
         guard !isBusy else { return }
-        if let action = device.menuAction {
-            perform(action)
-        } else {
+        switch device.menuRowTap {
+        case .boot:
+            perform(.boot)
+        case .showWindow:
+            Task {
+                if await model.show(device) { PopoverWindow.dismiss() }
+            }
+        case .openCleat:
             model.showDevices()
             openCleat()
         }

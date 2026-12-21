@@ -15,6 +15,8 @@ final class DeviceActionsViewModel {
 
     private var commands: [Device.ID: Command<Void, ToolError>] = [:]
     private var actions: [Device.ID: DeviceAction] = [:]
+    /// Kept apart from the lifecycle actions: showing a window leaves the Device as it is.
+    private var windows: [Device.ID: Command<Void, ToolError>] = [:]
     private let service: VirtualDeviceService
     private let repository: DeviceRepository
 
@@ -29,11 +31,21 @@ final class DeviceActionsViewModel {
     }
 
     func error(for id: Device.ID) -> String? {
-        commands[id]?.error?.localizedDescription
+        (commands[id]?.error ?? windows[id]?.error)?.localizedDescription
     }
 
     func dismissError(for id: Device.ID) {
         commands[id]?.reset()
+        windows[id]?.reset()
+    }
+
+    /// Brings the Device's window to the front. False when that did not happen.
+    func show(_ device: Device) async -> Bool {
+        guard progress(for: device.id) == nil, windows[device.id]?.isRunning != true else { return false }
+        let command = Command<Void, ToolError> { [service] in await service.show(device) }
+        windows[device.id] = command
+        await command.execute()
+        return command.error == nil
     }
 
     /// Runs `action`, or asks for confirmation first when it destroys data.
@@ -57,6 +69,7 @@ final class DeviceActionsViewModel {
             await repository.refresh()
             return result
         }
+        windows[device.id] = nil
         commands[device.id] = command
         actions[device.id] = action
         await command.execute()
