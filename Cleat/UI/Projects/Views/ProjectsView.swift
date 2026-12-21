@@ -5,11 +5,15 @@ struct ProjectsView: View {
     @Bindable var runs: RunsViewModel
     let composer: RunComposerViewModel
     let tools: DeviceToolsViewModel
+    @Bindable var agentSetup: AgentSetupViewModel
 
     var body: some View {
         content
             .sheet(item: $runs.choice) { choice in
                 RunDeviceSheet(choice: choice, model: runs)
+            }
+            .sheet(item: $agentSetup.request) { request in
+                AgentSetupView(model: agentSetup, projectName: request.projectName)
             }
             .dropDestination(for: URL.self) { urls, _ in
                 urls.forEach { model.add(path: $0.path(percentEncoded: false)) }
@@ -39,7 +43,7 @@ struct ProjectsView: View {
     @ViewBuilder
     private var detail: some View {
         if let project = model.selected {
-            ProjectDetailView(project: project, model: model, composer: composer, tools: tools)
+            ProjectDetailView(project: project, model: model, composer: composer, tools: tools, agentSetup: agentSetup)
                 .id(project.id)
         } else {
             ContentUnavailableView("No Project selected", systemImage: "sidebar.left")

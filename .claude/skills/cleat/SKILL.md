@@ -1,6 +1,6 @@
 ---
 name: cleat
-description: Run an app on a Device with the `cleat` command and read its logs. Use to run or restart an app on an iPhone, Simulator, Android phone or Emulator, to read, follow or wait on its logs, to hot reload a Flutter app, to stop a Run, and when `cleat` exits with code 10 (handoff).
+description: Run an app on a Device with the `cleat` command and read its logs. Use to run or restart an app on an iPhone, Simulator, Android phone or Emulator, to read, follow or wait on its logs, to hot reload a Flutter app, to stop a Run, to set up a project so its agents use Cleat (`/cleat init`), and when `cleat` exits with code 10 (handoff).
 ---
 
 `cleat` asks the running Cleat app to do the work, so the app owns every Run. `cleat --help` and `cleat <command> --help` list the commands, options and exit codes; read them instead of guessing.
@@ -20,3 +20,7 @@ Facts `--help` cannot say:
 - Hot reload (`cleat reload <run>`, `--full` for hot restart) works only on a Flutter Run that is running; other Runs use `cleat restart`.
 - To use a Flutter app that is already running, run the configuration named `<name> · attach` (`cleat configs`): it hot reloads and reads logs like any Flutter Run. `cleat stop` detaches and leaves the app running; the Run stays `starting` until an app is found.
 - Lines carry no time, and plain command output has no level: filter those with `--grep`.
+
+## `init`: set up a project for agents
+
+Asked to set Cleat up in a project, or invoked with `init`: run `cleat init` in the project folder and follow the instructions it prints. Ask the user where the guide goes before creating or editing a file, and keep what is already there. Done when `cleat init` answers that the project is already set up.

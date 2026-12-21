@@ -33,6 +33,10 @@ of the two commands above, not from a browser download.
 
 Releases are made with `scripts/release.sh` (raise `MARKETING_VERSION` in the Xcode project first); `scripts/test-install.sh` tests the installer against a packed release.
 
+## Set a project up for agents
+
+In the project folder, run `cleat init`, or press **Set Up Agents…** on the Project in the window. Your agents then run the app and read its logs through Cleat. You are asked whether the guide goes in a separate `CLEAT.md` or inside an existing `AGENTS.md`, `CLAUDE.md` or `GEMINI.md`. Inside an agent, `cleat init` writes nothing and tells the agent what to change ([ADR-0012](docs/adr/0012-agent-setup-writes-only-for-a-person.md)).
+
 ## Requirements
 
 - macOS 26 or later

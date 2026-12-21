@@ -1,8 +1,10 @@
 #if DEBUG
+import Foundation
+
 /// Opens what only a row's menu reaches, to verify it on screen: `--tool=<action>:<argument>`
 /// with `wireless`, `install:<path>`, `launch:<device>`, `link:<device>`, `record:<device>`,
 /// `screenshot:<device>`, `applogs:<device>`, `devicelogs:<device>`, `writelogs:<device>`, `files`,
-/// `menu:<file>`, `flutter:<device>`, `begin:<folder>`, `beginall:<folder>`, `leftover:<pid>` or `ready:<file>`.
+/// `menu:<file>`, `flutter:<device>`, `begin:<folder>`, `beginall:<folder>`, `agentsetup:<folder>`, `leftover:<pid>` or `ready:<file>`.
 extension AppEnvironment {
     func run(debugTool: String) async {
         let parts = debugTool.split(separator: ":", maxSplits: 1).map(String.init)
@@ -13,6 +15,10 @@ extension AppEnvironment {
         case "menu": await dumpMenu(to: argument)
         case "begin": await beginConfigurations(ofProjectAt: argument, limit: 1)
         case "beginall": await beginConfigurations(ofProjectAt: argument, limit: .max)
+        case "agentsetup":
+            projectsModel.add(path: argument)
+            navigation.section = .projects
+            agentSetup.start(projectName: URL(filePath: argument).lastPathComponent, folder: argument)
         case "leftover": recordLeftover(argument)
         case "ready": writeStartupTime(to: argument)
         case "files":

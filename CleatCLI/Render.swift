@@ -108,6 +108,27 @@ enum Render {
         return lines.joined(separator: "\n")
     }
 
+    static func alreadySetUp(_ data: [String: Any]) -> String {
+        var lines = ["\(text(data["root"])) is already set up for Cleat. `cleat init --update` brings the guide up to date."]
+        lines += runLines(data)
+        return lines.joined(separator: "\n")
+    }
+
+    static func initChanges(_ data: [String: Any]) -> String {
+        let dryRun = data["dryRun"] as? Bool == true
+        var lines = [(dryRun ? "Would change " : "Set up ") + text(data["root"])]
+        lines += (data["changes"] as? [[String: Any]] ?? []).map { "  \(text($0["action"]))  \(text($0["path"]))" }
+        lines += runLines(data)
+        return lines.joined(separator: "\n")
+    }
+
+    private static func runLines(_ data: [String: Any]) -> [String] {
+        let found = data["runLines"] as? [[String: Any]] ?? []
+        guard !found.isEmpty else { return [] }
+        return ["These lines still run the app without Cleat; change them if you want:"]
+            + found.map { "  \(text($0["file"])):\(text($0["line"])): \(text($0["text"]))" }
+    }
+
     private static func problems(_ data: [String: Any]) -> String {
         let items = (data["problems"] as? [Any] ?? []).map { item -> String in
             if let text = item as? String { return text }

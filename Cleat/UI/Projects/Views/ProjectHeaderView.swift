@@ -5,6 +5,7 @@ struct ProjectHeaderView: View {
     let project: Project
     let model: ProjectsViewModel
     let tools: DeviceToolsViewModel
+    let agentSetup: AgentSetupViewModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.small) {
@@ -14,6 +15,11 @@ struct ProjectHeaderView: View {
                 Spacer(minLength: Spacing.small)
                 Button("Deep Link…", systemImage: "link") { tools.sheet = .deepLink(nil, project) }
                     .buttonStyle(.hoverAutomatic)
+                Button("Set Up Agents…", systemImage: "sparkles") {
+                    agentSetup.start(projectName: project.name, folder: project.root)
+                }
+                .buttonStyle(.hoverAutomatic)
+                .help("Have your agent run this app and read its logs through Cleat")
                 more
             }
             if let error = model.iconError ?? model.sdk(for: project.id)?.error?.localizedDescription {

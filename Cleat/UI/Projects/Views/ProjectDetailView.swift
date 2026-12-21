@@ -6,11 +6,12 @@ struct ProjectDetailView: View {
     let model: ProjectsViewModel
     let composer: RunComposerViewModel
     let tools: DeviceToolsViewModel
+    let agentSetup: AgentSetupViewModel
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: Spacing.medium) {
-                ProjectHeaderView(project: project, model: model, tools: tools)
+                ProjectHeaderView(project: project, model: model, tools: tools, agentSetup: agentSetup)
                 WorktreePickerView(project: project, model: model)
                 detections
                 if let choices = composer.composer(for: project) {

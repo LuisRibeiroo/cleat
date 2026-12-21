@@ -10,6 +10,7 @@
 		AEBC20414D204B768D35152A /* cleat in Embed command line tool */ = {isa = PBXBuildFile; fileRef = 3FED5A1BFA0AA2B8024BCAE2 /* cleat */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		C78DBC6F723AD0B141BE2F41 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AADD49E8AABB974728E28B73 /* Cocoa.framework */; };
 		FC353E88C171F8FEEB5DF5D5 /* ArgumentParser in Frameworks */ = {isa = PBXBuildFile; productRef = F27C3346AEFCBB383F2735D5 /* ArgumentParser */; };
+		5C1EA750000000000000A001 /* SKILL.md in Embed agent skill */ = {isa = PBXBuildFile; fileRef = 5C1EA750000000000000A002 /* SKILL.md */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,6 +42,17 @@
 			name = "Embed command line tool";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		5C1EA750000000000000A003 /* Embed agent skill */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = skills/cleat;
+			dstSubfolderSpec = 7;
+			files = (
+				5C1EA750000000000000A001 /* SKILL.md in Embed agent skill */,
+			);
+			name = "Embed agent skill";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -48,6 +60,7 @@
 		AADD49E8AABB974728E28B73 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.0.sdk/System/Library/Frameworks/Cocoa.framework; sourceTree = DEVELOPER_DIR; };
 		C1EA70000000000000000004 /* Cleat.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Cleat.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		C1EA70000000000000000005 /* CleatTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CleatTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		5C1EA750000000000000A002 /* SKILL.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; name = SKILL.md; path = .claude/skills/cleat/SKILL.md; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -171,6 +184,7 @@
 				C1EA7000000000000000000B /* Frameworks */,
 				C1EA7000000000000000000C /* Resources */,
 				7E292C0688CA79350EF6F5F1 /* Embed command line tool */,
+				5C1EA750000000000000A003 /* Embed agent skill */,
 			);
 			buildRules = (
 			);

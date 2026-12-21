@@ -24,6 +24,13 @@ struct GlobalOptions: ParsableArguments {
     /// `waiting` is for a command that can take minutes (a build, a log line to come): the app waits
     /// for `--timeout` (`defaultSeconds` unless given) and this side listens a little longer.
     func run(_ command: String, _ arguments: [String: Any] = [:], waiting defaultSeconds: Int? = nil, render: ([String: Any]) -> String) throws {
+        let reply = try ask(command, arguments, waiting: defaultSeconds)
+        Output.print(reply, json: json, render: render)
+        if reply.exit != 0 { throw ExitCode(reply.exit) }
+    }
+
+    /// Sends one command and returns the answer without printing it, for a command of two steps.
+    func ask(_ command: String, _ arguments: [String: Any] = [:], waiting defaultSeconds: Int? = nil) throws -> Reply {
         var arguments = arguments
         arguments["cwd"] = FileManager.default.currentDirectoryPath
         var listen = timeout ?? 60
@@ -32,15 +39,12 @@ struct GlobalOptions: ParsableArguments {
             arguments["timeout"] = seconds
             listen = seconds + 30
         }
-        let reply: Reply
         do {
-            reply = try AppConnection(options: self).send(command: command, arguments: arguments, listenSeconds: listen)
+            return try AppConnection(options: self).send(command: command, arguments: arguments, listenSeconds: listen)
         } catch let error as ConnectionError {
             Output.print(error: error, json: json)
             throw ExitCode(3)
         }
-        Output.print(reply, json: json, render: render)
-        if reply.exit != 0 { throw ExitCode(reply.exit) }
     }
 
     /// Prints each line of a stream as it arrives, then exits with the code of the last one.

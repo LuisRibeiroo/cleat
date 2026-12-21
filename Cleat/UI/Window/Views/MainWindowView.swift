@@ -49,7 +49,8 @@ struct MainWindowView: View {
                 newSimulator: app.newSimulator, newEmulator: app.newEmulator, tools: app.deviceTools)
         case .projects:
             ProjectsView(
-                model: app.projectsModel, runs: app.runsModel, composer: app.runComposer, tools: app.deviceTools)
+                model: app.projectsModel, runs: app.runsModel, composer: app.runComposer, tools: app.deviceTools,
+                agentSetup: app.agentSetup)
         case .logs: LogsView(model: app.logsModel, runs: app.runsModel, projects: app.projectsModel)
         }
     }

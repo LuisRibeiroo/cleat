@@ -6,6 +6,8 @@ struct AppSettings: Codable, Equatable, Sendable {
     static let defaultLogBufferMegabytes = 50
 
     var toolPaths: [ToolKind: String] = [:]
+    /// The command that starts each agent, by `AgentKind`, as last used by "Set Up Agents".
+    var agentCommands: [String: String] = [:]
     /// The cap of each Log Buffer.
     var logBufferMegabytes = defaultLogBufferMegabytes
     /// Where screenshots and recordings go.
@@ -47,6 +49,7 @@ struct AppSettings: Codable, Equatable, Sendable {
     init(from decoder: any Decoder) throws {
         let values = try decoder.container(keyedBy: CodingKeys.self)
         toolPaths = try values.decodeIfPresent([ToolKind: String].self, forKey: .toolPaths) ?? [:]
+        agentCommands = try values.decodeIfPresent([String: String].self, forKey: .agentCommands) ?? [:]
         logBufferMegabytes = try values.decodeIfPresent(Int.self, forKey: .logBufferMegabytes)
             ?? Self.defaultLogBufferMegabytes
         captureFolder = try values.decodeIfPresent(String.self, forKey: .captureFolder) ?? Self.defaultCaptureFolder

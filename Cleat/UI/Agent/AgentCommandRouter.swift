@@ -52,6 +52,8 @@ final class AgentCommandRouter {
         case "stop": await stop(args)
         case "reload": await reload(args)
         case "open": open(args)
+        case "init.inspect": initInspect(args)
+        case "init.apply": initApply(args)
         case "logs": await logs(args)
         case "logs.path": logsPath(args)
         case "logs.waitFor": await waitFor(args)

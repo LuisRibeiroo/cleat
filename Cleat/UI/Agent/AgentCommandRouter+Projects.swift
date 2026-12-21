@@ -63,7 +63,7 @@ extension AgentCommandRouter {
         ]
     }
 
-    private static func absolute(_ path: String, relativeTo folder: String?) -> String {
+    static func absolute(_ path: String, relativeTo folder: String?) -> String {
         let expanded = (path as NSString).expandingTildeInPath
         if expanded.hasPrefix("/") { return expanded }
         return URL(filePath: folder ?? FileManager.default.currentDirectoryPath).appending(path: expanded).path(percentEncoded: false)

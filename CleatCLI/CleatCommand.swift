@@ -18,6 +18,6 @@ struct CleatCommand: ParsableCommand {
         version: AppVersion.text,
         subcommands: [
             DoctorCommand.self, ProjectsCommand.self, ConfigsCommand.self, DevicesCommand.self, RunCommand.self,
-            RunsCommand.self, RestartCommand.self, StopCommand.self, ReloadCommand.self, LogsCommand.self, OpenCommand.self,
+            RunsCommand.self, RestartCommand.self, StopCommand.self, ReloadCommand.self, LogsCommand.self, OpenCommand.self, InitCommand.self,
         ])
 }

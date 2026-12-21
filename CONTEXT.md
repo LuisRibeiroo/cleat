@@ -106,6 +106,18 @@ _Avoid_: Setup wizard
 The `cleat` command an agent runs in a terminal. It asks the running app to do the work, so a Run it starts is a Run of the app, and ends when the app quits.
 _Avoid_: CLI tool, script
 
+**Agent**:
+An LLM coding tool that works in a project from a terminal, such as Claude Code or Gemini CLI. It reads the project's context files and calls the Command line.
+_Avoid_: Assistant, bot, LLM (in UI)
+
+**Context File**:
+A file of a project that its Agents read for instructions, such as `AGENTS.md`, `CLAUDE.md` or `GEMINI.md`.
+_Avoid_: Rules file, prompt file
+
+**Agent Setup**:
+Adding Cleat's guide to a project's Context Files (`cleat init`, or "Set Up Agents…"), so its Agents run the app and read logs through Cleat.
+_Avoid_: Integration, installation
+
 **Handoff**:
 An answer of the command line that says the next step belongs to the user: where to do it, why, and the command to run afterwards. It exits with code 10, and its first line starts with `NEEDS USER:`.
 _Avoid_: Error, blocker

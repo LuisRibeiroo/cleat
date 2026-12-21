@@ -31,6 +31,7 @@ final class AppEnvironment {
     let menu: MenuViewModel
     let agent: AgentService
     let commandLine: CommandLineViewModel
+    let agentSetup: AgentSetupViewModel
     let updates: UpdatesViewModel
 
     init(dataDirectory: URL) {
@@ -86,8 +87,15 @@ final class AppEnvironment {
             recordings: recordings, lastRun: lastRun, projects: projectsModel, navigation: navigation,
             updates: updates))
 
+        let skill = SkillInstaller.standard()
         commandLine = CommandLineViewModel(
-            installer: .standard(), searchPath: { [shell] in await shell.environment()["PATH"] })
+            installer: .standard(), searchPath: { [shell] in await shell.environment()["PATH"] },
+            linkSkill: { [shell] in skill.install(in: skill.configFolder(environment: await shell.environment())) })
+        agentSetup = AgentSetupViewModel(services: .init(
+            settings: settings,
+            launcher: AgentTerminalLauncher(
+                scriptFolder: dataDirectory, helpers: Bundle.main.bundleURL.appending(path: "Contents/Helpers")),
+            skill: skill, environment: { [shell] in await shell.environment() }))
         agent = AgentService(
             router: AgentCommandRouter(sources: .init(
                 projects: projectsModel, projectRepository: projects, devices: devices, runs: runs,

@@ -171,3 +171,14 @@ Written by the rules of `writing-for-agents`:
 - **`configs` and `run` wait at most 20 s** for the slow detections (Xcode schemes, Gradle variants). They go on in the background and are saved; the answer says the list may be incomplete (`complete: false`) and to ask again. A second call does not start a second detection.
 - **One Cleat per data folder:** a second one finds the socket answering and does not take it over; the command keeps talking to the first.
 
+## 12. `init`: set a project up for agents
+
+`cleat init [folder]` (folder: the nearest one with a `.git`) makes the agents of a project run it and validate it in the logs through Cleat. It replaces, for the generated guide only, the rule of section 7 that no document lists the commands: a test keeps the list complete.
+
+- **Guide:** flow (doctor, run, logs, handoff), every command, what only the window does, and the limits. It goes in a separate `CLEAT.md` or inside a context file; the other context files get a short rule that links to it. The user is always asked which, unless a guide is already there.
+- **Context files:** `AGENTS.md`, `CLAUDE.md`, `.claude/CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md`, `.cursorrules`, `.cursor/rules/`, `.windsurfrules`, `.clinerules`, in any case. With none, `AGENTS.md` and a `CLAUDE.md` link to it. A link is edited once and stays a link; one that leaves the project is left alone.
+- **Who writes (ADR-0012):** a person at a terminal is asked, and the command writes (`--separate`, `--inline [--file]`, `--update`, `--dry-run`); it also adds the folder as a Project. Inside an LLM agent it writes nothing and prints instructions.
+- **Running it again** keeps what is there and adds only what is missing. `--update` replaces only what is between the markers.
+- **Old run instructions** (`flutter run`, `xcodebuild`, `adb logcat`…) are pointed out by file and line, never rewritten by the command.
+- **Window:** Project header › "Set Up Agents…" opens Claude Code (`/cleat init`) or Gemini CLI in a terminal, or copies the request.
+- **Skill:** ships inside the app; "Set Up Agents…" and Settings › Command line › Install link it into Claude Code's folder when no `cleat` skill is there.

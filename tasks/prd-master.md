@@ -18,6 +18,7 @@ Implementation plan: [plan-cleat-v1.md](plan-cleat-v1.md) (waves per Epic).
 | Window › Devices › Connect over Wi-Fi | sheet | US-008 |
 | Window › Devices › New Simulator / New Emulator | sheets | US-006, US-007 |
 | Window › Projects | sidebar section | US-016…US-027 |
+| Window › Projects › Set Up Agents | sheet | prd-cli.md §12 |
 | Window › Logs (streams + files) | sidebar section | US-029…US-034 |
 | Onboarding | window, first launch | US-002 |
 | Settings | Settings scene | US-003, US-030, US-034 |

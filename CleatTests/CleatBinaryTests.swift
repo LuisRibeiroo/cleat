@@ -53,6 +53,10 @@ struct CleatBinaryTests {
         case "doctor":
             let handoff = AgentHandoff(where: "Cleat › Settings › Tool Paths", why: "adb not set", then: "cleat doctor", open: "cleat open settings")
             channel.send(.handoff(handoff, data: ["ok": false, "checks": []], id: request.id))
+        case "init.inspect":
+            channel.send(.success(["configured": false, "instructions": "Ask the user first."], id: request.id))
+        case "init.apply":
+            channel.send(.failure(.failed("wrote files"), id: request.id))
         case "logs.follow":
             channel.send(.success(["event": "line", "id": 1, "level": .null, "text": "first"], id: request.id))
             channel.send(.success(["event": "line", "id": 2, "level": "error", "text": "second"], id: request.id))
@@ -106,5 +110,13 @@ struct CleatBinaryTests {
         #expect(records.count == 3)
         #expect(records.last?.contains(#""event":"run-ended""#) == true)
         #expect(ndjson.exit == 1)
+    }
+
+    /// The tests have no terminal, which is what an LLM agent's shell looks like.
+    @Test func initWritesNothingWithoutAPersonAtATerminal() throws {
+        let (path, server) = try serve(canned)
+        defer { server.stop() }
+        let outcome = try call(["init", "--separate"], socket: path)
+        #expect(outcome.exit == 0 && outcome.out == "Ask the user first.\n")
     }
 }

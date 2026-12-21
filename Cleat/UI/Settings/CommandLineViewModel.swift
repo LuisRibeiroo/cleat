@@ -9,10 +9,15 @@ final class CommandLineViewModel {
 
     private let installer: CommandLineInstaller
     private let searchPath: () async -> String?
+    private let linkSkill: () async -> Void
 
-    init(installer: CommandLineInstaller, searchPath: @escaping () async -> String?) {
+    init(
+        installer: CommandLineInstaller, searchPath: @escaping () async -> String?,
+        linkSkill: @escaping () async -> Void = {}
+    ) {
         self.installer = installer
         self.searchPath = searchPath
+        self.linkSkill = linkSkill
         status = installer.status(searchPath: nil)
     }
 
@@ -23,7 +28,9 @@ final class CommandLineViewModel {
 
     func install() async {
         switch installer.install() {
-        case .success: error = nil
+        case .success:
+            error = nil
+            await linkSkill()
         case let .failure(failure): error = failure.localizedDescription
         }
         await refresh()
